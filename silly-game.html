@@ -1,714 +1,315 @@
-
-<!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>薯於我的人生｜馬鈴薯生活世界</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#f8e8c9;color:#68452e;font-family:"Noto Sans TC",Arial,sans-serif}
-button,select,input{font:inherit}
-button{cursor:pointer;border:2px solid #a96d38;border-radius:13px;background:linear-gradient(#ffe49a,#f3bd55);color:#67401f;font-weight:bold;padding:10px 14px;box-shadow:0 4px #b67b3d}
-button:active{transform:translateY(3px);box-shadow:none}
-button:disabled{opacity:.45;cursor:not-allowed}
-header{text-align:center;background:linear-gradient(#8bd0ef,#b8e5e9);padding:15px;border-bottom:5px solid #a96d38}
-header h1{font-size:clamp(27px,5vw,44px);margin:0;color:#fff0b4;text-shadow:3px 4px #754629}
-header p{margin:5px 0 0;font-weight:bold}
-main{max-width:1100px;margin:auto;padding:12px}
-.panel{background:#fff8e8;border:3px solid #c68c4c;border-radius:18px;padding:15px;margin-bottom:13px;box-shadow:0 4px #b77d43}
-h2{color:#a36830;margin:0 0 12px}
-h3{color:#a36830;margin:12px 0 7px}
-.small{font-size:13px;color:#987452}
-.hidden{display:none!important}
-.cover{width:100%;display:block;border-radius:14px;border:3px solid #b77b42;max-height:440px;object-fit:cover}
-.center{text-align:center}
-input,select{padding:10px;border:2px solid #d7b37a;border-radius:10px;background:white;width:100%;margin:5px 0 12px}
-label{font-weight:bold}
-.row{display:flex;gap:9px;flex-wrap:wrap}
-.row>*{flex:1}
-.stats{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.stat{background:#ffedc8;border:2px solid #e3b875;border-radius:12px;padding:8px 12px;font-weight:bold}
-.modegrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.mode{background:#fff0d1;border:2px solid #d6a05e;border-radius:15px;padding:13px;text-align:center;cursor:pointer;transition:.15s}
-.mode:hover{transform:translateY(-3px);background:#ffe5ae}
-.mode .emoji{font-size:40px}
-.mode strong{display:block;font-size:18px;margin:4px}
-.mode p{font-size:13px;margin:4px 0 0;color:#886747}
-.mode.selected{outline:4px solid #8fbd75}
-.scene{height:310px;position:relative;overflow:hidden;border:3px solid #a96d38;border-radius:16px;background:linear-gradient(#8ed0ed 0 62%,#a7cf7b 62% 100%)}
-.scene.night{background:linear-gradient(#273b69 0 62%,#526b54 62% 100%)}
-.scene.farm{background:linear-gradient(#a8dff1 0 58%,#91bd65 58%)}
-.scene.kitchen{background:linear-gradient(#f7d5aa 0 65%,#c88e5e 65%)}
-.scene.shop{background:linear-gradient(#a4d9ee 0 60%,#a9c77b 60%)}
-.sun{position:absolute;right:10%;top:22px;width:53px;height:53px;background:#ffe48a;border-radius:50%;box-shadow:0 0 30px #fff3a6}
-.cloud{position:absolute;top:35px;left:-100px;width:85px;height:28px;background:white;border-radius:30px;animation:cloud 23s linear infinite}
-.cloud:before{content:"";position:absolute;left:20px;top:-15px;width:40px;height:34px;background:white;border-radius:50%}
-@keyframes cloud{to{left:110%}}
-.ground{position:absolute;bottom:0;height:38%;width:100%;background:repeating-linear-gradient(90deg,#e9c88c 0 55px,#d9b47c 55px 60px)}
-.building{position:absolute;bottom:36%;width:90px;height:115px;background:#eab68c;border:3px solid #a96e4c;border-radius:8px 8px 0 0}
-.building:after{content:"";position:absolute;inset:12px;background:repeating-linear-gradient(90deg,#8bc9dc 0 20px,transparent 20px 35px),repeating-linear-gradient(#8bc9dc 0 20px,transparent 20px 35px)}
-.b1{left:7%}.b2{right:7%;height:145px}
-.shopbuilding{position:absolute;bottom:36%;left:38%;width:180px;height:105px;background:#f3c48d;border:4px solid #a86c42;border-radius:12px 12px 0 0}
-.shopbuilding:before{content:"馬鈴薯商店";position:absolute;top:-39px;left:-5px;width:180px;text-align:center;background:#a75e38;color:#fff1c4;padding:6px;border:3px solid #f4d18b;border-radius:10px;font-weight:bold}
-.awning{height:24px;background:repeating-linear-gradient(90deg,#fff0d4 0 30px,#d97759 30px 60px)}
-/* 角色 */
-.character{position:absolute;bottom:31px;left:12%;width:100px;height:125px;z-index:5;transform-origin:50% 100%}
-.character .body{position:absolute;left:15px;top:12px;width:70px;height:82px;background:linear-gradient(130deg,#ffe6a9,#e6a34d);border:3px solid #a96d37;border-radius:48% 48% 44% 44%;box-shadow:inset -8px -5px #d69a4a}
-.character .eye{position:absolute;top:40px;width:6px;height:10px;background:#70452d;border-radius:50%;z-index:2}
-.character .eye.l{left:34px}.character .eye.r{right:34px}
-.character .mouth{position:absolute;left:43px;top:55px;color:#70452d;font-weight:bold;font-size:17px;z-index:2}
-.character .blush{position:absolute;top:58px;width:11px;height:7px;border-radius:50%;background:#ef9b87;z-index:2}
-.character .blush.l{left:23px}.character .blush.r{right:23px}
-.character .arm{position:absolute;top:47px;width:28px;height:11px;background:#e8b25e;border:2px solid #a96d37;border-radius:12px;transform-origin:5px 50%;z-index:1}
-.character .arm.l{left:0;transform:rotate(30deg)}
-.character .arm.r{right:0;transform-origin:23px 50%;transform:rotate(-30deg)}
-.character .leg{position:absolute;top:88px;width:16px;height:29px;background:#dca04f;border:2px solid #a96d37;border-radius:9px;transform-origin:50% 5px}
-.character .leg.l{left:32px}.character .leg.r{right:32px}
-.character .hat{position:absolute;top:0;left:19px;width:60px;height:18px;background:#f4d6a1;border:3px solid #a96d37;border-radius:50%;z-index:3}
-.character .hat:after{content:"";position:absolute;left:16px;top:-15px;width:25px;height:18px;background:#f4d6a1;border:3px solid #a96d37;border-radius:50% 50% 0 0}
-.character.walking{animation:walkMove 2s ease-in-out forwards}
-.character.walking .leg.l{animation:step .22s infinite alternate}
-.character.walking .leg.r{animation:step .22s infinite alternate-reverse}
-.character.walking .arm.l{animation:swing .22s infinite alternate}
-.character.walking .arm.r{animation:swing .22s infinite alternate-reverse}
-.character.walking .body{animation:bob .22s infinite alternate}
-@keyframes walkMove{0%{left:10%}100%{left:70%}}
-@keyframes step{to{transform:rotate(35deg)}}
-@keyframes swing{to{transform:rotate(-45deg)}}
-@keyframes bob{to{transform:translateY(-4px)}}
-.character.jumping{animation:jump .8s ease-in-out}
-@keyframes jump{0%{transform:scaleY(.9)}25%{transform:translateY(-85px) scaleY(1.1)}55%{transform:translateY(-100px)}80%{transform:translateY(-30px)}100%{transform:translateY(0) scaleY(.9)}}
-.character.jumping .arm{animation:jumpArms .8s}
-@keyframes jumpArms{50%{transform:rotate(-145deg)}}
-.character.waving .arm.r{animation:wave .25s infinite alternate}
-@keyframes wave{to{transform:rotate(-145deg)}}
-.character.talking .body{animation:talk .2s infinite alternate}
-@keyframes talk{to{transform:scale(1.04)}}
-.character.npc{left:68%;filter:hue-rotate(320deg)}
-.character.offscreen{opacity:0}
-.dialogue{display:flex;align-items:center;gap:12px;background:#fff0ce;border:3px solid #d6a15e;border-radius:16px;padding:13px;min-height:105px}
-.portrait{flex:0 0 65px;width:65px;height:65px;border-radius:50%;background:#f6d18b;border:3px solid #c68b4b;display:flex;align-items:center;justify-content:center;font-size:38px}
-.speaker{font-weight:900;color:#a45f2c;font-size:17px;margin-bottom:4px}
-.words{font-size:16px;line-height:1.7;min-height:45px}
-.choices{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.choices button{flex:1;min-width:120px}
-.actiongrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.actiongrid button{min-height:55px}
-.item{display:flex;justify-content:space-between;align-items:center;padding:10px;border-bottom:1px dashed #d5b17c;gap:10px}
-.item small{display:block;color:#98795c}
-.notice{color:#9b6330;font-weight:bold;min-height:22px;margin-top:7px}
-.footerbuttons{display:flex;gap:8px;flex-wrap:wrap}
-.footerbuttons button{flex:1}
-@media(max-width:600px){
- main{padding:7px}.panel{padding:11px}
- .modegrid{grid-template-columns:1fr}
- .scene{height:270px}
- .actiongrid{grid-template-columns:repeat(2,1fr)}
- .dialogue{padding:8px;gap:8px}
- .portrait{flex-basis:52px;width:52px;height:52px;font-size:30px}
- .words{font-size:14px}
-}
-</style>
-</head>
-<body>
-<header>
-<h1>🥔 薯於我的人生</h1>
-<p>一顆馬鈴薯，五種人生，無限可能！</p>
-</header>
-<main>
-
-<!-- 封面 -->
-<section id="welcome" class="panel center">
-<img class="cover" src="cover.webp" alt="薯於我的人生遊戲封面">
-<h2 style="margin-top:15px">歡迎來到馬鈴薯世界！</h2>
-<p>今天，你想過什麼樣的生活？</p>
-<button onclick="showSetup()">開始新人生 ✨</button>
-<button onclick="continueGame()">繼續上次遊戲</button>
-<p class="small">提示：封面圖片請命名為 cover.webp，與 index.html 放在同一個資料夾。</p>
-</section>
-
-<!-- 角色建立 -->
-<section id="setup" class="panel hidden">
-<h2>🌟 創造你的馬鈴薯角色</h2>
-<label>你的名字</label>
-<input id="playerName" maxlength="12" value="小薯">
-<label>你的職業</label>
-<select id="job">
-<option>上班族</option><option>廚師</option><option>店員</option>
-<option>自由工作者</option><option>演員</option><option>農夫</option>
-</select>
-<label>你的出生地</label>
-<select id="home">
-<option>鄉下小鎮</option><option>繁華都市</option>
-<option>海邊小村</option><option>山中村落</option>
-</select>
-<label>要不要養寵物？</label>
-<select id="pet">
-<option>沒有寵物</option><option>狗狗</option><option>貓咪</option><option>兔子</option>
-</select>
-<button onclick="createCharacter()">完成角色，進入世界！</button>
-</section>
-
-<!-- 模式選單 -->
-<section id="modes" class="panel hidden">
-<h2>🌈 選擇你今天想玩的模式</h2>
-<p>五種模式一開始全部開放！你的金幣、物品和食材可以互相使用。</p>
-<div class="modegrid">
-<div class="mode" onclick="enterMode('life')"><div class="emoji">🏙️</div><strong>馬鈴薯的一生</strong><p>工作、交友、戀愛故事、搬家與人生事件</p></div>
-<div class="mode" onclick="enterMode('farm')"><div class="emoji">🌱</div><strong>馬鈴薯農場</strong><p>種植、澆水、收成、照顧農場</p></div>
-<div class="mode" onclick="enterMode('cook')"><div class="emoji">🍳</div><strong>馬鈴薯料理王</strong><p>收集食材、做料理、完成客人訂單</p></div>
-<div class="mode" onclick="enterMode('business')"><div class="emoji">🏪</div><strong>馬鈴薯開店日記</strong><p>經營商店、賣商品、吸引顧客</p></div>
-<div class="mode" onclick="enterMode('free')"><div class="emoji">🧭</div><strong>自由人生模式</strong><p>自由探索、認識朋友、發現隱藏事件</p></div>
-</div>
-<div class="panel" style="margin-top:14px">
-<h3>🎒 共享背包</h3>
-<div id="sharedInventory">目前還沒有物品</div>
-</div>
-</section>
-
-<!-- 遊戲 -->
-<section id="game" class="hidden">
-<div class="panel">
-<div class="stats">
-<div class="stat">💰 <span id="money">0</span></div>
-<div class="stat">❤️ <span id="energy">100</span></div>
-<div class="stat">⭐ Lv.<span id="level">1</span></div>
-<div class="stat">📅 第 <span id="day">1</span> 天</div>
-<div class="stat">🥔 <span id="playerLabel">小薯</span></div>
-</div>
-</div>
-
-<div class="panel">
-<div class="row" style="align-items:center">
-<h2 id="sceneTitle">小鎮街道</h2>
-<button style="max-width:150px" onclick="backToModes()">切換模式</button>
-</div>
-<div class="scene" id="scene">
-<div class="cloud"></div><div class="sun"></div>
-<div class="building b1"></div><div class="building b2"></div>
-<div class="shopbuilding"><div class="awning"></div></div>
-<div class="ground"></div>
-<div class="character" id="hero">
-<div class="hat"></div><div class="body"></div>
-<div class="eye l"></div><div class="eye r"></div>
-<div class="mouth">ᴗ</div><div class="blush l"></div><div class="blush r"></div>
-<div class="arm l"></div><div class="arm r"></div>
-<div class="leg l"></div><div class="leg r"></div>
-</div>
-<div class="character npc offscreen" id="npc">
-<div class="body"></div><div class="eye l"></div><div class="eye r"></div>
-<div class="mouth">ω</div><div class="blush l"></div><div class="blush r"></div>
-<div class="arm l"></div><div class="arm r"></div>
-<div class="leg l"></div><div class="leg r"></div>
-</div>
-</div>
-</div>
-
-<div class="panel">
-<div class="dialogue">
-<div class="portrait" id="portrait">🥔</div>
-<div style="flex:1">
-<div class="speaker" id="speaker">小薯</div>
-<div class="words" id="words">今天想做什麼呢？</div>
-</div>
-</div>
-<div class="choices" id="choices"></div>
-<div class="notice" id="notice"></div>
-</div>
-
 <div class="panel">
 <h2 id="actionTitle">今天要做什麼？</h2>
 <div class="actiongrid" id="actions"></div>
 </div>
+<div class="panel hidden" id="cookingPanel">
+  <h2>🍳 馬鈴薯料理廚房</h2>
 
-<div class="panel">
-<h2>🎒 共享背包</h2>
-<div id="inventory">空空的</div>
-</div>
-<div class="panel">
-<h2>💗 認識的朋友</h2>
-<div id="friends">還沒有朋友</div>
-</div>
-<div class="panel footerbuttons">
-<button onclick="saveGame()">💾 儲存進度</button>
-<button onclick="backToModes()">🌈 選擇其他模式</button>
-<button onclick="restartGame()">重新開始</button>
-</div>
-</section>
-</main>
+  <div class="cooking-stage">
+    <div class="stove">
+      <div class="flame" id="flame">🔥</div>
+      <div class="pan">
+        <div id="panFood">🥔</div>
+        <div id="panSteam">♨️</div>
+      </div>
+    </div>
+  </div>
 
-<script>
-const $=id=>document.getElementById(id);
-const names={
- life:"馬鈴薯的一生",farm:"馬鈴薯農場",cook:"馬鈴薯料理王",
- business:"馬鈴薯開店日記",free:"自由人生模式"
+  <h3 id="cookingTitle">準備開始料理！</h3>
+  <p id="cookingMessage">選擇食材，放進鍋子吧！</p>
+
+  <div class="row">
+    <button onclick="addCookingIngredient('馬鈴薯')">🥔 馬鈴薯</button>
+    <button onclick="addCookingIngredient('紅蘿蔔')">🥕 紅蘿蔔</button>
+    <button onclick="addCookingIngredient('玉米')">🌽 玉米</button>
+  </div>
+
+  <h3>🔥 火候控制</h3>
+  <input type="range" id="heatControl"
+    min="1" max="3" value="2"
+    oninput="changeHeat(this.value)">
+
+  <div id="heatLabel">中火</div>
+
+  <div class="row">
+    <button onclick="startCooking()">🔥 開始加熱</button>
+    <button onclick="stirPan()">🥄 攪拌！</button>
+  </div>
+
+  <div class="row">
+    <button onclick="finishCooking()">🍽️ 完成料理</button>
+    <button onclick="closeCooking()">離開廚房</button>
+  </div>
+
+  <p>攪拌次數：<b id="stirCount">0</b></p>
+  <p>料理進度：<b id="cookProgress">0%</b></p>
+  <div class="crop-progress">
+    <div id="cookBar" style="width:0%"></div>
+  </div>
+</div>
+.cooking-stage{
+  height:220px;
+  border-radius:16px;
+  background:linear-gradient(#a6d9ee,#ffe3ad);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+}
+
+.stove{
+  position:relative;
+  width:230px;
+  height:170px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.pan{
+  width:180px;
+  height:105px;
+  background:linear-gradient(#777,#333);
+  border:7px solid #555;
+  border-radius:20px 20px 55px 55px;
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:48px;
+  box-shadow:0 9px 0 #222;
+  z-index:2;
+}
+
+.pan:after{
+  content:"";
+  position:absolute;
+  right:-75px;
+  top:30px;
+  width:85px;
+  height:18px;
+  background:#555;
+  border-radius:20px;
+  border:3px solid #333;
+}
+
+#panFood{
+  animation:foodMove .7s infinite alternate;
+}
+
+#panSteam{
+  position:absolute;
+  top:-32px;
+  font-size:25px;
+  animation:steamMove 1s infinite alternate;
+}
+
+.flame{
+  position:absolute;
+  bottom:-5px;
+  font-size:48px;
+  z-index:1;
+  animation:fireMove .25s infinite alternate;
+}
+
+@keyframes foodMove{
+  from{transform:rotate(-8deg) translateY(-2px)}
+  to{transform:rotate(8deg) translateY(2px)}
+}
+
+@keyframes steamMove{
+  from{opacity:.3;transform:translateY(5px)}
+  to{opacity:1;transform:translateY(-12px)}
+}
+
+@keyframes fireMove{
+  from{transform:scale(.8)}
+  to{transform:scale(1.15)}
+}
+let cooking = {
+  ingredients:[],
+  stirring:0,
+  progress:0,
+  heat:2,
+  heating:false,
+  interval:null
 };
-let game=null;
-let typeTimer=null;
 
-function freshGame(){
- return {
-  name:"小薯",job:"上班族",home:"鄉下小鎮",pet:"沒有寵物",
-  money:500,energy:100,level:1,exp:0,day:1,
-  mode:"life",inventory:{},friends:{},crops:[],
-  farmLevel:1,shopLevel:1,orders:0,dishes:0,
-  lifeChapter:0,workCount:0,luck:0,
-  flags:{},lastEvent:""
- };
-}
-function showSetup(){
- $("welcome").classList.add("hidden");
- $("setup").classList.remove("hidden");
-}
-function createCharacter(){
- game=freshGame();
- game.name=$("playerName").value.trim()||"小薯";
- game.job=$("job").value;
- game.home=$("home").value;
- game.pet=$("pet").value;
- if(game.home==="繁華都市")game.money-=30;
- if(game.pet!=="沒有寵物")game.money-=50;
- $("setup").classList.add("hidden");
- $("modes").classList.remove("hidden");
- updateAll();
- say(game.name,"🥔","「新的人生開始了！我今天要去哪裡玩呢？」");
- saveGame();
-}
-function continueGame(){
- let raw=localStorage.getItem("potatoWorldSave");
- if(!raw){alert("目前沒有存檔，先創造一個角色吧！");showSetup();return}
- try{game=JSON.parse(raw)}catch(e){alert("存檔讀取失敗");return}
- $("welcome").classList.add("hidden");
- $("modes").classList.remove("hidden");
- updateAll();
- say("系統","✨","「歡迎回來，"+game.name+"！今天也要好好生活喔！」");
-}
-function enterMode(mode){
- game.mode=mode;
- $("modes").classList.add("hidden");
- $("game").classList.remove("hidden");
- $("scene").className="scene "+(mode==="farm"?"farm":mode==="cook"?"kitchen":mode==="business"?"shop":"");
- $("sceneTitle").textContent=names[mode];
- $("actionTitle").textContent=names[mode]+"｜今天要做什麼？";
- $("npc").classList.add("offscreen");
- renderActions();
- updateAll();
- const greetings={
-  life:"「新的一天！工作、交朋友，還是去看看有沒有什麼新鮮事？」",
-  farm:"「今天的農場看起來很有精神！不知道種下去的東西長大了沒？」",
-  cook:"「歡迎來到廚房！今天要做出什麼讓人驚呼的料理呢？」",
-  business:"「老闆！今天要開店了嗎？客人好像已經在門口等了！」",
-  free:"「今天沒有行程！想去哪裡就去哪裡，這才叫生活！」"
- };
- say(game.name,"🥔",greetings[mode]);
-}
-function backToModes(){
- $("game").classList.add("hidden");
- $("modes").classList.remove("hidden");
- updateAll();
- saveGame();
-}
-function renderActions(){
- const sets={
- life:[
-  ["💼 去上班",work],
-  ["🧑‍🤝‍🧑 認識新朋友",makeFriend],
-  ["🚶 逛街探索",explore],
-  ["🏠 回家休息",rest],
-  ["🐾 陪寵物玩",playPet],
-  ["🛍️ 買生活用品",generalShop]
- ],
- farm:[
-  ["🌱 種馬鈴薯",plant],
-  ["💧 幫植物澆水",water],
-  ["🧺 收成作物",harvest],
-  ["🪴 擴建農場",expandFarm],
-  ["🧑‍🌾 拜訪鄰居",farmNeighbor],
-  ["🏪 把作物拿去賣",sellCrops]
- ],
- cook:[
-  ["🥔 做薯條",()=>cook("薯條")],
-  ["🥣 做馬鈴薯沙拉",()=>cook("馬鈴薯沙拉")],
-  ["🍲 做馬鈴薯燉菜",()=>cook("馬鈴薯燉菜")],
-  ["🛒 購買食材",buyIngredients],
-  ["🍽️ 接待客人",serveCustomer],
-  ["📖 學習新食譜",learnRecipe]
- ],
- business:[
-  ["🔓 開始營業",openBusiness],
-  ["📦 進貨",restock],
-  ["🪴 裝潢店面",decorateShop],
-  ["🤝 招呼客人",greetCustomer],
-  ["💰 查看營業狀況",businessReport],
-  ["🛍️ 商店採購",generalShop]
- ],
- free:[
-  ["🚶 到公園散步",explore],
-  ["🧑‍🤝‍🧑 找朋友聊天",makeFriend],
-  ["🍳 自己煮飯",()=>cook("薯條")],
-  ["🌱 去農場幫忙",plant],
-  ["🐾 陪寵物玩",playPet],
-  ["🛌 在家休息",rest]
- ]
- };
- $("actions").innerHTML="";
- sets[game.mode].forEach(([label,fn])=>{
-  let b=document.createElement("button");
-  b.textContent=label;b.onclick=fn;
-  $("actions").appendChild(b);
- });
-}
-function say(name,face,message,options=[]){
- clearInterval(typeTimer);
- $("speaker").textContent=name;
- $("portrait").textContent=face;
- $("words").textContent="";
- $("choices").innerHTML="";
- $("hero").classList.add("talking");
- let i=0;
- typeTimer=setInterval(()=>{
-  $("words").textContent=message.slice(0,++i);
-  if(i>=message.length){
-   clearInterval(typeTimer);
-   $("hero").classList.remove("talking");
-   options.forEach(([label,fn])=>{
-    let b=document.createElement("button");
-    b.textContent=label;b.onclick=fn;
-    $("choices").appendChild(b);
-   });
-  }
- },27);
-}
-function walk(done){
- let h=$("hero");
- h.classList.remove("walking","jumping");
- h.style.left="10%";
- void h.offsetWidth;
- h.classList.add("walking");
- setTimeout(()=>{
-  h.classList.remove("walking");
-  h.style.left="70%";
-  if(done)done();
- },2050);
-}
-function jump(){
- let h=$("hero");
- h.classList.remove("walking","jumping");
- void h.offsetWidth;h.classList.add("jumping");
- setTimeout(()=>h.classList.remove("jumping"),850);
-}
-function meet(name,face,message,options=[]){
- const n=$("npc");
- n.classList.remove("offscreen","walking");
- n.style.left="75%";
- void n.offsetWidth;n.classList.add("walking");
- setTimeout(()=>{
-  n.classList.remove("walking");
-  n.classList.add("waving");
-  say(name,face,message,options);
- },1200);
-}
-function addItem(name,count=1){
- game.inventory[name]=(game.inventory[name]||0)+count;
-}
-function hasItem(name,count=1){return (game.inventory[name]||0)>=count}
-function removeItem(name,count=1){
- if(!hasItem(name,count))return false;
- game.inventory[name]-=count;
- if(game.inventory[name]<=0)delete game.inventory[name];
- return true;
-}
-function gainExp(n){
- game.exp+=n;
- if(game.exp>=game.level*80){
-  game.exp-=game.level*80;
-  game.level++;
-  game.money+=30;
-  jump();
-  say("升級通知","👑","「恭喜！你升到 Lv."+game.level+"！還獲得30金幣獎勵！」");
- }
-}
-function updateAll(){
- if(!game)return;
- $("money").textContent=game.money;
- $("energy").textContent=game.energy;
- $("level").textContent=game.level;
- $("day").textContent=game.day;
- $("playerLabel").textContent=game.name;
- $("inventory").innerHTML=Object.entries(game.inventory).map(([n,c])=>`<div class="item"><b>${n}</b><span>× ${c}</span></div>`).join("")||"空空的";
- $("sharedInventory").innerHTML=$("inventory").innerHTML;
- $("friends").innerHTML=Object.entries(game.friends).map(([n,v])=>`<div class="item"><b>💗 ${n}</b><span>好感度 ${v}</span></div>`).join("")||"還沒有朋友";
-}
-function spendEnergy(n){
- if(game.energy<n){
-  say(game.name,"🥔","「我真的累壞了……先休息一下吧！」");
-  return false;
- }
- game.energy-=n;return true;
-}
-function endDay(){
- game.day++;
- game.energy=Math.min(100,game.energy+8);
- // 農作物每天自然生長
- game.crops.forEach(c=>{if(c.watered)c.growth++;});
- updateAll();saveGame();
-}
-function rest(){
- game.energy=Math.min(100,game.energy+45);
- jump();
- say(game.name,"🥔","「今天先休息！工作再重要，也沒有我的午睡重要。」");
- endDay();
-}
-function work(){
- if(!spendEnergy(25))return;
- walk(()=>{
-  let pay=35+Math.floor(Math.random()*35)+game.level*5;
-  game.money+=pay;game.workCount++;
-  gainExp(20);
-  meet("主管","👨‍💼","「今天辛苦了！這是你的薪水。對了，明天可以準時來嗎？」",[
-   ["我會努力！",()=>say("主管","👨‍💼","「很好！我就喜歡有責任感的員工。」")],
-   ["加班費呢？",()=>say("主管","👨‍💼","「你真的很會抓重點……」")]
-  ]);
-  endDay();
- });
-}
-function makeFriend(){
- if(!spendEnergy(10))return;
- const people=[
-  ["小番茄","🍅","「嗨！我是小番茄！你也是住附近的嗎？」"],
-  ["豆豆","🫘","「我最近在找工作，你有什麼好建議嗎？」"],
-  ["蘿蔔先生","🥕","「我今天又被誤認成紅蘿蔔了……」"],
-  ["玉米小姐","🌽","「要不要一起去吃飯？我知道一家很棒的店！」"],
-  ["阿菇","🍄","「你好！我講話有點慢，因為我還在長大。」"]
- ];
- let p=people[Math.floor(Math.random()*people.length)];
- let old=game.friends[p[0]]||0;
- meet(p[0],p[1],p[2],[
-  ["友善聊天",()=>{
-   game.friends[p[0]]=Math.min(100,old+15);
-   say(p[0],p[1],"「跟你聊天真開心！下次再一起出去玩！」");
-   gainExp(10);updateAll();saveGame();
-  }],
-  ["講個冷笑話",()=>{
-   game.friends[p[0]]=Math.min(100,old+8);
-   say(p[0],p[1],"「……哈哈哈哈！雖然不好笑，但我欣賞你的勇氣。」");
-   updateAll();saveGame();
-  }]
- ]);
- endDay();
-}
-function explore(){
- if(!spendEnergy(15))return;
- walk(()=>{
-  let r=Math.random();
-  if(r<.25){
-   game.money+=60;
-   meet("神祕阿伯","👴","「年輕人，這60元給你。我剛剛在路上撿到的……好啦，其實是我給你的。」");
-  }else if(r<.5){
-   meet("迷路的小狗","🐶","「汪！汪汪！」",[
-    ["幫忙找主人",()=>{
-     game.money+=20;gainExp(15);
-     say("狗狗主人","🧑","「太感謝你了！這點錢請收下！」");
-    }],
-    ["陪牠玩一下",()=>say("小狗","🐶","「汪汪！你是我的新朋友！」")]
-   ]);
-  }else if(r<.75){
-   game.money=Math.max(0,game.money-15);
-   meet("豆花老闆","👨","「欸！你撞到我的豆花攤了！算了，賠我15元就好！」");
-  }else{
-   addItem("神祕種子");
-   meet("旅行商人","🧙","「這顆種子送你。它會長出什麼，我也不知道。」");
-  }
-  gainExp(10);endDay();
- });
-}
-function playPet(){
- if(game.pet==="沒有寵物"){
-  say(game.name,"🥔","「我還沒有寵物呢！等以後有能力再養一隻吧。」");return;
- }
- jump();
- let face={狗狗:"🐶",貓咪:"🐱",兔子:"🐰"}[game.pet];
- let msg={狗狗:"「汪汪！我把你的拖鞋藏起來了！」",貓咪:"「喵。你的筆電現在是我的床。」",兔子:"「咔嚓咔嚓……你的作業本真好吃！」"}[game.pet];
- meet(game.pet,face,msg);
- gainExp(5);endDay();
-}
-
-/* 農場 */
-function plant(){
- if(!spendEnergy(10))return;
- let crop=hasItem("神祕種子")?"神祕種子":"馬鈴薯種子";
- if(crop==="神祕種子")removeItem(crop);
- else if(!removeItem("馬鈴薯種子")){
-  if(game.money<15){say("農場精靈","🌱","「你沒有種子了！可以去商店買一些喔。」");return}
-  game.money-=15;
- }
- game.crops.push({name:crop==="神祕種子"?"神祕作物":"馬鈴薯",growth:0,watered:false});
- meet("農場精靈","🌱","「種下去啦！記得澆水，不然它會以為你忘記它了。」");
- gainExp(10);endDay();
-}
-function water(){
- if(!game.crops.length){say("農場精靈","🌱","「你還沒有種任何東西呢！」");return}
- game.crops.forEach(c=>c.watered=true);
- jump();
- say("農場精靈","🌱","「水分補充完成！希望它們快快長大！」");
- endDay();
-}
-function harvest(){
- let ready=game.crops.filter(c=>c.growth>=2&&c.watered);
- if(!ready.length){
-  say("農場精靈","🌱","「還沒成熟喔！種下去、澆水，讓它們多長幾天吧！」");return;
- }
- ready.forEach(c=>{
-  addItem(c.name==="神祕作物"?"神祕食材":"馬鈴薯",2);
-  game.crops.splice(game.crops.indexOf(c),1);
- });
- game.money+=20;gainExp(20);
- say("農場精靈","🌱","「收成成功！你獲得食材和20金幣！」");
- updateAll();saveGame();
-}
-function expandFarm(){
- let cost=150*game.farmLevel;
- if(game.money<cost){say("農場精靈","🌱","「擴建需要"+cost+"金幣喔！」");return}
- game.money-=cost;game.farmLevel++;
- say("農場精靈","🌱","「農場擴建成功！現在是第"+game.farmLevel+"級農場！」");
- gainExp(20);updateAll();saveGame();
-}
-function farmNeighbor(){
- meet("隔壁阿姨","👵","「你種得真好！要不要跟我交換一些種子？」",[
-  ["交換種子",()=>{
-   addItem("馬鈴薯種子",2);
-   say("隔壁阿姨","👵","「拿去拿去！下次再帶你種的東西來喔！」");
-   updateAll();saveGame();
-  }],
-  ["下次再說",()=>say("隔壁阿姨","👵","「好呀，慢慢來！」")]
- ]);
-}
-function sellCrops(){
- let n=game.inventory["馬鈴薯"]||0;
- if(!n){say("市場老闆","🧑‍🌾","「你還沒有馬鈴薯可以賣喔！」");return}
- removeItem("馬鈴薯",n);
- game.money+=n*35;
- say("市場老闆","🧑‍🌾","「全部收購！一共給你"+(n*35)+"金幣！」");
- updateAll();saveGame();
-}
-
-/* 料理 */
 function cook(dish){
- let recipes={
-  "薯條":{need:"馬鈴薯",count:1,price:45},
-  "馬鈴薯沙拉":{need:"馬鈴薯",count:2,price:80},
-  "馬鈴薯燉菜":{need:"馬鈴薯",count:2,price:100}
- };
- let r=recipes[dish];
- if(!hasItem(r.need,r.count)){
-  say("廚房助手","👩‍🍳","「食材不夠！你可以去農場種植，或到商店購買。」");return;
- }
- removeItem(r.need,r.count);
- addItem(dish);
- game.dishes++;
- jump();
- meet("廚房助手","👩‍🍳","「哇！你做出了"+dish+"！聞起來超香的！」");
- gainExp(15);updateAll();saveGame();
-}
-function buyIngredients(){
- if(game.money<30){say("食材商人","🧑‍🌾","「你的錢不夠喔！」");return}
- game.money-=30;
- addItem("馬鈴薯",2);
- addItem("馬鈴薯種子",1);
- say("食材商人","🧑‍🌾","「兩顆馬鈴薯和一包種子，謝謝惠顧！」");
- updateAll();saveGame();
-}
-function serveCustomer(){
- let dish=["薯條","馬鈴薯沙拉","馬鈴薯燉菜"].find(x=>hasItem(x));
- if(!dish){
-  say("客人","🐻","「老闆，我好餓！有沒有東西可以吃？」");
-  return;
- }
- removeItem(dish);
- let reward={薯條:70,"馬鈴薯沙拉":110,"馬鈴薯燉菜":140}[dish];
- game.money+=reward;
- meet("客人","🐻","「這個"+dish+"也太好吃了吧！我下次還要來！」");
- gainExp(20);updateAll();saveGame();
-}
-function learnRecipe(){
- addItem("食譜筆記");
- meet("料理老師","👨‍🍳","「恭喜你學會新技巧！真正的料理不只看食譜，還要有愛！」");
- gainExp(10);updateAll();saveGame();
+  cooking={
+    ingredients:[],
+    stirring:0,
+    progress:0,
+    heat:2,
+    heating:false,
+    interval:null,
+    dish:dish
+  };
+
+  $("cookingPanel").classList.remove("hidden");
+  $("cookingTitle").textContent="準備製作："+dish;
+  $("cookingMessage").textContent="先選擇食材，再開始料理！";
+  $("panFood").textContent="🥔";
+  $("stirCount").textContent="0";
+  $("cookProgress").textContent="0%";
+  $("cookBar").style.width="0%";
+  $("heatControl").value=2;
+  $("heatLabel").textContent="中火";
 }
 
-/* 店鋪 */
-function openBusiness(){
- if(!hasItem("薯條")&&!hasItem("馬鈴薯沙拉")&&!hasItem("馬鈴薯燉菜")){
-  say("店員","🧑","「老闆！店裡還沒有商品，先去料理模式做一些吧！」");return;
- }
- let sold=0;
- ["薯條","馬鈴薯沙拉","馬鈴薯燉菜"].forEach(d=>{
-  if(hasItem(d)){removeItem(d);sold++}
- });
- let income=sold*(65+game.shopLevel*10);
- game.money+=income;game.orders+=sold;
- meet("店員","🧑","「今天賣出"+sold+"份餐點！營業額是"+income+"金幣！」");
- gainExp(20);updateAll();saveGame();
-}
-function restock(){
- if(game.money<40){say("供應商","🚚","「老闆，你的錢不夠進貨喔！」");return}
- game.money-=40;addItem("馬鈴薯",2);addItem("馬鈴薯種子",1);
- say("供應商","🚚","「貨送到了！記得好好保存食材！」");
- updateAll();saveGame();
-}
-function decorateShop(){
- let cost=100*game.shopLevel;
- if(game.money<cost){say("裝潢師","🧑‍🔧","「這次裝潢需要"+cost+"金幣喔！」");return}
- game.money-=cost;game.shopLevel++;
- jump();
- say("裝潢師","🧑‍🔧","「完成！店面看起來更漂亮了，客人應該會增加！」");
- gainExp(20);updateAll();saveGame();
-}
-function greetCustomer(){
- meet("新客人","🐻","「你好！聽說這家店很有趣，我來看看有什麼好吃的！」",[
-  ["熱情招呼",()=>{game.money+=10;say("客人","🐻","「你的服務態度真好！這是小費！」");updateAll()}],
-  ["推薦招牌菜",()=>say("客人","🐻","「好！我等一下就點一份！」")]
- ]);
-}
-function businessReport(){
- say("店鋪系統","📊","「目前店鋪等級："+game.shopLevel+"；累計售出："+game.orders+"份餐點；目前金幣："+game.money+"。」");
-}
-function generalShop(){
- let choices=[
-  ["馬鈴薯種子",15],["馬鈴薯",25],["體力飲料",40],["幸運護身符",100]
- ];
- $("choices").innerHTML="";
- $("speaker").textContent="馬鈴薯商店";
- $("portrait").textContent="🛒";
- $("words").textContent="「今天想買什麼呢？買東西也是一門學問！」";
- choices.forEach(([name,price])=>{
-  let b=document.createElement("button");
-  b.textContent=name+"｜"+price+"金幣";
-  b.onclick=()=>{
-   if(game.money<price){say("店員","🧑","「你的金幣不夠喔！」");return}
-   game.money-=price;
-   if(name==="體力飲料")game.energy=Math.min(100,game.energy+35);
-   else if(name==="幸運護身符")game.luck+=10;
-   else addItem(name);
-   say("店員","🧑","「購買成功！謝謝惠顧！」");
-   updateAll();saveGame();
+function addCookingIngredient(item){
+  if(cooking.heating){
+    $("cookingMessage").textContent="已經開始煮了，先完成這一鍋吧！";
+    return;
+  }
+
+  if(cooking.ingredients.length>=3){
+    $("cookingMessage").textContent="鍋子已經滿了！最多放三種食材。";
+    return;
+  }
+
+  if(!hasItem(item)){
+    $("cookingMessage").textContent="背包沒有"+item+"！先去購買或種植吧。";
+    return;
+  }
+
+  removeItem(item);
+  cooking.ingredients.push(item);
+
+  const faces={
+    "馬鈴薯":"🥔",
+    "紅蘿蔔":"🥕",
+    "玉米":"🌽"
   };
-  $("choices").appendChild(b);
- });
+
+  $("panFood").textContent=cooking.ingredients
+    .map(x=>faces[x]).join("");
+
+  $("cookingMessage").textContent=
+    "加入了"+item+"！還可以繼續放食材。";
+
+  updateAll();
+  saveGame();
 }
-function saveGame(){
- if(!game)return;
- localStorage.setItem("potatoWorldSave",JSON.stringify(game));
- $("notice").textContent="💾 進度已儲存！";
- updateAll();
+
+function changeHeat(value){
+  cooking.heat=Number(value);
+
+  const labels={
+    1:"小火",
+    2:"中火",
+    3:"大火"
+  };
+
+  $("heatLabel").textContent=labels[value];
 }
-function restartGame(){
- if(!confirm("確定要重新開始嗎？目前存檔會被清除。"))return;
- localStorage.removeItem("potatoWorldSave");
- location.reload();
+
+function startCooking(){
+  if(cooking.heating)return;
+
+  if(cooking.ingredients.length===0){
+    $("cookingMessage").textContent="先放入食材才能開始煮喔！";
+    return;
+  }
+
+  cooking.heating=true;
+
+  $("cookingMessage").textContent=
+    "開始烹煮！記得適時攪拌，注意火候！";
+
+  cooking.interval=setInterval(()=>{
+    let speed=cooking.heat===1?1:
+              cooking.heat===2?2:4;
+
+    cooking.progress+=speed;
+
+    if(cooking.progress>100)cooking.progress=100;
+
+    $("cookProgress").textContent=
+      Math.floor(cooking.progress)+"%";
+
+    $("cookBar").style.width=
+      cooking.progress+"%";
+
+    if(cooking.heat===3 && Math.random()<0.15){
+      $("cookingMessage").textContent=
+        "🔥 火有點太大了！趕快攪拌！";
+    }
+
+    if(cooking.progress>=100){
+      clearInterval(cooking.interval);
+      cooking.heating=false;
+
+      $("cookingMessage").textContent=
+        "料理完成！可以按下完成料理來評分囉！";
+    }
+  },500);
 }
-updateAll();
-</script>
-</body>
-</html>
+
+function stirPan(){
+  if(!cooking.heating){
+    $("cookingMessage").textContent=
+      "先開始加熱才能攪拌喔！";
+    return;
+  }
+
+  cooking.stirring++;
+
+  $("stirCount").textContent=cooking.stirring;
+
+  $("panFood").style.transform="rotate(20deg)";
+
+  setTimeout(()=>{
+    $("panFood").style.transform="";
+  },200);
+
+  if(cooking.heat===3){
+    cooking.progress=Math.max(0,cooking.progress-2);
+  }
+
+  $("cookingMessage").textContent=
+    "攪拌成功！目前已攪拌"+
+    cooking.stirring+"次。";
+}
+
+function finishCooking(){
+  if(cooking.ingredients.length===0){
+    $("cookingMessage").textContent="你還沒有放食材！";
+    return;
+  }
+
+  if(cooking.progress<100){
+    $("cookingMessage").textContent=
+      "還沒煮好！請繼續加熱。";
+    return;
+  }
+
+  clearInterval(cooking.interval);
+
+  const score=Math.max(1,Math.min(3,
+    Math.floor(cooking.stirring/2)+1
+  ));
+
+  const dish=cooking.dish||"特製馬鈴薯料理";
+
+  addItem(dish);
+  game.dishes++;
+
+  const reward=score*15;
+  game.money+=reward;
+  gainExp(15);
+
+  $("cookingMessage").textContent=
+    "料理完成！獲得"+dish+
+    "！評價："+["","普通 ⭐","美味 ⭐⭐","完美 ⭐⭐⭐"][score];
+
+  $("cookingTitle").textContent="🎉 大功告成！";
+
+  updateAll();
+  saveGame();
+}
+
+function closeCooking(){
+  clearInterval(cooking.interval);
+  $("cookingPanel").classList.add("hidden");
+}
