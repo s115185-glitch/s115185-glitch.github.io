@@ -1,597 +1,357 @@
 
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>薯於我的人生</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;800;900&display=swap');
-
 *{box-sizing:border-box}
 body{
- margin:0;background:#f7f2e9;color:#514638;
- font-family:'Noto Sans TC',sans-serif;
+ margin:0;background:#fff4dc;color:#60452e;
+ font-family:"Noto Sans TC",sans-serif;
 }
-button{font-family:inherit;cursor:pointer}
-header{text-align:center;padding:25px 12px 12px}
-header h1{font-size:clamp(25px,5vw,36px);color:#92714d;margin:0}
-header p{font-size:12px;color:#a99b88}
-.container{max-width:650px;margin:auto;padding:12px 16px 40px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.stat{
- background:white;border-radius:15px;padding:12px 5px;
- text-align:center;box-shadow:0 3px 0 #e8dfd3
+button,select{font:inherit}
+button{
+ border:0;border-radius:14px;padding:12px 18px;
+ background:#e6a64b;color:white;font-weight:bold;
+ cursor:pointer;margin:4px;
+ box-shadow:0 4px 0 #bd7d31;
 }
-.stat small{display:block;color:#aaa;font-size:11px}
-.stat strong{font-size:19px;color:#ad895c}
-.exp-wrap{margin:14px 0 18px}
-.exp-label{font-size:11px;color:#9a8a77;margin-bottom:5px}
-.bar{height:9px;background:#e8dfd2;border-radius:20px;overflow:hidden}
-.bar div{height:100%;width:0;background:#e3b45e;transition:.4s}
-.scene{
- height:290px;border-radius:22px;overflow:hidden;position:relative;
- background:linear-gradient(#bfe3ed,#e9efd9);
- display:flex;justify-content:center;align-items:center;
- transition:background .5s;
+button:hover{transform:translateY(-2px)}
+button:active{transform:translateY(3px);box-shadow:none}
+button:disabled{opacity:.5}
+header{
+ text-align:center;padding:22px;background:#f4c879;
+ border-bottom:5px solid #e6a64b;
 }
-.sun{
- position:absolute;right:35px;top:25px;width:46px;height:46px;
- background:#ffe5a0;border-radius:50%;
- animation:glow 3s infinite alternate;
-}
-.cloud{position:absolute;top:45px;left:8%;font-size:36px;animation:cloud 12s infinite alternate}
-.cloud.b{top:95px;left:auto;right:10%;animation-duration:16s}
-.ground{position:absolute;bottom:0;width:100%;height:65px;background:#a9c58e}
-.character{
- position:relative;z-index:3;width:150px;height:165px;
- animation:bob 2s infinite ease-in-out;
-}
-.character svg{width:100%;height:100%;overflow:visible}
-.character.walk{animation:walk .4s infinite alternate}
-.character.levelup{animation:levelup .7s ease}
-.object{position:absolute;z-index:2;bottom:42px;right:12%;font-size:60px}
-.scene-glow{
- position:absolute;inset:0;background:radial-gradient(circle,#fff5bd99,transparent 65%);
- opacity:0;pointer-events:none
-}
-.scene.special .scene-glow{opacity:1;animation:glow 1s infinite alternate}
-@keyframes bob{50%{transform:translateY(-10px)}}
-@keyframes walk{to{transform:translateY(-8px) rotate(8deg)}}
-@keyframes glow{to{transform:scale(1.08);filter:brightness(1.1)}}
-@keyframes cloud{to{transform:translateX(35px)}}
-@keyframes levelup{0%{transform:scale(1)}50%{transform:scale(1.3) rotate(10deg)}100%{transform:scale(1)}}
-
-.chapter{font-size:12px;color:#a48b66;font-weight:800;margin:17px 0 8px}
-.card{
- background:white;border-radius:18px;padding:19px;
- margin-top:14px;box-shadow:0 4px 0 #e8dfd3
-}
-.card h2{font-size:19px;margin:0 0 9px;color:#8e7452}
-.card p{font-size:13px;line-height:1.9;color:#81776d;margin:0}
-.reward{font-size:13px;color:#b38a53;font-weight:800;margin-top:12px}
-.main-btn{
- width:100%;padding:15px;background:#a98b64;color:white;
- border:0;border-radius:13px;font-size:15px;font-weight:800;
- margin-top:14px;box-shadow:0 4px 0 #826747
-}
-.main-btn:active,.small-btn:active{transform:translateY(2px)}
-.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:13px}
-.small-btn{
- border:0;border-radius:13px;padding:13px 5px;
- background:white;color:#8b765b;font-size:12px;font-weight:800;
- box-shadow:0 3px 0 #e8dfd3
-}
-.history{font-size:12px;color:#968b7e;line-height:2}
-.modal{
- position:fixed;inset:0;background:#33291f99;z-index:20;
- display:none;align-items:center;justify-content:center;padding:15px
-}
-.modal.show{display:flex}
+h1{margin:5px;font-size:32px}
+.subtitle{color:#805a35}
+main{max-width:850px;margin:20px auto;padding:12px}
 .panel{
- background:#fffaf1;border-radius:22px;width:100%;max-width:430px;
- max-height:85vh;overflow:auto;padding:22px;
- box-shadow:0 10px 40px #0003
+ background:#fffdf5;border:3px solid #efcf91;
+ border-radius:22px;padding:20px;margin-bottom:16px;
+ box-shadow:0 5px 14px #9b75451c;
 }
-.panel h2{margin:0 0 15px;color:#8e7452}
-.product{
- background:white;padding:13px;border-radius:14px;margin:9px 0;
- display:flex;align-items:center;gap:12px
+h2{margin-top:0;color:#a66b30}
+.cover{
+ text-align:center;padding:25px;
+ background:linear-gradient(#ffe7ae,#fff7dc);
+ border-radius:18px;
 }
-.product .emoji{font-size:35px}
-.product .info{flex:1}
-.product strong{font-size:13px}
-.product small{display:block;color:#999;font-size:11px;margin-top:3px}
-.buy{
- background:#a98b64;color:white;border:0;border-radius:9px;
- padding:9px 12px;font-weight:800
+.potato{
+ display:inline-block;font-size:100px;
+ animation:bounce 2s infinite ease-in-out;
+ filter:drop-shadow(0 8px 3px #a8783340);
 }
-.buy:disabled{background:#ccc;cursor:not-allowed}
-.close{
- border:0;background:#eee5d9;padding:10px 18px;
- border-radius:10px;color:#76644f;margin-top:12px
+@keyframes bounce{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-13px) rotate(4deg)}}
+.stats{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.stat{background:#fff0cc;padding:9px 13px;border-radius:12px;font-weight:bold}
+.dialogue{
+ background:#fff0ce;border-radius:18px;padding:18px;
+ margin:12px 0;min-height:100px;line-height:1.8;
+ border:2px solid #f0d59f;
 }
-.notice{
- position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
- background:#514638;color:white;padding:12px 20px;
- border-radius:30px;font-size:13px;z-index:30;
- opacity:0;pointer-events:none;transition:.3s;white-space:nowrap
+.name{font-weight:bold;color:#bd7830}
+.choices{display:flex;flex-wrap:wrap;gap:8px}
+.choices button{flex:1;min-width:140px}
+.option{
+ display:inline-block;background:#fff1d2;border:2px solid #edcf94;
+ border-radius:14px;padding:12px;margin:5px;cursor:pointer;
 }
-.notice.show{opacity:1}
-.sound{
- position:fixed;top:12px;right:12px;border:0;border-radius:50%;
- width:42px;height:42px;background:white;font-size:18px;
- box-shadow:0 3px 8px #0001
-}
-@media(max-width:400px){
- .scene{height:245px}
- .character{width:130px;height:145px}
-}
+.option.selected{background:#f7d58c;border-color:#bb7933}
+.hidden{display:none!important}
+.small{font-size:13px;color:#92785b}
+#toast{color:#b36b26;font-weight:bold;min-height:25px}
+.shopitem{border-bottom:1px dashed #e5c997;padding:12px 0}
+footer{text-align:center;padding:20px;color:#a58a69}
 </style>
 </head>
 <body>
-
 <header>
-<h1>🥔 薯於我的人生</h1>
-<p>一顆馬鈴薯的打工逆襲之路</p>
+ <h1>🥔 薯於我的人生</h1>
+ <div class="subtitle">人生很難，但馬鈴薯更難。</div>
 </header>
-
-<button class="sound" id="soundBtn" title="音效開關">🔊</button>
-
-<div class="container">
-
-<div class="stats">
- <div class="stat"><small>💰 金幣</small><strong id="money">50</strong></div>
- <div class="stat"><small>⭐ 等級</small><strong id="level">LV.1</strong></div>
- <div class="stat"><small>📖 章節</small><strong id="chapterCount">1/8</strong></div>
-</div>
-
-<div class="exp-wrap">
- <div class="exp-label" id="expLabel">經驗值 0 / 100</div>
- <div class="bar"><div id="expBar"></div></div>
-</div>
-
-<div class="chapter" id="chapter">第一章｜離開農場</div>
-
-<div class="scene" id="scene">
- <div class="sun"></div>
- <div class="cloud">☁️</div>
- <div class="cloud b">☁️</div>
- <div class="ground"></div>
- <div class="scene-glow"></div>
- <div class="character" id="character">
-  <svg viewBox="0 0 150 165" xmlns="http://www.w3.org/2000/svg">
-   <ellipse cx="75" cy="148" rx="42" ry="8" fill="#74644a" opacity=".15"/>
-   <path d="M37 77 Q35 29 76 23 Q119 25 116 78 L110 124 Q102 143 75 143 Q43 143 39 122Z" fill="#d9a65e" stroke="#a97740" stroke-width="3"/>
-   <path d="M46 69 Q42 38 76 32 Q106 32 108 69" fill="#f0c57f" opacity=".5"/>
-   <ellipse cx="59" cy="85" rx="5" ry="7" fill="#49382c"/>
-   <ellipse cx="91" cy="85" rx="5" ry="7" fill="#49382c"/>
-   <path d="M68 99 Q75 106 82 99" fill="none" stroke="#78513b" stroke-width="3" stroke-linecap="round"/>
-   <ellipse cx="48" cy="98" rx="8" ry="5" fill="#ed9a89" opacity=".65"/>
-   <ellipse cx="101" cy="98" rx="8" ry="5" fill="#ed9a89" opacity=".65"/>
-   <path d="M48 138 L44 151 M100 138 L106 151" stroke="#87633d" stroke-width="7" stroke-linecap="round"/>
-   <path d="M37 104 L22 118 M114 104 L128 117" stroke="#d9a65e" stroke-width="9" stroke-linecap="round"/>
-   <g id="crown" style="display:none">
-    <path d="M49 29 L45 8 L66 20 L77 1 L89 20 L108 8 L103 31Z" fill="#ffd34e" stroke="#a97740" stroke-width="3"/>
-   </g>
-   <g id="bag">
-    <rect x="29" y="78" width="18" height="35" rx="7" fill="#8d7960" stroke="#66533f" stroke-width="2"/>
-   </g>
-  </svg>
- </div>
- <div class="object" id="object">🌳</div>
-</div>
-
-<div class="card">
- <h2 id="storyTitle">平凡的一天</h2>
- <p id="storyText">你是一顆住在農場的普通馬鈴薯。每天曬太陽、看看天空，生活很平靜。但你開始想，人生是不是還有其他可能？</p>
- <div class="reward" id="storyReward">🎯 今日目標：離開農場，尋找新生活。</div>
-</div>
-
-<button class="main-btn" id="nextBtn">開始冒險 →</button>
-
-<div class="actions">
- <button class="small-btn" onclick="openShop()">🏪 商店</button>
- <button class="small-btn" onclick="openUpgrade()">⭐ 升級</button>
- <button class="small-btn" onclick="explore()">🔍 探索</button>
-</div>
-
-<div class="card">
- <h2>📖 人生經歷</h2>
- <div class="history" id="history">故事即將開始...</div>
-</div>
-
-</div>
-
-<!-- 商店 -->
-
-<div class="modal" id="shopModal">
- <div class="panel">
-  <h2>🏪 馬鈴薯商店</h2>
-  <p style="font-size:12px;color:#999">買一些東西，讓生活更方便！</p>
-  <div id="shopItems"></div>
-  <button class="close" onclick="closeModal('shopModal')">關閉商店</button>
- </div>
-</div>
-
-<!-- 升級 -->
-
-<div class="modal" id="upgradeModal">
- <div class="panel">
-  <h2>⭐ 角色升級中心</h2>
-  <p style="font-size:12px;color:#999">升級角色，讓未來的工作更有效率。</p>
-  <div class="product">
-   <div class="emoji">💪</div>
-   <div class="info"><strong>工作能力</strong><small>每級增加每章收入 10%</small></div>
-   <button class="buy" onclick="upgrade('work')">升級</button>
+<main>
+ <section id="start" class="panel">
+  <div class="cover">
+   <div class="potato">🥔</div>
+   <h2>歡迎來到馬鈴薯小鎮！</h2>
+   <p>你的薯生，即將開始。</p>
+   <p class="small">每個選擇，都可能改變你的人生。</p>
+   <button onclick="showSetup()">開始新人生</button>
+   <button onclick="continueGame()">繼續上次人生</button>
   </div>
-  <div class="product">
-   <div class="emoji">🍀</div>
-   <div class="info"><strong>幸運能力</strong><small>增加探索時的獎勵機會</small></div>
-   <button class="buy" onclick="upgrade('luck')">升級</button>
+ </section>
+
+ <section id="setup" class="panel hidden">
+  <h2>第一步：創造你的馬鈴薯</h2>
+  <label>你的名字：</label><br>
+  <input id="playerName" value="小薯" maxlength="10"
+   style="padding:10px;border-radius:10px;border:1px solid #d9b77e;width:100%;margin:8px 0">
+  <h3>你想做什麼職業？</h3>
+  <div id="jobs" class="choices">
+   <button onclick="pick('job','上班族',this)">💼 上班族</button>
+   <button onclick="pick('job','廚師',this)">🍳 廚師</button>
+   <button onclick="pick('job','便利商店店員',this)">🏪 便利商店店員</button>
+   <button onclick="pick('job','自由工作者',this)">💻 自由工作者</button>
+   <button onclick="pick('job','演員',this)">🎭 演員</button>
+   <button onclick="pick('job','農夫',this)">🌱 農夫</button>
   </div>
-  <div class="product">
-   <div class="emoji">✨</div>
-   <div class="info"><strong>角色等級</strong><small>累積經驗值自動升級</small></div>
-   <strong id="upgradeLevel">LV.1</strong>
+  <h3>你出生在哪裡？</h3>
+  <div id="homes" class="choices">
+   <button onclick="pick('home','鄉下小鎮',this)">🌾 鄉下小鎮</button>
+   <button onclick="pick('home','繁華都市',this)">🏙️ 繁華都市</button>
+   <button onclick="pick('home','海邊小村',this)">🏖️ 海邊小村</button>
+   <button onclick="pick('home','山中村落',this)">⛰️ 山中村落</button>
   </div>
-  <button class="close" onclick="closeModal('upgradeModal')">關閉</button>
- </div>
-</div>
+  <h3>想養寵物嗎？</h3>
+  <div id="pets" class="choices">
+   <button onclick="pick('pet','狗狗',this)">🐶 狗狗</button>
+   <button onclick="pick('pet','貓咪',this)">🐱 貓咪</button>
+   <button onclick="pick('pet','兔子',this)">🐰 兔子</button>
+   <button onclick="pick('pet','沒有寵物',this)">🚫 暫時不要</button>
+  </div>
+  <p id="setupError" style="color:#bd4b37"></p>
+  <button onclick="begin()">開始我的人生！</button>
+ </section>
 
-<!-- 隱藏事件 -->
+ <section id="game" class="hidden">
+  <div class="panel">
+   <div class="stats">
+    <div class="stat">💰 <span id="money">100</span></div>
+    <div class="stat">❤️ <span id="energy">100</span></div>
+    <div class="stat">⭐ Lv.<span id="level">1</span></div>
+    <div class="stat">📅 第 <span id="day">1</span> 天</div>
+   </div>
+   <p id="profile" style="text-align:center"></p>
+  </div>
+  <div class="panel cover">
+   <div class="potato" id="avatar">🥔</div>
+   <div id="scene">你的新家</div>
+  </div>
+  <div class="panel">
+   <h2>💬 人物對話</h2>
+   <div class="dialogue">
+    <div class="name" id="speaker">旁白</div>
+    <div id="dialogue">歡迎來到新人生！</div>
+   </div>
+   <div id="choices" class="choices"></div>
+   <div id="toast"></div>
+  </div>
+  <div class="panel">
+   <h2>🗓️ 今天要做什麼？</h2>
+   <div class="choices">
+    <button onclick="work()">💼 去工作</button>
+    <button onclick="rest()">🛌 休息</button>
+    <button onclick="explore()">🚶 出門探索</button>
+    <button onclick="social()">🧑‍🤝‍🧑 找朋友</button>
+    <button onclick="petAction()">🐾 陪寵物</button>
+    <button onclick="openShop()">🛍️ 商店</button>
+   </div>
+  </div>
+  <div class="panel">
+   <h2>👥 你認識的人</h2>
+   <div id="relationships">目前還沒有認識的人。</div>
+  </div>
+  <div class="panel">
+   <h2>📖 人生記事</h2>
+   <div id="journal">你的故事即將開始……</div>
+  </div>
+  <div class="panel">
+   <button onclick="saveGame()">💾 儲存進度</button>
+   <button onclick="resetGame()">重新開始人生</button>
+  </div>
+ </section>
 
-<div class="modal" id="secretModal">
- <div class="panel" style="text-align:center">
-  <div style="font-size:65px" id="secretEmoji">✨</div>
-  <h2 id="secretTitle">神祕事件！</h2>
-  <p id="secretText">你發現了不尋常的東西。</p>
-  <div class="reward" id="secretReward"></div>
-  <button class="main-btn" onclick="closeModal('secretModal')">太神奇了！</button>
- </div>
-</div>
-
-<div class="notice" id="notice"></div>
+ <section id="shop" class="panel hidden">
+  <h2>🛍️ 馬鈴薯百貨</h2>
+  <p>老闆：「歡迎光臨！買不起也可以看看，沒關係，我習慣了。」</p>
+  <div id="items"></div>
+  <button onclick="closeShop()">回去</button>
+ </section>
+</main>
+<footer>🥔 每一顆馬鈴薯，都有自己的故事。</footer>
 
 <script>
-// ============================
-// 遊戲資料
-// ============================
-
-const chapters=[
- {name:"第一章｜離開農場",title:"新的開始",text:"你是一顆住在農場的普通馬鈴薯。每天曬太陽、看看天空，生活很平靜。但你開始想，人生是不是還有其他可能？今天，你決定帶著勇氣離開農場。",obj:"🌳",bg:"linear-gradient(#bfe3ed,#e9efd9)",reward:"離開農場，踏上新旅程！",money:50,xp:30},
- {name:"第二章｜第一次進城",title:"城市好大！",text:"你來到熱鬧的城市。高樓、商店和來往的人群讓你看得目不暇給。走著走著，你發現一家漢堡店正在徵人。",obj:"🏙️",bg:"linear-gradient(#b9d9ee,#eee4d4)",reward:"找到工作的機會！",money:30,xp:35},
- {name:"第三章｜第一份工作",title:"薯條店員",text:"你成為餐廳的新員工。工作雖然辛苦，但同事都很友善。店長還教你如何接待客人。你第一次感受到靠自己努力賺錢的成就感。",obj:"🍟",bg:"linear-gradient(#f7d6a6,#f7ebce)",reward:"第一份薪水！",money:100,xp:55},
- {name:"第四章｜意外的麻煩",title:"餐廳危機",text:"最近客人越來越少，店長十分煩惱。你提出新的馬鈴薯套餐，沒想到客人反應很好！餐廳終於重新熱鬧起來。",obj:"🍔",bg:"linear-gradient(#e8cba9,#f7e7c9)",reward:"獲得特別獎金！",money:150,xp:65},
- {name:"第五章｜存錢計畫",title:"人生第一次存款",text:"你開始認真存錢，終於累積了一筆資金。你發現自己有機會租下一間小店面，開始經營自己的事業。",obj:"💰",bg:"linear-gradient(#d6e6c7,#f3e8ce)",reward:"夢想越來越近！",money:200,xp:75},
- {name:"第六章｜自己的小店",title:"馬鈴薯餐廳開張",text:"你的餐廳終於開幕了！第一天只有三位客人，但你沒有氣餒。你認真改善菜單，並且記住每位客人的喜好。",obj:"🏪",bg:"linear-gradient(#eacba9,#f5e7ce)",reward:"店面開始營業！",money:300,xp:90},
- {name:"第七章｜小店變大店",title:"意想不到的成功",text:"餐廳逐漸有了名氣，甚至有客人專程從其他城市來品嚐料理。你開始雇用員工，並且學習經營管理。",obj:"⭐",bg:"linear-gradient(#d7c9e9,#f5e6d0)",reward:"生意蒸蒸日上！",money:500,xp:110},
- {name:"第八章｜人生勝利組",title:"夢想實現！",text:"多年以後，你已經成為城市裡知名的餐廳老闆。你回想起當初離開農場的那一天，發現每一步努力都沒有白費。這次，你決定回農場看看。",obj:"🏆",bg:"linear-gradient(#f5d99d,#f7e9d1)",reward:"完成馬鈴薯的打工人生！",money:1000,xp:150}
-];
-
-const products=[
- {id:"bag",name:"旅行背包",emoji:"🎒",price:80,desc:"出門旅行的必備品"},
- {id:"hat",name:"幸運帽",emoji:"🧢",price:120,desc:"讓探索更容易發現獎勵"},
- {id:"uniform",name:"餐廳制服",emoji:"👕",price:180,desc:"正式成為專業店員"},
- {id:"coffee",name:"活力咖啡",emoji:"☕",price:60,desc:"恢復精神的小道具"}
-];
-
-const secretEvents=[
- {emoji:"✨",title:"黃金馬鈴薯！",text:"你在路邊發現一顆閃閃發亮的黃金馬鈴薯。它似乎是傳說中的幸運寶物！",money:150,xp:40},
- {emoji:"🧙",title:"神祕商人",text:"一位神祕商人突然出現。他看了看你，決定送你一份創業資金。",money:200,xp:30},
- {emoji:"🐿️",title:"松鼠的禮物",text:"一隻松鼠跑來找你，送給你一袋堅果，還附上了零用錢。",money:80,xp:50},
- {emoji:"🌈",title:"幸運彩虹",text:"雨後出現一道彩虹，你在彩虹的盡頭找到了一枚金幣寶箱！",money:120,xp:60}
-];
-
-// ============================
-// 遊戲狀態與存檔
-// ============================
-
-const defaults={
- money:50,progress:0,xp:0,level:1,
- work:0,luck:0,owned:[],
- history:[],sound:true,secrets:0
+let game={
+ name:"小薯",job:"",home:"",pet:"",money:100,
+ energy:100,level:1,day:1,exp:0,
+ friends:{},items:[],story:0,workCount:0,
+ journal:[],flags:{}
 };
-
-let data;
-try{
- const saved=JSON.parse(localStorage.getItem("potatoLifeSave"));
- data=saved?{...defaults,...saved}: {...defaults};
-}catch(e){data={...defaults}}
-
-let audioContext=null;
-
-function save(){
- localStorage.setItem("potatoLifeSave",JSON.stringify(data));
+let setup={job:"",home:"",pet:""};
+const $=id=>document.getElementById(id);
+function pick(type,value,btn){
+ setup[type]=value;
+ btn.parentElement.querySelectorAll("button").forEach(b=>b.style.outline="none");
+ btn.style.outline="3px solid #a66b30";
 }
-
-function toast(message){
- const el=document.getElementById("notice");
- el.textContent=message;
- el.classList.add("show");
- setTimeout(()=>el.classList.remove("show"),1800);
+function showSetup(){
+ $("start").classList.add("hidden");
+ $("setup").classList.remove("hidden");
 }
-
-// ============================
-// 音效系統
-// ============================
-
-function sound(freq=500,duration=.12){
- if(!data.sound)return;
- try{
-  audioContext=audioContext||new (window.AudioContext||window.webkitAudioContext)();
-  if(audioContext.state==="suspended")audioContext.resume();
-  const osc=audioContext.createOscillator();
-  const gain=audioContext.createGain();
-  osc.connect(gain);gain.connect(audioContext.destination);
-  osc.type="sine";
-  osc.frequency.value=freq;
-  gain.gain.setValueAtTime(.07,audioContext.currentTime);
-  gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+duration);
-  osc.start();osc.stop(audioContext.currentTime+duration);
- }catch(e){}
-}
-
-function toggleSound(){
- data.sound=!data.sound;
- document.getElementById("soundBtn").textContent=data.sound?"🔊":"🔇";
- save();
- if(data.sound)sound(650);
-}
-
-document.getElementById("soundBtn").onclick=toggleSound;
-
-// ============================
-// 更新畫面
-// ============================
-
-function updateUI(){
- const chapterIndex=Math.min(data.progress,chapters.length-1);
- const c=chapters[chapterIndex];
-
- document.getElementById("money").textContent=data.money;
- document.getElementById("level").textContent="LV."+data.level;
- document.getElementById("chapterCount").textContent=
-  Math.min(data.progress+1,chapters.length)+"/"+chapters.length;
-
- document.getElementById("expLabel").textContent=
-  "經驗值 "+data.xp+" / "+(data.level*100);
-
- document.getElementById("expBar").style.width=
-  Math.min(100,data.xp/(data.level*100)*100)+"%";
-
- document.getElementById("upgradeLevel").textContent="LV."+data.level;
-
- document.getElementById("soundBtn").textContent=data.sound?"🔊":"🔇";
-
- document.getElementById("history").innerHTML=data.history.length?
-  data.history.map(x=>"<div>📌 "+escapeHTML(x)+"</div>").join(""):"故事即將開始...";
-
- document.getElementById("bag").style.display=data.owned.includes("bag")?"none":"block";
- document.getElementById("crown").style.display=data.level>=5?"block":"none";
-
- save();
-}
-
-function escapeHTML(str){
- return String(str).replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
-}
-
-// ============================
-// 經驗值與升級
-// ============================
-
-function addXP(amount){
- data.xp+=amount;
- while(data.xp>=data.level*100){
-  data.xp-=data.level*100;
-  data.level++;
-  toast("🎉 升級成功！現在是 LV."+data.level);
-  sound(850,.25);
-  document.getElementById("character").classList.add("levelup");
-  setTimeout(()=>document.getElementById("character").classList.remove("levelup"),750);
+function begin(){
+ if(!setup.job||!setup.home||!setup.pet){
+  $("setupError").textContent="請先選好職業、出生地和寵物喔！";return;
  }
+ game={...game,name:$("playerName").value.trim()||"小薯",
+ job:setup.job,home:setup.home,pet:setup.pet,
+ money:100,energy:100,level:1,day:1,exp:0,
+ friends:{},items:[],story:0,workCount:0,journal:[],flags:{}};
+ if(game.home==="鄉下小鎮")game.money+=30;
+ if(game.home==="繁華都市")game.money-=10;
+ if(game.pet!=="沒有寵物")game.money-=15;
+ $("start").classList.add("hidden");
+ $("setup").classList.add("hidden");
+ $("game").classList.remove("hidden");
+ update();
+ say("奶奶","「小薯啊，你終於要出門闖蕩了！記得帶錢，還有，不要隨便相信推銷員。」",[
+  ["我會努力的！",()=>event("奶奶","「有志氣！但努力之前，先把碗洗了。」")],
+  ["我想躺平。",()=>event("奶奶","「年輕人有夢想很好，躺平也是一種姿勢。」")]
+ ]);
+ log("你從"+game.home+"出發，開始了新生活。");
 }
-
-// ============================
-// 故事進度
-// ============================
-
-function nextChapter(){
- if(data.progress>=chapters.length){
-  toast("你已經完成全部故事了！");
-  return;
- }
-
- const c=chapters[data.progress];
- const earned=Math.floor(c.money*(1+data.work*.1));
-
- data.money+=earned;
- addXP(c.xp);
-
- data.history.unshift(c.title+"（+"+earned+"金幣）");
- data.history=data.history.slice(0,10);
-
- data.progress++;
-
- document.getElementById("chapter").textContent=c.name;
- document.getElementById("storyTitle").textContent=c.title;
- document.getElementById("storyText").textContent=c.text;
- document.getElementById("storyReward").textContent=
-  "🎁 "+c.reward+" 金幣 +"+earned+"｜經驗值 +"+c.xp;
-
- document.getElementById("object").textContent=c.obj;
- document.getElementById("scene").style.background=c.bg;
-
- const char=document.getElementById("character");
- char.classList.remove("walk");
- void char.offsetWidth;
- char.classList.add("walk");
-
- document.getElementById("nextBtn").textContent=
-  data.progress===chapters.length?"故事完成！":"繼續下一章 →";
-
- sound(580,.15);
- updateUI();
+function update(){
+ $("money").textContent=game.money;
+ $("energy").textContent=game.energy;
+ $("level").textContent=game.level;
+ $("day").textContent=game.day;
+ $("profile").textContent=game.name+"｜"+game.job+"｜出生於"+game.home+"｜寵物："+game.pet;
+ $("relationships").innerHTML=Object.entries(game.friends).map(([n,v])=>
+  `<p>💗 ${n}：好感度 ${v}</p>`).join("")||"目前還沒有認識的人。";
+ $("journal").innerHTML=game.journal.slice(-8).reverse().map(x=>"<p>・"+x+"</p>").join("");
+ $("avatar").textContent=game.pet==="狗狗"?"🥔🐶":game.pet==="貓咪"?"🥔🐱":"🥔";
 }
-
-document.getElementById("nextBtn").onclick=()=>{
- if(data.progress>=chapters.length){
-  toast("恭喜！你完成了馬鈴薯的一生。");
-  sound(850);
-  return;
- }
- nextChapter();
-};
-
-// ============================
-// 商店
-// ============================
-
-function openShop(){
- renderShop();
- document.getElementById("shopModal").classList.add("show");
- sound(450);
-}
-
-function renderShop(){
- document.getElementById("shopItems").innerHTML=products.map(p=>{
-  const owned=data.owned.includes(p.id);
-  return `
-  <div class="product">
-   <div class="emoji">${p.emoji}</div>
-   <div class="info">
-    <strong>${p.name}</strong>
-    <small>${p.desc}｜${p.price} 金幣</small>
-   </div>
-   <button class="buy" ${owned?"disabled":""} onclick="buy('${p.id}')">
-    ${owned?"已擁有":"購買"}
-   </button>
-  </div>`;
- }).join("");
-}
-
-function buy(id){
- const p=products.find(x=>x.id===id);
- if(!p||data.owned.includes(id))return;
- if(data.money<p.price){
-  toast("金幣不足，再努力工作吧！");
-  sound(180);
-  return;
- }
-
- data.money-=p.price;
- data.owned.push(id);
- sound(750);
- toast("成功購買："+p.name);
- renderShop();
- updateUI();
-}
-
-// ============================
-// 能力升級
-// ============================
-
-function openUpgrade(){
- document.getElementById("upgradeModal").classList.add("show");
- sound(450);
-}
-
-function upgrade(type){
- const cost=100+data[type]*100;
- if(data.money<cost){
-  toast("金幣不足！");
-  sound(180);
-  return;
- }
-
- data.money-=cost;
- data[type]++;
-
- sound(850,.25);
- toast(type==="work"?"工作能力提升！":"幸運能力提升！");
- openUpgrade();
- updateUI();
-}
-
-// ============================
-// 隱藏事件
-// ============================
-
-function explore(){
- sound(400);
- const chance=.10+data.luck*.05+(data.owned.includes("hat")?.05:0);
-
- if(Math.random()<chance){
-  const e=secretEvents[Math.floor(Math.random()*secretEvents.length)];
-  data.money+=e.money;
-  addXP(e.xp);
-  data.secrets++;
-  data.history.unshift("✨ 隱藏事件："+e.title);
-  data.history=data.history.slice(0,10);
-
-  document.getElementById("secretEmoji").textContent=e.emoji;
-  document.getElementById("secretTitle").textContent=e.title;
-  document.getElementById("secretText").textContent=e.text;
-  document.getElementById("secretReward").textContent=
-   "獲得金幣 +"+e.money+"｜經驗值 +"+e.xp;
-
-  document.getElementById("scene").classList.add("special");
-  document.getElementById("secretModal").classList.add("show");
-  sound(900,.3);
-  setTimeout(()=>document.getElementById("scene").classList.remove("special"),2500);
-  updateUI();
- }else{
-  toast("你探索了一圈，今天沒有特別發現。");
-  sound(260);
- }
-}
-
-// ============================
-// 視窗與重置
-// ============================
-
-function closeModal(id){
- document.getElementById(id).classList.remove("show");
-}
-
-function resetGame(){
- if(!confirm("確定要重新開始嗎？目前進度將會清除。"))return;
- localStorage.removeItem("potatoLifeSave");
- location.reload();
-}
-
-// 點擊視窗外關閉
-document.querySelectorAll(".modal").forEach(m=>{
- m.addEventListener("click",e=>{
-  if(e.target===m)m.classList.remove("show");
+function say(name,message,options=[]){
+ $("speaker").textContent=name;
+ $("dialogue").textContent=message;
+ $("choices").innerHTML="";
+ options.forEach(([label,fn])=>{
+  let b=document.createElement("button");b.textContent=label;
+  b.onclick=fn;$("choices").appendChild(b);
  });
-});
-
-// ============================
-// 初始化
-// ============================
-
-function init(){
- if(data.progress>0){
-  const c=chapters[Math.min(data.progress-1,chapters.length-1)];
-  document.getElementById("chapter").textContent=c.name;
-  document.getElementById("storyTitle").textContent=c.title;
-  document.getElementById("storyText").textContent=c.text;
-  document.getElementById("object").textContent=c.obj;
-  document.getElementById("scene").style.background=c.bg;
-  document.getElementById("storyReward").textContent=c.reward;
- }
- if(data.progress>=chapters.length){
-  document.getElementById("nextBtn").textContent="故事已完成";
- }
- updateUI();
 }
-
-init();
-
+function event(name,message){
+ say(name,message,[["繼續今天的生活",()=>say("系統","今天還有很多事情等著你。")]]);
+}
+function log(t){game.journal.push("第"+game.day+"天："+t);update();saveGame();}
+function nextDay(){
+ game.day++;game.energy=Math.min(100,game.energy+15);update();
+}
+function work(){
+ if(game.energy<20){event("身體","「我真的沒電了……先休息吧！」");return;}
+ let pay=30+Math.floor(Math.random()*26)+(game.level-1)*5;
+ game.money+=pay;game.energy-=25;game.exp+=20;game.workCount++;
+ $("scene").textContent="工作的地方";
+ say("主管","「今天辛苦了，這是你的薪水。對了，明天可能要加班。」",[
+  ["加班費多少？",()=>event("主管","「加班費？你很有幽默感。」")],
+  ["我需要休息！",()=>event("主管","「好吧，年輕人要照顧身體。」")]
+ ]);
+ log("你工作了一天，賺到 "+pay+" 元。");
+ if(game.workCount===3&&!game.flags.colleague){
+  game.flags.colleague=true;
+  setTimeout(()=>meet("小番茄","「你好，我是新來的同事。聽說我們主管不太正常？」"),300);
+ }
+ checkLevel();nextDay();
+}
+function rest(){
+ game.energy=Math.min(100,game.energy+45);
+ say("自己","「今天不工作了！人生不能只有薪水，還有床。」",[
+  ["再睡五分鐘",()=>event("鬧鐘","「五分鐘後你已經睡了三小時。」")]
+ ]);
+ log("你在家休息，恢復了體力。");nextDay();
+}
+function explore(){
+ if(game.energy<15){event("自己","「腳好痠，今天還是別亂跑了。」");return;}
+ game.energy-=15;
+ let r=Math.random();
+ if(r<.25){
+  game.money+=25;meet("神祕阿伯","「年輕人，這25元拿去買飲料，不要問我為什麼。」");
+  log("你在路上遇到好心阿伯，得到25元。");
+ }else if(r<.5){
+  meet("小番茄","「欸！你也住附近？要不要一起吃飯？」");
+  log("你在街上遇到小番茄。");
+ }else if(r<.7){
+  game.money-=10;event("路邊攤老闆","「你剛剛撞翻我的豆花了！十元就好！」");
+  log("你不小心弄翻了豆花，賠了10元。");
+ }else{
+  event("路人","「不好意思，可以幫我找一下走失的狗嗎？」");
+  game.exp+=15;log("你幫忙找狗，獲得了一點經驗。");
+ }
+ nextDay();
+}
+function meet(name,message){
+ if(game.friends[name]===undefined)game.friends[name]=10;
+ else game.friends[name]+=5;
+ say(name,message,[
+  ["友善地聊天",()=>{game.friends[name]+=10;event(name,"「跟你聊天真開心，下次再約！」");update();}],
+  ["開個玩笑",()=>{game.friends[name]+=3;event(name,"「哈哈，你這個人真的很奇怪。」");update();}]
+ ]);
+ update();
+}
+function social(){
+ let names=Object.keys(game.friends);
+ if(!names.length){meet("小番茄","「嗨！你看起來像剛搬來這裡的新朋友。」");}
+ else{
+  let n=names[Math.floor(Math.random()*names.length)];
+  meet(n,"「最近過得怎麼樣？要不要聊聊？」");
+ }
+ nextDay();
+}
+function petAction(){
+ if(game.pet==="沒有寵物"){
+  event("自己","「以後有錢再養吧！現在先照顧好自己。」");return;
+ }
+ game.energy=Math.max(0,game.energy-5);
+ game.exp+=10;
+ let msg=game.pet==="狗狗"?"「汪汪！我把你的襪子藏起來了！」":
+ game.pet==="貓咪"?"「喵。你的鍵盤現在是我的床。」":
+ "「兔兔正在啃你的重要文件……」";
+ event(game.pet,msg);
+ log("你陪寵物玩了一會兒。");nextDay();
+}
+const products=[
+ ["幸運帽",50,"探索時可能遇到好事。"],
+ ["舒適枕頭",40,"休息時額外恢復體力。"],
+ ["高級便當",25,"立即恢復30體力。"],
+ ["神祕小禮物",80,"可能帶來驚喜。"]
+];
+function openShop(){
+ $("game").classList.add("hidden");$("shop").classList.remove("hidden");
+ $("items").innerHTML=products.map((p,i)=>
+ `<div class="shopitem"><b>${p[0]}｜${p[1]}元</b><p>${p[2]}</p><button onclick="buy(${i})">購買</button></div>`).join("");
+}
+function closeShop(){$("shop").classList.add("hidden");$("game").classList.remove("hidden");}
+function buy(i){
+ let p=products[i];
+ if(game.money<p[1]){alert("錢不夠喔！");return;}
+ game.money-=p[1];game.items.push(p[0]);
+ if(i===2)game.energy=Math.min(100,game.energy+30);
+ if(i===3){game.money+=Math.random()<.5?100:0;}
+ alert("購買成功："+p[0]);update();saveGame();
+}
+function checkLevel(){
+ if(game.exp>=game.level*60){
+  game.exp=0;game.level++;
+  event("系統","恭喜升級！你現在是 Lv."+game.level+"。薪水也變高了一點！");
+ }
+}
+function saveGame(){
+ localStorage.setItem("potatoLifeSave",JSON.stringify(game));
+ $("toast").textContent="已儲存！你的馬鈴薯人生不會消失。";
+}
+function continueGame(){
+ let data=localStorage.getItem("potatoLifeSave");
+ if(!data){alert("還沒有存檔喔！");return;}
+ try{game=JSON.parse(data);}catch(e){alert("存檔讀取失敗");return;}
+ $("start").classList.add("hidden");$("game").classList.remove("hidden");
+ update();say("系統","歡迎回來，"+game.name+"！今天也要努力生活。");
+}
+function resetGame(){
+ if(!confirm("確定要重新開始人生嗎？目前進度會被清除。"))return;
+ localStorage.removeItem("potatoLifeSave");location.reload();
+}
 </script>
 </body>
 </html>
