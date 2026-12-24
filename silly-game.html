@@ -263,6 +263,62 @@
   .clue-key-toggle {
     margin-top: 10px; display: flex; justify-content: flex-end;
   }
+
+  /* Objective Tracker & Briefing */
+  .obj-box {
+    margin-top: 6px; padding-top: 6px;
+    border-top: 1px solid rgba(188, 162, 114, 0.25);
+    font-size: 12px; color: #e8dcc4; line-height: 1.5;
+    max-width: 280px;
+  }
+  .obj-box b { color: var(--gold); }
+  .obj-timer {
+    display: inline-block; margin-left: 6px;
+    font-size: 11px; color: var(--cyan);
+  }
+  .brief-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0;
+  }
+  @media (max-width: 680px) { .brief-grid { grid-template-columns: 1fr; } }
+  .brief-step {
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.03);
+    border-radius: 6px; padding: 12px;
+  }
+  .brief-step .num {
+    font-size: 11px; color: var(--cyan); letter-spacing: 1px; margin-bottom: 4px;
+  }
+  .brief-step h3 {
+    margin: 0 0 6px; font-size: 14.5px; color: var(--gold);
+  }
+  .brief-step p {
+    margin: 0; font-size: 12.5px; color: #d5cfc3; line-height: 1.6;
+  }
+  .legend-row {
+    display: flex; flex-wrap: wrap; gap: 14px;
+    font-size: 12.5px; color: #d5cfc3;
+    background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 6px; padding: 10px 14px; margin-bottom: 14px;
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+  .dot.clue { background: #f0cf8b; transform: rotate(45deg); width: 9px; height: 9px; }
+  .dot.mech-off { background: #e07a5f; border-radius: 50%; }
+  .dot.mech-on { background: #68b891; border-radius: 50%; }
+  .dot.cell { background: #fff0be; }
+  .dot.door { background: #d6b67c; border: 1px solid #fff; }
+  .auto-hint-banner {
+    position: fixed; left: 50%; top: 124px; transform: translateX(-50%);
+    background: rgba(15, 28, 36, 0.94);
+    border: 1px solid var(--cyan);
+    color: #d8f1f8; padding: 9px 18px; border-radius: 6px;
+    font-size: 13px; letter-spacing: 0.6px; pointer-events: none;
+    opacity: 0; transition: opacity 0.25s ease;
+    max-width: 82vw; text-align: center;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.6); z-index: 25;
+  }
+  .auto-hint-banner.show { opacity: 1; }
+  .auto-hint-banner b { color: var(--gold); }
 </style>
 </head>
 <body>
@@ -270,12 +326,14 @@
 <div id="reticle"></div>
 <div id="promptBox"></div>
 <div id="toast"></div>
+<div class="auto-hint-banner" id="autoHintBanner"></div>
 
 <div class="hud">
   <div class="top-bar">
     <div class="pill">
       <div class="zone-title" id="zoneTitle">觀測廳</div>
       <div class="zone-sub" id="zoneSub">區域 I / V — 靜止的星盤與失真的刻度</div>
+      <div class="obj-box" id="objectiveBox">目標：收集本區證據 (0/2)<span class="obj-timer" id="hintTimerText"></span></div>
     </div>
     <div class="pill meters">
       <div class="meter-row">
@@ -320,6 +378,7 @@
     </p>
     <div class="title-actions">
       <button class="primary" id="btnStart">開始探索</button>
+      <button id="btnShowTutorial">遊戲說明</button>
       <button id="btnContinue" style="display:none;">繼續存檔</button>
       <button id="btnResetSave" style="display:none;">清除存檔</button>
     </div>
@@ -364,6 +423,55 @@
             機關狀態：<span id="mechSummary">0/4</span> 座已校準
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tutorial / Briefing Modal (shown before entering game) -->
+<div class="overlay" id="tutorialModal">
+  <div class="modal" style="max-width:760px;">
+    <div class="modal-header">
+      <h2>遊戲說明 — 行前簡報</h2>
+      <button id="btnCloseTutorial">返回</button>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:13.5px;color:#e6dfd1;line-height:1.7;">
+        這是一座沒有任何人物與 NPC 的空室設施。你的目標是解開貫穿五個區域的秘密，開啟最下方的<strong>「第七扇門」</strong>。
+      </div>
+      <div class="brief-grid">
+        <div class="brief-step">
+          <div class="num">步驟 01</div>
+          <h3>收集證據</h3>
+          <p>在四個區域（觀測廳、鐘擺廊、檔案室、潮汐井）各尋找 <b>2 份</b> 發光的金色菱形紀錄，靠近按<b>空白鍵</b>收錄。</p>
+        </div>
+        <div class="brief-step">
+          <div class="num">步驟 02</div>
+          <h3>比對矛盾與校準機關</h3>
+          <p>按 <b>J</b> 開啟日誌，將同區域的 2 份證據放進比對台求出 <b>1 位數密碼</b>；並啟動 <b>4 座區域機關</b>（橘紅點）。</p>
+        </div>
+        <div class="brief-step">
+          <div class="num">步驟 03</div>
+          <h3>開啟第七扇門</h3>
+          <p>集齊 4 座已校準機關與 4 位數密碼後，前往地圖最下方中央的「第七扇門」輸入密碼即可通關。</p>
+        </div>
+      </div>
+
+      <div class="legend-row">
+        <div class="legend-item"><span class="dot clue"></span> 金色菱形：證據紀錄</div>
+        <div class="legend-item"><span class="dot mech-off"></span> 橘紅圓點：未啟動機關</div>
+        <div class="legend-item"><span class="dot mech-on"></span> 綠色圓點：已校準機關</div>
+        <div class="legend-item"><span class="dot cell"></span> 白色方塊：提燈蓄能匣</div>
+        <div class="legend-item"><span class="dot door"></span> 底部方框：第七扇門</div>
+      </div>
+
+      <div class="key-tip-box" style="margin-top:0;">
+        <b>操作方式：</b><b>WASD / 方向鍵</b> 移動、<b>← → / Q E / 滑鼠拖曳</b> 轉向、<b>空白鍵 / Enter / 點擊畫面</b> 互動、<b>F</b> 切換提燈強光、<b>J</b> 開啟日誌、<b>H</b> 查看解謎提示。<br/>
+        <b>自動提示機制：</b>探索過程中若超過 <b>45 秒</b> 尚未解出新密碼，系統會自動解鎖下一層「解謎關鍵」；超過 <b>90 秒</b> 會再提供更明確的直接提示。
+      </div>
+
+      <div style="display:flex;justify-content:center;gap:12px;margin-top:18px;">
+        <button class="primary" id="btnEnterGame">我已了解，開始進入設施</button>
       </div>
     </div>
   </div>
@@ -585,7 +693,10 @@
     solvedContradictions: [],
     activatedMechs: [],
     collectedCells: [],
-    doorUnlocked: false
+    doorUnlocked: false,
+    stuckSeconds: 0,
+    visitedZones: ['obs'],
+    revealedHintLevel: {}
   });
   let state = defaultState();
 
@@ -732,7 +843,7 @@
   let activeInteractable = null;
 
   function isOverlayOpen() {
-    return ['titleScreen', 'journalModal', 'hintModal', 'readModal', 'doorModal', 'victoryModal']
+    return ['titleScreen', 'tutorialModal', 'journalModal', 'hintModal', 'readModal', 'doorModal', 'victoryModal']
       .some(id => document.getElementById(id).classList.contains('show'));
   }
 
@@ -781,7 +892,7 @@
   });
 
   function closeAllModals() {
-    ['journalModal', 'hintModal', 'readModal', 'doorModal'].forEach(id => {
+    ['tutorialModal', 'journalModal', 'hintModal', 'readModal', 'doorModal'].forEach(id => {
       document.getElementById(id).classList.remove('show');
     });
   }
@@ -804,13 +915,38 @@
   }
 
   // UI Buttons
+  let launchPendingNewGame = false;
+  function enterWorldAfterTutorial() {
+    document.getElementById('tutorialModal').classList.remove('show');
+    document.getElementById('titleScreen').classList.remove('show');
+    if (launchPendingNewGame) {
+      state = defaultState();
+      saveGame(true);
+      launchPendingNewGame = false;
+      showToast('觀測廳：先尋找發光的金色菱形紀錄，以及橘紅色的星盤機關。', 4200);
+    }
+    gameStarted = true;
+  }
   document.getElementById('btnStart').addEventListener('click', () => {
     ensureAudio();
-    state = defaultState();
-    saveGame(true);
-    document.getElementById('titleScreen').classList.remove('show');
-    gameStarted = true;
-    showToast('先在觀測廳附近尋找銘牌與星盤機關。', 3600);
+    launchPendingNewGame = true;
+    document.getElementById('tutorialModal').classList.add('show');
+  });
+  document.getElementById('btnShowTutorial').addEventListener('click', () => {
+    ensureAudio();
+    launchPendingNewGame = false;
+    document.getElementById('tutorialModal').classList.add('show');
+  });
+  document.getElementById('btnCloseTutorial').addEventListener('click', () => {
+    document.getElementById('tutorialModal').classList.remove('show');
+  });
+  document.getElementById('btnEnterGame').addEventListener('click', () => {
+    ensureAudio();
+    if (!gameStarted && !launchPendingNewGame) {
+      document.getElementById('tutorialModal').classList.remove('show');
+      return;
+    }
+    enterWorldAfterTutorial();
   });
   document.getElementById('btnContinue').addEventListener('click', () => {
     ensureAudio();
@@ -869,7 +1005,7 @@
       stage3: '直接提示：將「水位紀錄板」與「排水閥銘牌」配對，第四位校準碼為 9。'
     }
   ];
-  const revealedHintLevel = {}; // id -> 1 | 2 | 3
+  if (!state.revealedHintLevel) state.revealedHintLevel = {};
 
   function toggleHint() {
     const el = document.getElementById('hintModal');
@@ -890,7 +1026,7 @@
       const solved = state.solvedContradictions.includes(h.id);
       const mechDone = state.activatedMechs.includes(h.mechId);
       const foundCount = h.clueIds.filter(cid => state.collectedClues.includes(cid)).length;
-      const lvl = revealedHintLevel[h.id] || 1;
+      const lvl = state.revealedHintLevel[h.id] || 1;
 
       const card = document.createElement('div');
       card.className = 'hint-card' + (solved ? ' solved' : '');
@@ -920,7 +1056,8 @@
         const btn = document.createElement('button');
         btn.textContent = lvl === 1 ? '顯示解謎關鍵' : '顯示直接提示';
         btn.addEventListener('click', () => {
-          revealedHintLevel[h.id] = lvl + 1;
+          state.revealedHintLevel[h.id] = lvl + 1;
+          saveGame(true);
           playTone(460, 0.08, 'triangle', 0.05);
           renderHints();
         });
@@ -1023,6 +1160,7 @@
     if (match) {
       if (!state.solvedContradictions.includes(match.id)) {
         state.solvedContradictions.push(match.id);
+        state.stuckSeconds = 0;
         saveGame(true);
         playTone(523.25, 0.16, 'sine', 0.08);
         setTimeout(() => playTone(659.25, 0.28, 'sine', 0.08), 140);
@@ -1123,7 +1261,13 @@
         state.collectedClues.push(data.id);
         saveGame(true);
         playTone(440, 0.12, 'triangle', 0.06);
-        showToast(`已收錄證據「${data.title}」，按 J 開啟日誌比對矛盾。`, 3000);
+        const zoneClues = CLUES.filter(c => c.zone === data.zone);
+        const gotZone = zoneClues.filter(c => state.collectedClues.includes(c.id)).length;
+        if (gotZone >= 2) {
+          showToast(`已集齊「${data.zone}」2 份證據！按 J 開啟日誌進行矛盾比對，即可解出 1 位密碼。`, 4500);
+        } else {
+          showToast(`已收錄「${data.title}」（${data.zone} ${gotZone}/2）。本區還有 1 份紀錄等待發現。`, 3500);
+        }
       } else {
         playTone(360, 0.08, 'triangle', 0.04);
       }
@@ -1180,6 +1324,99 @@
     return false;
   }
 
+
+  const autoHintBanner = document.getElementById('autoHintBanner');
+  let autoHintTimer = null;
+  function showAutoHint(msg, dur = 5800) {
+    autoHintBanner.innerHTML = msg;
+    autoHintBanner.classList.add('show');
+    clearTimeout(autoHintTimer);
+    autoHintTimer = setTimeout(() => autoHintBanner.classList.remove('show'), dur);
+  }
+
+  function getZoneHintMeta(zoneKey) {
+    const map = {
+      obs: { mId: 'm1', name: '觀測廳', clues: ['c_obs_1', 'c_obs_2'], mech: 'mech_obs', mechName: '星盤校準儀' },
+      pen: { mId: 'm2', name: '鐘擺廊', clues: ['c_pen_1', 'c_pen_2'], mech: 'mech_pen', mechName: '鐘擺配重鎖' },
+      arc: { mId: 'm3', name: '檔案室', clues: ['c_arc_1', 'c_arc_2'], mech: 'mech_arc', mechName: '索引轉盤' },
+      tid: { mId: 'm4', name: '潮汐井', clues: ['c_tid_1', 'c_tid_2'], mech: 'mech_tid', mechName: '水閘壓力閥' }
+    };
+    return map[zoneKey] || null;
+  }
+
+  function updateObjectiveAndAutoHints(dt, zoneKey) {
+    const meta = getZoneHintMeta(zoneKey);
+    const objEl = document.getElementById('objectiveBox');
+
+    // Zone arrival guidance
+    if (!state.visitedZones) state.visitedZones = ['obs'];
+    if (!state.visitedZones.includes(zoneKey)) {
+      state.visitedZones.push(zoneKey);
+      saveGame(true);
+      if (meta) {
+        showAutoHint(`進入 <b>${meta.name}</b>：尋找 2 份金色菱形紀錄，並啟動「${meta.mechName}」。`, 4500);
+      } else if (zoneKey === 'ves') {
+        showAutoHint(`進入 <b>第七門廳</b>：若已解出 4 位數密碼且啟動 4 座機關，請前往最下方中央的「第七扇門」。`, 4500);
+      }
+    }
+
+    // Current objective text
+    let objHtml = '';
+    if (state.solvedContradictions.length >= 4 && state.activatedMechs.length >= 4) {
+      objHtml = `<b>最終目標：</b>前往最下方「第七扇門」輸入 4 位數校準碼`;
+    } else if (meta) {
+      const got = meta.clues.filter(id => state.collectedClues.includes(id)).length;
+      const solved = state.solvedContradictions.includes(meta.mId);
+      const mechDone = state.activatedMechs.includes(meta.mech);
+      if (!solved && got < 2) {
+        objHtml = `<b>${meta.name}目標：</b>收集證據 (${got}/2)${mechDone ? '' : `・啟動${meta.mechName}`}`;
+      } else if (!solved && got >= 2) {
+        objHtml = `<b>${meta.name}目標：</b>按 <b>J</b> 配對本區證據取得密碼`;
+      } else if (!mechDone) {
+        objHtml = `<b>${meta.name}目標：</b>啟動「${meta.mechName}」`;
+      } else {
+        objHtml = `<b>${meta.name}已完成！</b>前往其他尚未完成的區域`;
+      }
+    } else {
+      objHtml = `<b>探索目標：</b>已解密碼 ${state.solvedContradictions.length}/4・已校準機關 ${state.activatedMechs.length}/4`;
+    }
+
+    // Time-based automatic escalating hints (45s -> Stage 2, 90s -> Stage 3)
+    if (state.solvedContradictions.length < 4 && !state.doorUnlocked) {
+      state.stuckSeconds = (state.stuckSeconds || 0) + dt;
+      const targetHint = (meta && !state.solvedContradictions.includes(meta.mId))
+        ? HINT_DATA.find(h => h.id === meta.mId)
+        : HINT_DATA.find(h => !state.solvedContradictions.includes(h.id));
+
+      if (targetHint) {
+        if (!state.revealedHintLevel) state.revealedHintLevel = {};
+        const curLvl = state.revealedHintLevel[targetHint.id] || 1;
+        let timerText = '';
+        if (curLvl < 2) {
+          const left = Math.max(0, Math.ceil(45 - state.stuckSeconds));
+          timerText = `・${left}s 後給提示`;
+          if (state.stuckSeconds >= 45) {
+            state.revealedHintLevel[targetHint.id] = 2;
+            saveGame(true);
+            playTone(500, 0.14, 'sine', 0.05);
+            showAutoHint(`<b>自動提示：</b>${targetHint.zone} — ${targetHint.stage2}（可按 H 隨時查看）`, 7500);
+          }
+        } else if (curLvl < 3) {
+          const left = Math.max(0, Math.ceil(90 - state.stuckSeconds));
+          timerText = `・${left}s 後給詳細提示`;
+          if (state.stuckSeconds >= 90) {
+            state.revealedHintLevel[targetHint.id] = 3;
+            saveGame(true);
+            playTone(580, 0.18, 'sine', 0.06);
+            showAutoHint(`<b>進階提示：</b>${targetHint.zone} — ${targetHint.stage3}`, 8500);
+          }
+        }
+        objHtml += `<span class="obj-timer" id="hintTimerText">${timerText}</span>`;
+      }
+    }
+    objEl.innerHTML = objHtml;
+  }
+
   function update(dt) {
     if (!gameStarted || isOverlayOpen()) return;
 
@@ -1222,9 +1459,11 @@
     }
 
     // Update HUD
-    const z = ZONES[getZoneAt(state.x, state.y)];
+    const zoneKey = getZoneAt(state.x, state.y);
+    const z = ZONES[zoneKey];
     zoneTitle.textContent = z.name;
     zoneSub.textContent = z.sub;
+    updateObjectiveAndAutoHints(dt, zoneKey);
     energyText.textContent = `${Math.round(state.energy)}%`;
     energyBar.style.width = `${state.energy}%`;
     energyBar.classList.toggle('boost', state.boost);
