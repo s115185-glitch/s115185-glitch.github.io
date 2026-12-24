@@ -1,563 +1,1433 @@
-
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>薯界大冒險｜今天也不想上班</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>無人之境：第七扇門</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f6e6c9;color:#533b2c;font-family:Arial,"Noto Sans TC",sans-serif}
-button,select,input{font:inherit}
-button{border:0;border-radius:13px;padding:11px 15px;background:#ffc45c;color:#54351d;font-weight:bold;cursor:pointer;box-shadow:0 4px #c88b3c;transition:.15s}
-button:hover{filter:brightness(1.06);transform:translateY(-2px)}
-button:active{transform:translateY(2px);box-shadow:none}
-button:disabled{opacity:.4;cursor:not-allowed}
-input,select{width:100%;padding:11px;border:2px solid #d8b77e;border-radius:10px;background:white;margin:6px 0 13px}
-header{text-align:center;padding:18px;background:linear-gradient(120deg,#83c9e7,#b5dfc0);border-bottom:5px solid #a96d3c}
-header h1{margin:0;color:#fff3c6;font-size:clamp(26px,5vw,42px);text-shadow:3px 4px #80512e}
-header p{margin:7px 0 0}
-main{max-width:1050px;margin:auto;padding:12px}
-.panel{background:#fff9eb;border:3px solid #d3a263;border-radius:18px;padding:15px;margin-bottom:13px;box-shadow:0 4px #c18c50}
-.hidden{display:none!important}
-.center{text-align:center}
-.small{font-size:12px;color:#977653}
-h2{margin:0 0 12px;color:#a46732}
-h3{margin:10px 0;color:#a46732}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-.row>*{flex:1}
-.stats{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
-.stat{padding:8px 11px;background:#ffedc9;border:2px solid #e2bd7f;border-radius:12px;font-weight:bold}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.mode{padding:14px;background:#fff0d2;border:2px solid #d9a766;border-radius:15px;text-align:center;cursor:pointer}
-.mode:hover{background:#ffe3aa;transform:translateY(-3px)}
-.mode .emoji{font-size:37px}
-.mode b{display:block;font-size:17px;margin:5px}
-.mode small{color:#8c6a48}
-.scene{height:300px;position:relative;overflow:hidden;border:3px solid #a76d3b;border-radius:16px;background:linear-gradient(#8dd2ed 0 65%,#a4cc78 65%);transition:background .3s}
-.scene.farm{background:linear-gradient(#9cdbef 0 57%,#91bd65 57%)}
-.scene.kitchen{background:linear-gradient(#f5d5a8 0 64%,#b87952 64%)}
-.scene.shop{background:linear-gradient(#a8d7ed 0 62%,#a3c77a 62%)}
-.scene.night{background:linear-gradient(#253b68 0 65%,#536b50 65%)}
-.sun{position:absolute;right:10%;top:22px;width:52px;height:52px;background:#ffe58b;border-radius:50%;box-shadow:0 0 25px #fff0a5}
-.cloud{position:absolute;top:45px;left:-100px;width:85px;height:25px;background:white;border-radius:30px;animation:cloud 22s linear infinite}
-.cloud:before{content:"";position:absolute;left:18px;top:-13px;width:43px;height:34px;background:white;border-radius:50%}
-@keyframes cloud{to{left:110%}}
-.ground{position:absolute;bottom:0;width:100%;height:35%;background:repeating-linear-gradient(90deg,#e9c58b 0 58px,#d8ae70 58px 62px)}
-.building{position:absolute;bottom:34%;width:85px;height:115px;background:#e8b88c;border:3px solid #9d6846;border-radius:8px 8px 0 0}
-.building:after{content:"";position:absolute;inset:12px;background:repeating-linear-gradient(90deg,#8ac7d9 0 20px,transparent 20px 36px),repeating-linear-gradient(#8ac7d9 0 20px,transparent 20px 36px)}
-.b1{left:5%}.b2{right:5%;height:135px}
-.hero{position:absolute;z-index:5;bottom:27px;left:12%;width:90px;height:120px;transform-origin:50% 100%}
-.potato{position:absolute;left:12px;top:15px;width:66px;height:78px;background:linear-gradient(130deg,#ffe7ae,#dfa04c);border:3px solid #9e6635;border-radius:48% 48% 43% 43%;box-shadow:inset -8px -6px #d39442}
-.eye{position:absolute;top:43px;width:6px;height:10px;background:#57351f;border-radius:50%;z-index:2}
-.eye.l{left:31px}.eye.r{right:31px}
-.mouth{position:absolute;top:59px;left:40px;z-index:2;font-size:17px}
-.blush{position:absolute;top:61px;width:11px;height:7px;background:#ef9c86;border-radius:50%;z-index:2}
-.blush.l{left:20px}.blush.r{right:20px}
-.arm{position:absolute;top:52px;width:27px;height:11px;background:#e2ad5d;border:2px solid #9e6635;border-radius:10px;transform-origin:5px 50%}
-.arm.l{left:0;transform:rotate(30deg)}
-.arm.r{right:0;transform-origin:22px 50%;transform:rotate(-30deg)}
-.leg{position:absolute;top:88px;width:15px;height:28px;background:#d79b4d;border:2px solid #9e6635;border-radius:10px;transform-origin:50% 5px}
-.leg.l{left:29px}.leg.r{right:29px}
-.hero.walk{animation:walkAcross 1.8s forwards}
-.hero.walk .leg.l{animation:step .2s infinite alternate}
-.hero.walk .leg.r{animation:step .2s infinite alternate-reverse}
-.hero.walk .arm{animation:arms .2s infinite alternate}
-.hero.jump{animation:jump .8s}
-.hero.talk .potato{animation:bob .18s infinite alternate}
-.hero.wave .arm.r{animation:wave .25s infinite alternate}
-@keyframes walkAcross{to{left:72%}}
-@keyframes step{to{transform:rotate(38deg)}}
-@keyframes arms{to{transform:rotate(-45deg)}}
-@keyframes jump{25%{transform:translateY(-75px)}55%{transform:translateY(-90px)}100%{transform:translateY(0)}}
-@keyframes bob{to{transform:translateY(-3px)}}
-@keyframes wave{to{transform:rotate(-145deg)}}
-.npc{position:absolute;left:72%;bottom:27px;filter:hue-rotate(300deg)}
-#cropLayer{position:absolute;inset:0;z-index:4;pointer-events:none}
-.plot{position:absolute;bottom:20px;width:70px;text-align:center;background:#fff0cecc;border-radius:10px;padding:3px}
-.plantVisual{font-size:36px;display:block;animation:sway 1.4s infinite alternate}
-@keyframes sway{to{transform:rotate(7deg) translateY(-3px)}}
-.plot small{font-size:10px;font-weight:bold}
-.bar{height:8px;background:#e4d2ad;border-radius:10px;overflow:hidden}
-.bar div{height:100%;background:#77b65b;transition:width .3s}
-.dialogue{display:flex;gap:10px;align-items:center;min-height:100px;background:#fff0d0;border:3px solid #d4a15f;border-radius:15px;padding:10px}
-.portrait{width:58px;height:58px;flex:0 0 58px;border-radius:50%;display:grid;place-items:center;background:#f6d49a;border:3px solid #c58a4d;font-size:34px}
-.speaker{font-weight:bold;color:#a45d2d;margin-bottom:4px}
-.words{line-height:1.6;min-height:42px}
-.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.actions button{min-height:52px}
-.choice{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
-.choice button{flex:1}
-.item{display:flex;justify-content:space-between;padding:7px;border-bottom:1px dashed #d9b77e}
-.cookStage{height:210px;background:linear-gradient(#f7dcae,#f0bd81);border-radius:14px;display:flex;justify-content:center;align-items:center;position:relative;overflow:hidden}
-.stove{position:relative;width:220px;height:160px;display:grid;place-items:center}
-.pan{position:relative;width:165px;height:94px;border:7px solid #555;background:linear-gradient(#777,#333);border-radius:20px 20px 50px 50px;display:grid;place-items:center;font-size:43px;z-index:2;box-shadow:0 8px #222}
-.pan:after{content:"";position:absolute;width:78px;height:15px;background:#555;border:3px solid #333;right:-73px;top:28px;border-radius:20px}
-.fire{position:absolute;bottom:-3px;font-size:42px;animation:fire .25s infinite alternate}
-@keyframes fire{to{transform:scale(1.2)}}
-#foodEmoji{animation:sway .5s infinite alternate}
-.cookControls{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.badge{display:inline-block;background:#f4dfad;border-radius:8px;padding:4px 8px;margin:3px;font-size:12px}
-@media(max-width:600px){main{padding:7px}.panel{padding:11px}.grid{grid-template-columns:1fr}.scene{height:260px}.actions{grid-template-columns:repeat(2,1fr)}}
+  :root {
+    --bg: #07090d;
+    --panel: rgba(10, 14, 20, 0.94);
+    --border: rgba(188, 162, 114, 0.38);
+    --gold: #d6b67c;
+    --gold-dim: #8f774d;
+    --text: #e6dfd1;
+    --muted: #98a2b3;
+    --danger: #d96b6b;
+    --ok: #68b891;
+    --cyan: #6fa8bc;
+  }
+  * { box-sizing: border-box; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; background: var(--bg); color: var(--text);
+    font-family: "Noto Serif TC", "PingFang TC", "Microsoft JhengHei", Georgia, serif;
+  }
+  #gameCanvas {
+    display: block; width: 100vw; height: 100vh;
+    cursor: crosshair; image-rendering: pixelated;
+  }
+  .hud {
+    position: fixed; inset: 0; pointer-events: none;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 16px 20px;
+  }
+  .top-bar, .bottom-bar {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+  }
+  .bottom-bar { align-items: flex-end; }
+  .pill {
+    pointer-events: auto;
+    background: rgba(8, 11, 16, 0.78);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 6px;
+    backdrop-filter: blur(4px);
+    box-shadow: 0 4px 18px rgba(0,0,0,0.45);
+  }
+  .zone-title { font-size: 16px; letter-spacing: 2px; color: var(--gold); font-weight: 700; }
+  .zone-sub { font-size: 12px; color: var(--muted); margin-top: 2px; letter-spacing: 1px; }
+  .meters { display: flex; flex-direction: column; gap: 6px; min-width: 190px; }
+  .meter-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--text); }
+  .bar-track {
+    width: 100%; height: 7px; background: rgba(255,255,255,0.09);
+    border-radius: 4px; overflow: hidden; border: 1px solid rgba(255,255,255,0.12);
+  }
+  .bar-fill {
+    height: 100%; width: 100%;
+    background: linear-gradient(90deg, #9a6c34, #f0cf8b);
+    transition: width 0.2s linear;
+  }
+  .bar-fill.boost {
+    background: linear-gradient(90deg, #d89b44, #fff0be);
+    box-shadow: 0 0 10px rgba(255, 224, 150, 0.7);
+  }
+  .controls-hint {
+    font-size: 12px; color: var(--muted); line-height: 1.55; letter-spacing: 0.4px;
+  }
+  .controls-hint b { color: var(--gold); font-weight: 600; }
+  .minimap-wrap {
+    pointer-events: auto;
+    background: rgba(8, 11, 16, 0.8);
+    border: 1px solid var(--border);
+    padding: 6px; border-radius: 6px;
+  }
+  #minimap { display: block; width: 156px; height: 156px; border-radius: 3px; }
+  #reticle {
+    position: fixed; left: 50%; top: 50%; width: 6px; height: 6px;
+    margin: -3px 0 0 -3px; border-radius: 50%;
+    background: rgba(214, 182, 124, 0.55);
+    pointer-events: none; transition: transform 0.12s ease, background 0.12s ease;
+  }
+  #reticle.active {
+    transform: scale(1.9); background: #f5dfb0;
+    box-shadow: 0 0 10px rgba(245, 223, 176, 0.9);
+  }
+  #promptBox {
+    position: fixed; left: 50%; bottom: 86px; transform: translateX(-50%);
+    background: rgba(10, 14, 20, 0.9);
+    border: 1px solid var(--gold);
+    color: var(--gold); padding: 9px 18px; border-radius: 6px;
+    font-size: 14px; letter-spacing: 1px; pointer-events: none;
+    opacity: 0; transition: opacity 0.18s ease;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.6);
+  }
+  #promptBox.show { opacity: 1; }
+  #toast {
+    position: fixed; left: 50%; top: 76px; transform: translateX(-50%);
+    background: rgba(10, 14, 20, 0.95);
+    border: 1px solid var(--border);
+    color: var(--text); padding: 10px 20px; border-radius: 6px;
+    font-size: 14px; letter-spacing: 0.8px; pointer-events: none;
+    opacity: 0; transition: opacity 0.25s ease;
+    max-width: 78vw; text-align: center;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.65);
+  }
+  #toast.show { opacity: 1; }
+  .hud-btns { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  button {
+    font-family: inherit; cursor: pointer;
+    background: rgba(214, 182, 124, 0.1);
+    color: var(--gold); border: 1px solid var(--border);
+    padding: 6px 11px; border-radius: 4px; font-size: 12px;
+    letter-spacing: 0.8px; transition: all 0.15s ease;
+  }
+  button:hover { background: rgba(214, 182, 124, 0.24); border-color: var(--gold); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  button.primary {
+    background: rgba(214, 182, 124, 0.24); border-color: var(--gold);
+    font-size: 14px; padding: 10px 22px; font-weight: 700;
+  }
+  button.primary:hover { background: rgba(214, 182, 124, 0.38); }
+
+  /* Overlays */
+  .overlay {
+    position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+    background: rgba(4, 6, 10, 0.82); backdrop-filter: blur(6px); z-index: 30;
+    padding: 20px;
+  }
+  .overlay.show { display: flex; }
+  .modal {
+    width: min(920px, 95vw); max-height: 88vh; overflow: hidden;
+    display: flex; flex-direction: column;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 8px; box-shadow: 0 20px 60px rgba(0,0,0,0.75);
+  }
+  .modal-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 16px 22px; border-bottom: 1px solid var(--border);
+  }
+  .modal-header h2 {
+    margin: 0; font-size: 19px; color: var(--gold); letter-spacing: 2px;
+  }
+  .modal-body { padding: 20px 22px; overflow-y: auto; line-height: 1.75; }
+
+  /* Title Screen */
+  #titleScreen {
+    background: radial-gradient(circle at 50% 42%, rgba(44, 35, 22, 0.55), rgba(5, 7, 11, 0.97) 70%);
+  }
+  .title-card {
+    max-width: 640px; text-align: center; padding: 40px 36px;
+    border: 1px solid var(--border); border-radius: 8px;
+    background: rgba(9, 12, 18, 0.9);
+    box-shadow: 0 24px 70px rgba(0,0,0,0.8);
+  }
+  .title-card h1 {
+    margin: 0 0 10px; font-size: 36px; letter-spacing: 6px; color: var(--gold);
+  }
+  .title-card .tag {
+    color: var(--muted); font-size: 13px; letter-spacing: 2px; margin-bottom: 24px;
+  }
+  .title-card p {
+    font-size: 14px; color: #d5cfc3; line-height: 1.85; margin: 0 0 26px;
+  }
+  .title-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+
+  /* Journal Layout */
+  .journal-grid {
+    display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px;
+  }
+  @media (max-width: 760px) { .journal-grid { grid-template-columns: 1fr; } }
+  .clue-list { display: flex; flex-direction: column; gap: 10px; }
+  .clue-card {
+    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.03);
+    padding: 12px 14px; border-radius: 6px; cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .clue-card:hover { border-color: var(--gold-dim); background: rgba(214,182,124,0.07); }
+  .clue-card.selected {
+    border-color: var(--gold); background: rgba(214,182,124,0.16);
+    box-shadow: inset 0 0 0 1px rgba(214,182,124,0.35);
+  }
+  .clue-meta { font-size: 11px; color: var(--cyan); letter-spacing: 1px; margin-bottom: 4px; }
+  .clue-title { font-size: 14px; color: var(--gold); font-weight: 700; margin-bottom: 4px; }
+  .clue-text { font-size: 12.5px; color: #d9d3c7; line-height: 1.6; }
+  .deduction-panel {
+    border: 1px solid var(--border); background: rgba(0,0,0,0.28);
+    padding: 14px; border-radius: 6px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .slot-box {
+    border: 1px dashed var(--gold-dim); border-radius: 5px;
+    padding: 10px 12px; font-size: 12.5px; min-height: 46px;
+    display: flex; align-items: center; color: var(--muted);
+  }
+  .slot-box.filled { color: var(--gold); border-style: solid; background: rgba(214,182,124,0.08); }
+  .deduced-item {
+    border-left: 3px solid var(--ok);
+    background: rgba(104, 184, 145, 0.08);
+    padding: 10px 12px; border-radius: 0 5px 5px 0; font-size: 12.5px;
+  }
+  .deduced-item b { color: var(--ok); }
+  .code-readout {
+    display: flex; gap: 10px; justify-content: center; margin-top: 8px;
+  }
+  .code-digit {
+    width: 44px; height: 52px; border: 1px solid var(--border);
+    border-radius: 6px; background: rgba(0,0,0,0.45);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; color: var(--gold); font-weight: 700;
+  }
+
+  /* Keypad */
+  .keypad-box {
+    display: flex; flex-direction: column; align-items: center; gap: 16px;
+  }
+  .keypad-display {
+    font-size: 32px; letter-spacing: 12px; color: var(--gold);
+    background: rgba(0,0,0,0.55); border: 1px solid var(--border);
+    padding: 12px 26px; border-radius: 6px; min-width: 220px; text-align: center;
+  }
+  .keypad-grid {
+    display: grid; grid-template-columns: repeat(3, 64px); gap: 10px;
+  }
+  .keypad-grid button {
+    height: 52px; font-size: 18px; font-weight: 700;
+  }
+
+  /* Hint Modal & Key Cues */
+  .hint-list { display: flex; flex-direction: column; gap: 12px; }
+  .hint-card {
+    border: 1px solid rgba(111, 168, 188, 0.35);
+    background: rgba(111, 168, 188, 0.06);
+    border-radius: 6px; padding: 12px 14px;
+  }
+  .hint-card.solved {
+    border-color: rgba(104, 184, 145, 0.45);
+    background: rgba(104, 184, 145, 0.07);
+  }
+  .hint-head {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 8px; margin-bottom: 6px;
+  }
+  .hint-zone { font-size: 14px; color: var(--gold); font-weight: 700; letter-spacing: 1px; }
+  .hint-badge {
+    font-size: 11px; padding: 2px 8px; border-radius: 12px;
+    border: 1px solid var(--border); color: var(--cyan);
+  }
+  .hint-card.solved .hint-badge { color: var(--ok); border-color: rgba(104,184,145,0.5); }
+  .hint-text { font-size: 13px; color: #d9d3c7; line-height: 1.65; }
+  .hint-key {
+    margin-top: 8px; padding-top: 8px;
+    border-top: 1px dashed rgba(214, 182, 124, 0.25);
+    font-size: 12.5px; color: var(--gold);
+  }
+  .key-tip-box {
+    margin-top: 12px; padding: 10px 14px;
+    border-left: 3px solid var(--gold);
+    background: rgba(214, 182, 124, 0.08);
+    border-radius: 0 5px 5px 0;
+    font-size: 13px; color: #e8dcc4; line-height: 1.6;
+  }
+  .key-tip-box b { color: var(--gold); }
+  .clue-key-toggle {
+    margin-top: 10px; display: flex; justify-content: flex-end;
+  }
 </style>
 </head>
 <body>
-<header>
-<h1>🥔 薯界大冒險</h1>
-<p>今天也不想上班！但生活還是要過。</p>
-</header>
-<main>
+<canvas id="gameCanvas"></canvas>
+<div id="reticle"></div>
+<div id="promptBox"></div>
+<div id="toast"></div>
 
-<section id="welcome" class="panel center">
-<div style="font-size:80px">🥔✨</div>
-<h2>歡迎來到薯界！</h2>
-<p>這裡沒有完美人生，只有一堆意想不到的事。</p>
-<button onclick="showSetup()">開始新冒險</button>
-<button onclick="loadGame()">繼續上次遊戲</button>
-<p class="small">如果要使用自己的封面，請將圖片命名為 cover.webp 放在 index.html 同一個資料夾。</p>
-</section>
-
-<section id="setup" class="panel hidden">
-<h2>🌟 建立你的角色</h2>
-<label>角色名字</label><input id="nameInput" maxlength="12" value="小薯">
-<label>職業</label>
-<select id="jobInput"><option>上班族</option><option>廚師</option><option>農夫</option><option>店員</option><option>自由工作者</option></select>
-<label>出生地</label>
-<select id="homeInput"><option>鄉下小鎮</option><option>繁華都市</option><option>海邊小村</option><option>山中村落</option></select>
-<label>寵物</label>
-<select id="petInput"><option>沒有寵物</option><option>狗狗</option><option>貓咪</option><option>兔子</option></select>
-<button onclick="newGame()">出發！</button>
-</section>
-
-<section id="modes" class="panel hidden">
-<h2>🌈 今天想去哪裡？</h2>
-<div class="grid">
-<div class="mode" onclick="enter('life')"><div class="emoji">🏙️</div><b>馬鈴薯的一生</b><small>工作、朋友、人生轉折</small></div>
-<div class="mode" onclick="enter('farm')"><div class="emoji">🌱</div><b>馬鈴薯農場</b><small>種植、澆水、收成</small></div>
-<div class="mode" onclick="enter('cook')"><div class="emoji">🍳</div><b>馬鈴薯料理王</b><small>自己控制鍋子和火候</small></div>
-<div class="mode" onclick="enter('shop')"><div class="emoji">🏪</div><b>馬鈴薯開店日記</b><small>進貨、賣東西、服務客人</small></div>
-<div class="mode" onclick="enter('free')"><div class="emoji">🧭</div><b>自由探索</b><small>交朋友、找寶物、隱藏事件</small></div>
-</div>
-</section>
-
-<section id="game" class="hidden">
-<div class="panel">
-<div class="stats">
-<div class="stat">💰 <span id="money">0</span></div>
-<div class="stat">⚡ <span id="energy">100</span></div>
-<div class="stat">⭐ Lv.<span id="level">1</span></div>
-<div class="stat">📅 第 <span id="day">1</span> 天</div>
-<div class="stat">🥔 <span id="playerName">小薯</span></div>
-</div>
+<div class="hud">
+  <div class="top-bar">
+    <div class="pill">
+      <div class="zone-title" id="zoneTitle">觀測廳</div>
+      <div class="zone-sub" id="zoneSub">區域 I / V — 靜止的星盤與失真的刻度</div>
+    </div>
+    <div class="pill meters">
+      <div class="meter-row">
+        <span>提燈能源</span>
+        <span id="energyText">100%</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" id="energyBar"></div></div>
+      <div class="meter-row" style="margin-top:2px;">
+        <span>已收證據 <b id="clueCount" style="color:var(--gold)">0/8</b></span>
+        <span>矛盾 <b id="contradictionCount" style="color:var(--ok)">0/4</b></span>
+      </div>
+      <div class="hud-btns">
+        <button id="btnJournal">日誌 (J)</button>
+        <button id="btnHint">提示 (H)</button>
+        <button id="btnLantern">強光 (F)</button>
+        <button id="btnAudio">音效: 開</button>
+        <button id="btnSave">存檔</button>
+      </div>
+    </div>
+  </div>
+  <div class="bottom-bar">
+    <div class="pill controls-hint">
+      <b>WASD</b> 移動　<b>← → / Q E / 滑鼠拖曳</b> 轉向<br/>
+      <b>空白鍵 / Enter / 點擊中央</b> 互動　<b>F</b> 切換提燈強光<br/>
+      <b>J / Tab</b> 日誌　<b>H</b> 解謎提示　<b>M</b> 靜音
+    </div>
+    <div class="minimap-wrap">
+      <canvas id="minimap" width="156" height="156"></canvas>
+    </div>
+  </div>
 </div>
 
-<div class="panel">
-<div class="row" style="align-items:center">
-<h2 id="sceneTitle">小鎮</h2>
-<button onclick="backModes()">切換世界</button>
-</div>
-<div class="scene" id="scene">
-<div class="sun"></div><div class="cloud"></div>
-<div class="building b1"></div><div class="building b2"></div>
-<div class="ground"></div>
-<div id="cropLayer"></div>
-<div class="hero" id="hero">
-<div class="potato"></div><div class="eye l"></div><div class="eye r"></div>
-<div class="mouth">ᴗ</div><div class="blush l"></div><div class="blush r"></div>
-<div class="arm l"></div><div class="arm r"></div>
-<div class="leg l"></div><div class="leg r"></div>
-</div>
-<div id="npc" class="hero npc hidden">
-<div class="potato"></div><div class="eye l"></div><div class="eye r"></div>
-<div class="mouth">ω</div><div class="arm l"></div><div class="arm r"></div>
-<div class="leg l"></div><div class="leg r"></div>
-</div>
-</div>
+<!-- Title Screen -->
+<div class="overlay show" id="titleScreen">
+  <div class="title-card">
+    <h1>無人之境：第七扇門</h1>
+    <div class="tag">偽 3D 第一人稱探索 ・ 環境敘事 ・ 矛盾推導</div>
+    <p>
+      這裡沒有人，也沒有留下名字。<br/>
+      五座相連的石造廳室各自保存著一段看似無關的紀錄，但它們其實都在記述同一個秘密。<br/>
+      收集證據、在日誌中比對彼此的矛盾、啟動四座區域機關，最後推導出「第七校準碼」。
+    </p>
+    <div class="title-actions">
+      <button class="primary" id="btnStart">開始探索</button>
+      <button id="btnContinue" style="display:none;">繼續存檔</button>
+      <button id="btnResetSave" style="display:none;">清除存檔</button>
+    </div>
+  </div>
 </div>
 
-<div class="panel">
-<div class="dialogue">
-<div class="portrait" id="portrait">🥔</div>
-<div style="flex:1"><div class="speaker" id="speaker">小薯</div><div class="words" id="words">新的一天開始了！</div></div>
-</div>
-<div id="choices" class="choice"></div>
+<!-- Journal Modal -->
+<div class="overlay" id="journalModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>證據與矛盾比對日誌</h2>
+      <button id="btnCloseJournal">關閉 (Esc)</button>
+    </div>
+    <div class="modal-body">
+      <div class="journal-grid">
+        <div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">點擊兩份證據，在右側進行「矛盾比對」以推導校準碼。</div>
+          <div class="key-tip-box" style="margin:0 0 10px 0;">
+            <b>解謎關鍵：</b>每個區域都有兩份互相矛盾的紀錄。找出「被偽造的數字」與「原始刻痕」，兩者配對即可解出該區密碼。
+          </div>
+          <div class="clue-list" id="clueList"></div>
+        </div>
+        <div class="deduction-panel">
+          <div style="font-size:14px;color:var(--gold);font-weight:700;letter-spacing:1px;">矛盾比對台</div>
+          <div class="slot-box" id="slotA">尚未選擇第一份證據</div>
+          <div class="slot-box" id="slotB">尚未選擇第二份證據</div>
+          <div style="display:flex;gap:8px;">
+            <button class="primary" id="btnCompare" style="flex:1;padding:8px;">比對矛盾</button>
+            <button id="btnClearSlots">清空</button>
+          </div>
+          <div id="compareResult" style="font-size:12.5px;min-height:20px;"></div>
+          <hr style="border:none;border-top:1px solid var(--border);margin:4px 0;"/>
+          <div style="font-size:13px;color:var(--gold);font-weight:700;">已推導的真相（第七校準碼）</div>
+          <div class="code-readout" id="codeReadout">
+            <div class="code-digit">?</div>
+            <div class="code-digit">?</div>
+            <div class="code-digit">?</div>
+            <div class="code-digit">?</div>
+          </div>
+          <div id="deducedList" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px;">
+            機關狀態：<span id="mechSummary">0/4</span> 座已校準
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
-<div class="panel" id="actionPanel">
-<h2 id="actionTitle">今天要做什麼？</h2>
-<div class="actions" id="actions"></div>
+<!-- Hint Modal -->
+<div class="overlay" id="hintModal">
+  <div class="modal" style="max-width:700px;">
+    <div class="modal-header">
+      <h2>環境提示與解謎關鍵</h2>
+      <button id="btnCloseHint">關閉 (Esc)</button>
+    </div>
+    <div class="modal-body">
+      <div class="key-tip-box" style="margin-top:0;margin-bottom:14px;">
+        <b>通關三大步驟：</b>① 在四個區域各收集 2 份證據並於日誌 (J) 配對找出 4 位數校準碼 → ② 啟動四座區域機關（小地圖橘紅點轉為綠點） → ③ 前往地圖最下方中央的「第七扇門」輸入密碼。
+      </div>
+      <div class="hint-list" id="hintList"></div>
+    </div>
+  </div>
 </div>
 
-<div class="panel hidden" id="farmPanel">
-<h2>🌱 農場土地</h2>
-<p>每株作物都有自己的成熟倒數。關掉遊戲也會繼續計時。</p>
-<div id="farmStatus"></div>
+<!-- Reading Modal -->
+<div class="overlay" id="readModal">
+  <div class="modal" style="max-width:600px;">
+    <div class="modal-header">
+      <h2 id="readTitle">紀錄</h2>
+      <button id="btnCloseRead">關閉 (Esc)</button>
+    </div>
+    <div class="modal-body" id="readBody" style="font-size:15px;color:#e6dfd1;"></div>
+  </div>
 </div>
 
-<div class="panel hidden" id="cookPanel">
-<h2>🍳 自己動手做料理</h2>
-<div class="cookStage">
-<div class="stove"><div class="fire" id="fire">🔥</div><div class="pan"><span id="foodEmoji">🥔</span></div></div>
-</div>
-<p id="cookMessage">先選食材放進鍋子！</p>
-<div class="row">
-<button onclick="ingredient('馬鈴薯')">🥔 馬鈴薯</button>
-<button onclick="ingredient('紅蘿蔔')">🥕 紅蘿蔔</button>
-<button onclick="ingredient('玉米')">🌽 玉米</button>
-</div>
-<p>火候：<b id="heatLabel">中火</b></p>
-<input id="heat" type="range" min="1" max="3" value="2" oninput="setHeat(this.value)">
-<div class="bar"><div id="cookBar" style="width:0%"></div></div>
-<p>熟度：<b id="cookPercent">0%</b>　攪拌：<b id="stirs">0</b> 次</p>
-<div class="cookControls">
-<button onclick="startCook()">🔥 開始加熱</button>
-<button onclick="stir()">🥄 攪拌鍋子</button>
-<button onclick="finishCook()">🍽️ 完成料理</button>
-<button onclick="resetCook()">🧽 重來一鍋</button>
-</div>
+<!-- Seventh Door Keypad Modal -->
+<div class="overlay" id="doorModal">
+  <div class="modal" style="max-width:440px;">
+    <div class="modal-header">
+      <h2>第七扇門 — 校準終端</h2>
+      <button id="btnCloseDoor">關閉 (Esc)</button>
+    </div>
+    <div class="modal-body">
+      <div class="keypad-box">
+        <div style="font-size:13px;color:var(--muted);text-align:center;" id="doorStatusText">
+          輸入四位數「第七校準碼」。四座區域機關皆須處於校準狀態，門鎖才會回應。
+        </div>
+        <div class="keypad-display" id="keypadDisplay">----</div>
+        <div class="keypad-grid" id="keypadGrid"></div>
+      </div>
+    </div>
+  </div>
 </div>
 
-<div class="panel">
-<h2>🎒 共用背包</h2><div id="inventory">空空的</div>
+<!-- Victory Modal -->
+<div class="overlay" id="victoryModal">
+  <div class="modal" style="max-width:640px;">
+    <div class="modal-header">
+      <h2>第七扇門已開啟</h2>
+    </div>
+    <div class="modal-body" style="text-align:center;">
+      <p style="font-size:16px;color:var(--gold);letter-spacing:1.5px;margin-top:0;">
+        校準碼 <strong>7 - 4 - 2 - 9</strong> 驗證通過。
+      </p>
+      <p style="font-size:14.5px;line-height:1.9;">
+        當第七扇門向內沉下時，你看見的不是出口，而是一座與觀測廳完全鏡像的空室。<br/>
+        所有銘牌上的「封存」紀錄其實都是為了掩蓋同一個事實：<br/>
+        這座設施並非用來囚禁某物，而是用來<strong>校準時間的七秒誤差</strong>。<br/>
+        第五個區域從未真正存在過——你所走過的每一步，都是在重新寫入這座空室的記憶。
+      </p>
+      <div style="margin-top:18px;display:flex;justify-content:center;gap:12px;">
+        <button class="primary" id="btnPlayAgain">重新探索</button>
+      </div>
+    </div>
+  </div>
 </div>
-<div class="panel">
-<h2>💗 朋友名單</h2><div id="friends">還沒有朋友</div>
-</div>
-<div class="panel">
-<h2>🏆 成就</h2><div id="achievements">尚未取得成就</div>
-</div>
-<div class="panel row">
-<button onclick="save()">💾 儲存</button>
-<button onclick="backModes()">🌈 切換模式</button>
-<button onclick="restart()">重新開始</button>
-</div>
-</section>
-</main>
 
 <script>
-const $=id=>document.getElementById(id);
-const modeNames={life:"馬鈴薯的一生",farm:"馬鈴薯農場",cook:"馬鈴薯料理王",shop:"馬鈴薯開店日記",free:"自由探索"};
-let g=null;
-let cookState={items:[],heat:2,progress:0,stirs:0,running:false,burnt:false,timer:null};
+(() => {
+  const SAVE_KEY = 'no_mans_land_7th_door_v1';
 
-function fresh(){
- return {name:"小薯",job:"上班族",home:"鄉下小鎮",pet:"沒有寵物",
- money:180,energy:100,level:1,xp:0,day:1,mode:"life",
- bag:{"馬鈴薯種子":2,"馬鈴薯":1},crops:[],friends:{},
- shopLevel:1,sales:0,chapter:0,flags:{},achievements:[]};
-}
-function showSetup(){
- $("welcome").classList.add("hidden");$("setup").classList.remove("hidden");
-}
-function newGame(){
- g=fresh();g.name=$("nameInput").value.trim()||"小薯";
- g.job=$("jobInput").value;g.home=$("homeInput").value;g.pet=$("petInput").value;
- if(g.pet!=="沒有寵物")g.money-=30;
- if(g.home==="繁華都市")g.money-=20;
- $("setup").classList.add("hidden");$("modes").classList.remove("hidden");
- save();update();talk(g.name,"🥔","「我終於長大了！等等……為什麼我的存款只有這些？」");
-}
-function loadGame(){
- try{g=JSON.parse(localStorage.getItem("potatoAdventure"))}catch(e){}
- if(!g){alert("還沒有存檔，先開始新冒險吧！");showSetup();return}
- $("welcome").classList.add("hidden");$("modes").classList.remove("hidden");update();
-}
-function enter(mode){
- g.mode=mode;
- $("modes").classList.add("hidden");$("game").classList.remove("hidden");
- $("scene").className="scene "+(mode==="farm"?"farm":mode==="cook"?"kitchen":mode==="shop"?"shop":"");
- $("sceneTitle").textContent=modeNames[mode];
- $("farmPanel").classList.toggle("hidden",mode!=="farm");
- $("cookPanel").classList.toggle("hidden",mode!=="cook");
- $("actionPanel").classList.toggle("hidden",mode==="cook");
- renderActions();renderCrops();update();
- const lines={
- life:"「今天要去上班嗎？還是先假裝網路壞掉？」",
- farm:"「土地啊土地，今天請給我一點好消息。」",
- cook:"「歡迎來到廚房！今天不准把鍋子燒穿。」",
- shop:"「開店啦！希望今天來的不是只問廁所在哪裡的客人。」",
- free:"「今天沒有計畫！這通常是出事的開始。」"
- };
- talk(g.name,"🥔",lines[mode]);
-}
-function backModes(){
- $("game").classList.add("hidden");$("modes").classList.remove("hidden");save();
-}
-function talk(name,face,line){
- $("speaker").textContent=name;$("portrait").textContent=face;
- $("words").textContent=line;$("hero").classList.add("talk");
- setTimeout(()=>$("hero").classList.remove("talk"),900);
- $("choices").innerHTML="";
-}
-function animate(action){
- const h=$("hero");h.className="hero "+action;
- setTimeout(()=>h.className="hero",1900);
-}
-function meet(name,face,line,opts=[]){
- $("npc").classList.remove("hidden");
- animate("wave");
- talk(name,face,line);
- opts.forEach(([label,fn])=>{
-  let b=document.createElement("button");b.textContent=label;b.onclick=fn;$("choices").appendChild(b);
- });
-}
-function add(item,n=1){g.bag[item]=(g.bag[item]||0)+n}
-function has(item,n=1){return (g.bag[item]||0)>=n}
-function take(item,n=1){
- if(!has(item,n))return false;
- g.bag[item]-=n;if(g.bag[item]<=0)delete g.bag[item];return true;
-}
-function xp(n){
- g.xp+=n;
- if(g.xp>=g.level*70){
-  g.xp-=g.level*70;g.level++;g.money+=40;animate("jump");
-  talk("升級精靈","👑","「升級啦！你現在是 Lv."+g.level+"，獎勵40金幣！」");
-  achievement("初次升級");
- }
-}
-function energy(n){
- if(g.energy<n){talk(g.name,"🥔","「我累到連葉子都垂下來了……先休息！」");return false}
- g.energy-=n;return true;
-}
-function nextDay(){
- g.day++;g.energy=Math.min(100,g.energy+12);
- update();save();
-}
-function update(){
- if(!g)return;
- $("money").textContent=g.money;$("energy").textContent=g.energy;
- $("level").textContent=g.level;$("day").textContent=g.day;
- $("playerName").textContent=g.name;
- $("inventory").innerHTML=Object.entries(g.bag).map(([k,v])=>`<div class="item"><b>${k}</b><span>×${v}</span></div>`).join("")||"空空的";
- $("friends").innerHTML=Object.entries(g.friends).map(([k,v])=>`<div class="item">${k}<b>好感 ${v}</b></div>`).join("")||"還沒有朋友";
- $("achievements").innerHTML=g.achievements.map(x=>`<span class="badge">🏅 ${x}</span>`).join("")||"尚未取得成就";
- renderCrops();
-}
-function save(){
- if(!g)return;
- localStorage.setItem("potatoAdventure",JSON.stringify(g));
- update();
-}
-function achievement(name){
- if(!g.achievements.includes(name)){g.achievements.push(name);talk("成就通知","🏆","「解鎖成就："+name+"！」")}
-}
-function renderActions(){
- const data={
- life:[["💼 上班賺錢",work],["🧑‍🤝‍🧑 認識朋友",friend],["🚶 街上探險",explore],["🛒 逛商店",market],["🐾 陪寵物玩",pet],["🛌 回家休息",rest],["📖 人生事件",story]],
- farm:[["🌱 種馬鈴薯",plant],["💧 澆水",water],["🧺 收成",harvest],["🧑‍🌾 找鄰居",neighbor],["💰 賣農產品",sell],["🛌 休息",rest]],
- shop:[["🔔 開始營業",openShop],["📦 進貨",restock],["🪴 升級店面",upgradeShop],["🧑‍🤝‍🧑 招呼客人",customer],["💰 查看業績",report],["🛌 打烊休息",rest]],
- free:[["🚶 到公園",explore],["🧑‍🤝‍🧑 找朋友",friend],["🌱 去農場",()=>enter("farm")],["🍳 去廚房",()=>enter("cook")],["🏪 去商店",()=>enter("shop")],["🐾 陪寵物玩",pet]]
- };
- $("actions").innerHTML="";
- (data[g.mode]||[]).forEach(([label,fn])=>{
-  let b=document.createElement("button");b.textContent=label;b.onclick=fn;$("actions").appendChild(b);
- });
-}
-function work(){
- if(!energy(20))return;
- animate("walk");
- setTimeout(()=>{
-  let pay=35+Math.floor(Math.random()*30)+(g.job==="上班族"?15:0);
-  g.money+=pay;xp(18);
-  let line=pay>60?"「今天居然有加薪？主管是不是認錯人了？」":"「薪水入帳了！扣掉房租和午餐，大概還剩一個夢想。」";
-  meet("主管","👔",line,[["謝謝主管",()=>talk("主管","👔","「不要高興太早，明天還要來喔。」")],["我要加薪",()=>talk("主管","👔","「你先把今天的工作做完再說。」")]]);nextDay();
- },1800);
-}
-function friend(){
- if(!energy(8))return;
- let people=[["番茄妹","🍅"],["豆豆先生","🫘"],["玉米阿姨","🌽"],["香菇同學","🍄"]];
- let p=people[Math.floor(Math.random()*people.length)];
- meet(p[0],p[1],"「嗨！你看起來很眼熟，是不是上次在超市搶最後一顆馬鈴薯的人？」",[
- ["一起聊天",()=>{g.friends[p[0]]=(g.friends[p[0]]||0)+15;talk(p[0],p[1],"「跟你聊天真開心！下次一起吃飯！」");update();save()}],
- ["講冷笑話",()=>{g.friends[p[0]]=(g.friends[p[0]]||0)+8;talk(p[0],p[1],"「哈哈……我笑了，但我的靈魂沒有。」");update();save()}]
- ]);nextDay();
-}
-function explore(){
- if(!energy(12))return;
- animate("walk");
- setTimeout(()=>{
-  let r=Math.random();
-  if(r<.25){g.money+=65;meet("路邊阿伯","👴","「年輕人，這65元送你。不要問我為什麼，我只是想看你開心。」")}
-  else if(r<.5){add("神祕種子");meet("旅行商人","🧙","「這顆種子會長出什麼？我也不知道。我只負責賣。」")}
-  else if(r<.75){g.money=Math.max(0,g.money-20);meet("豆花老闆","🧑","「你撞倒我的豆花了！賠20元吧……等等，你是馬鈴薯？」")}
-  else{g.energy=Math.min(100,g.energy+20);meet("公園阿姨","👵","「坐下來休息吧！人生不是只有工作。」")}
-  xp(8);nextDay();
- },1700);
-}
-function rest(){
- g.energy=Math.min(100,g.energy+45);talk(g.name,"🥔","「休息是為了走更長遠的路……也是為了再睡五分鐘。」");nextDay();
-}
-function pet(){
- if(g.pet==="沒有寵物"){talk(g.name,"🥔","「目前沒有寵物。等我有錢了再領養一隻吧！」");return}
- let face={狗狗:"🐶",貓咪:"🐱",兔子:"🐰"}[g.pet];
- meet(g.pet,face,"「我剛剛把你的襪子藏起來了！這是愛的表現！」");xp(5);
-}
-function story(){
- const events=[
- ["房東","🏠","「小薯啊，房租下個月要調漲喔。」"],
- ["朋友","🍅","「我最近想創業，但我只有三十元和一個夢想。」"],
- ["主管","👔","「公司最近要裁員……不過你先幫我買杯咖啡。」"],
- ["陌生人","🧳","「我有一份神祕工作，薪水很高，但要先學會煮薯條。」"]
- ];
- let e=events[g.chapter%events.length];g.chapter++;
- meet(e[0],e[1],e[2],[["我該怎麼辦？",()=>talk(g.name,"🥔","「人生好難，但我還是要先吃早餐。」")],["先去吃飯",()=>{g.energy=100;talk(g.name,"🥔","「吃飽才有力氣面對現實！」")}]]);
-}
-function market(){
- let items=[["馬鈴薯種子",15],["馬鈴薯",25],["紅蘿蔔",20],["玉米",25],["體力飲料",35]];
- $("choices").innerHTML="";talk("商店老闆","🛒","「歡迎光臨！買東西可以，但不要只逛不買。」");
- items.forEach(([name,cost])=>{
-  let b=document.createElement("button");b.textContent=name+" "+cost+"元";
-  b.onclick=()=>{if(g.money<cost){talk("老闆","🛒","「你的錢不夠喔！」");return}
-   g.money-=cost;if(name==="體力飲料")g.energy=Math.min(100,g.energy+35);else add(name);
-   talk("老闆","🛒","「交易成功！感謝你支持小店！」");update();save()};
-  $("choices").appendChild(b);
- });
-}
-const cropTime=180000;
-function plant(){
- if(!energy(8))return;
- if(has("神祕種子"))take("神祕種子");
- else if(!take("馬鈴薯種子")){if(g.money<15){talk("農場精靈","🌱","「沒有種子了！去商店買吧！」");return}g.money-=15}
- g.crops.push({name:"馬鈴薯",start:Date.now(),end:Date.now()+cropTime,water:false});
- talk("農場精靈","🌱","「種下去啦！三分鐘後看看它有沒有長大！」");
- renderCrops();update();save();
-}
-function water(){
- if(!g.crops.length){talk("農場精靈","🌱","「你還沒種東西呢！」");return}
- let now=Date.now();let changed=0;
- g.crops.forEach(c=>{if(!c.water){c.water=true;c.end=Math.max(now,c.end-30000);changed++}});
- talk("農場精靈","💧",changed?"「澆水成功！成熟時間縮短30秒！」":"「大家都澆過水了，等等再來吧！」");
- renderCrops();save();
-}
-function renderCrops(){
- if(!g)return;
- $("cropLayer").innerHTML="";
- let now=Date.now();
- g.crops.forEach((c,i)=>{
-  let total=c.end-c.start,remain=Math.max(0,c.end-now),pct=Math.min(100,100*(total-remain)/total);
-  let emoji=remain===0?"🥔":pct>60?"🌿":pct>20?"🌱":"🌱";
-  let el=document.createElement("div");el.className="plot";el.style.left=(3+(i%5)*19)+"%";
-  el.innerHTML=`<span class="plantVisual">${emoji}</span><div class="bar"><div style="width:${pct}%"></div></div><small>${remain===0?"✨成熟！":Math.ceil(remain/1000)+"秒"}</small>`;
-  $("cropLayer").appendChild(el);
- });
- $("farmStatus").innerHTML=g.crops.map(c=>{
-  let remain=Math.max(0,c.end-Date.now());
-  return `<div class="item"><b>${c.name}</b><span>${remain===0?"已成熟":Math.ceil(remain/1000)+" 秒後成熟"}</span></div>`;
- }).join("")||"還沒有作物，快種下第一顆馬鈴薯吧！";
-}
-function harvest(){
- let ready=g.crops.filter(c=>Date.now()>=c.end);
- if(!ready.length){talk("農場精靈","🌱","「還沒成熟！再等一下，植物不是外送餐點。」");return}
- ready.forEach(c=>{add(c.name,2+Math.floor(Math.random()*3));g.crops.splice(g.crops.indexOf(c),1)});
- g.money+=20;xp(20);achievement("第一次收成");
- talk("農場精靈","🌻","「大豐收！收成已經放進你的背包，還有20元獎勵！」");
- update();save();
-}
-function neighbor(){
- meet("隔壁阿姨","👵","「你種得不錯！我這裡有幾包種子，要不要交換？」",[
- ["交換",()=>{add("馬鈴薯種子",2);talk("阿姨","👵","「拿去！記得常常澆水喔！」");update();save()}],
- ["下次再說",()=>talk("阿姨","👵","「好啦，年輕人慢慢來。」")]
- ]);
-}
-function sell(){
- let n=g.bag["馬鈴薯"]||0;
- if(!n){talk("市場老闆","🧑‍🌾","「你沒有馬鈴薯可以賣喔！」");return}
- take("馬鈴薯",n);g.money+=n*30;talk("老闆","🧑‍🌾","「全部收購！給你"+n*30+"元！」");update();save();
-}
+  // 24x24 world grid
+  // 0 = empty, 1 = Observatory, 2 = Pendulum, 3 = Archive, 4 = Tidal Well, 5 = Seventh Vestibule
+  const MAP_W = 24, MAP_H = 24;
+  const RAW_MAP = [
+    "111111111111111111111111",
+    "100000010000000020000002",
+    "100000010000000020000002",
+    "100000000002000000000002",
+    "100000010002000020000002",
+    "100000010000000020000002",
+    "111011111111011122202222",
+    "300000030000000000000004",
+    "300000030000000000000004",
+    "300000000005050000000004",
+    "300000030005050000000004",
+    "300000030000000000000004",
+    "333033330005050044404444",
+    "300000030005050000000004",
+    "300000000000000000000004",
+    "300000030000000000000004",
+    "300000035555055540000004",
+    "333333335000000544444444",
+    "555555555000000555555555",
+    "500000005000000500000005",
+    "500000000000000000000005",
+    "500000005000000500000005",
+    "500000005555055500000005",
+    "555555555555555555555555"
+  ];
+  const worldMap = RAW_MAP.map(row => row.split('').map(Number));
 
-/* 互動料理 */
-function resetCook(){
- clearInterval(cookState.timer);
- cookState={items:[],heat:2,progress:0,stirs:0,running:false,burnt:false,timer:null};
- $("foodEmoji").textContent="🥔";$("cookBar").style.width="0%";
- $("cookPercent").textContent="0%";$("stirs").textContent="0";
- $("cookMessage").textContent="選擇食材，放進鍋子！";
- $("fire").textContent="🔥";
-}
-function ingredient(item){
- if(cookState.running){$("cookMessage").textContent="已經開始煮了，先完成這一鍋！";return}
- if(cookState.items.length>=3){$("cookMessage").textContent="鍋子滿了！最多放三份食材。";return}
- if(!take(item)){ $("cookMessage").textContent="背包沒有"+item+"，先去買或種植！";return}
- cookState.items.push(item);
- let icons={"馬鈴薯":"🥔","紅蘿蔔":"🥕","玉米":"🌽"};
- $("foodEmoji").textContent=cookState.items.map(x=>icons[x]).join("");
- $("cookMessage").textContent="加入"+item+"！還可以再放食材。";
- update();save();
-}
-function setHeat(v){
- cookState.heat=Number(v);
- $("heatLabel").textContent=["","小火","中火","大火"][v];
-}
-function startCook(){
- if(cookState.running)return;
- if(!cookState.items.length){$("cookMessage").textContent="先放食材才能開火！";return}
- cookState.running=true;
- $("cookMessage").textContent="開始煮了！火候太高會燒焦，記得攪拌！";
- cookState.timer=setInterval(()=>{
-  let speed=cookState.heat===1?1:cookState.heat===2?2:4;
-  cookState.progress+=speed;
-  if(cookState.heat===3&&Math.random()<.18)cookState.burnt=true;
-  if(cookState.progress>100)cookState.progress=100;
-  $("cookBar").style.width=cookState.progress+"%";
-  $("cookPercent").textContent=Math.floor(cookState.progress)+"%";
-  if(cookState.burnt){$("fire").textContent="💥";$("cookMessage").textContent="糟糕！火太大，鍋子好像有點焦了！"}
-  if(cookState.progress>=100){clearInterval(cookState.timer);cookState.running=false;$("cookMessage").textContent="熟了！按完成料理看看成果！"}
- },500);
-}
-function stir(){
- if(!cookState.running){$("cookMessage").textContent="先開火才能攪拌喔！";return}
- cookState.stirs++;
- if(cookState.heat===3)cookState.burnt=false;
- $("stirs").textContent=cookState.stirs;
- $("foodEmoji").style.transform="rotate(25deg)";
- setTimeout(()=>$("foodEmoji").style.transform="",180);
- $("cookMessage").textContent="攪拌！鍋子裡的食材翻滾起來了！";
-}
-function finishCook(){
- if(!cookState.items.length){$("cookMessage").textContent="鍋子裡什麼都沒有！";return}
- if(cookState.progress<100){$("cookMessage").textContent="還沒熟！繼續加熱吧！";return}
- clearInterval(cookState.timer);
- let score=cookState.burnt?1:cookState.stirs>=4?3:cookState.stirs>=2?2:1;
- let dish=cookState.items.includes("馬鈴薯")?"特製馬鈴薯料理":"蔬菜料理";
- add(dish);g.money+=score*15;xp(15);
- if(score===3)achievement("料理高手");
- $("cookMessage").textContent=(cookState.burnt?"有點焦黑的":"香噴噴的")+dish+"完成！評價："+["","⭐ 普通","⭐⭐ 美味","⭐⭐⭐ 完美"][score];
- talk("料理評審","👨‍🍳",score===3?"「太完美了！這道菜有靈魂！」":score===2?"「味道不錯！下次再精進火候。」":"「嗯……至少可以吃。」");
- cookState.items=[];cookState.running=false;update();save();
-}
+  const ZONES = {
+    obs: { name: '觀測廳', sub: '區域 I / V — 靜止的星盤與失真的刻度', fog: [18, 22, 32] },
+    pen: { name: '鐘擺廊', sub: '區域 II / V — 失同步的配重與節拍', fog: [26, 20, 14] },
+    arc: { name: '檔案室', sub: '區域 III / V — 殘缺的編號與塗改日誌', fog: [20, 26, 22] },
+    tid: { name: '潮汐井', sub: '區域 IV / V — 逆流的壓力錶與水位線', fog: [12, 24, 28] },
+    ves: { name: '第七門廳', sub: '區域 V / V — 終端鎖孔與空白銘牌', fog: [16, 14, 20] }
+  };
 
-/* 商店經營 */
-function restock(){
- if(g.money<40){talk("供應商","🚚","「老闆，錢不夠進貨喔！」");return}
- g.money-=40;add("馬鈴薯",2);talk("供應商","🚚","「貨送到了！記得不要全部自己吃掉。」");update();save();
-}
-function openShop(){
- let dish=["特製馬鈴薯料理","蔬菜料理"].find(x=>has(x));
- if(!dish){talk("店員","🧑","「老闆！架上沒有商品！先去廚房做料理吧！」");return}
- take(dish);let pay=65+g.shopLevel*10;g.money+=pay;g.sales++;
- meet("客人","🐻","「好吃！我下次還要來！這是"+pay+"元！」");xp(15);update();save();
-}
-function upgradeShop(){
- let cost=g.shopLevel*100;
- if(g.money<cost){talk("裝潢師","🧑‍🔧","「升級需要"+cost+"元喔！」");return}
- g.money-=cost;g.shopLevel++;talk("裝潢師","🧑‍🔧","「店面升級完成！現在看起來像真的有在賺錢了！」");xp(15);update();save();
-}
-function customer(){
- meet("新客人","🐻","「老闆！你們這裡有沒有馬鈴薯口味的馬鈴薯？」",[
- ["當然有！",()=>{g.money+=10;talk("客人","🐻","「太好了！這是小費！」");update();save()}],
- ["你問得很好",()=>talk("客人","🐻","「我就知道這家店很特別。」")]
- ]);
-}
-function report(){talk("店鋪報表","📊","「店鋪等級："+g.shopLevel+"；累計售出："+g.sales+"份；金幣："+g.money+"。」")}
-function restart(){
- if(confirm("確定刪除目前存檔並重新開始嗎？")){
-  localStorage.removeItem("potatoAdventure");location.reload();
- }
-}
-setInterval(()=>{
- if(!g)return;
- renderCrops();
-},1000);
+  function getZoneAt(x, y) {
+    if (y >= 16) return 'ves';
+    if (y < 7 && x < 12) return 'obs';
+    if (y < 7 && x >= 12) return 'pen';
+    if (y >= 7 && y < 17 && x < 8) return 'arc';
+    if (y >= 7 && y < 17 && x >= 16) return 'tid';
+    return 'ves';
+  }
+
+  // Clues & Overarching Mystery
+  const CLUES = [
+    {
+      id: 'c_obs_1', zone: '觀測廳', title: '星盤銅牌', keyHint: '關鍵：留意紀錄中的時間誤差「00:07:00」——數字本身就是第一位線索。',
+      x: 2.5, y: 2.5,
+      text: '「觀測記錄第 14 號：星盤停在 00:07:00。值守日誌寫道，這七秒並非機械故障，而是刻意預留的誤差。」'
+    },
+    {
+      id: 'c_obs_2', zone: '觀測廳', title: '破損鏡面背銘', keyHint: '關鍵：將此份「封鎖災厄」的說法與星盤銅牌的實際記錄做比對。',
+      x: 5.5, y: 4.5,
+      text: '「背面刻有草字：若有人問起，就說第七扇門是封鎖災厄之用。切勿承認它只是一道時間校準閘。」'
+    },
+    {
+      id: 'c_pen_1', zone: '鐘擺廊', title: '擺錘刻度紙', keyHint: '關鍵：工程師改寫後的數字是假的，被劃掉的「原定基準數」才是關鍵。',
+      x: 19.5, y: 2.5,
+      text: '「鐘擺每隔四次擺動便停頓一次。工程師將原定『4』秒的配重改寫成『6』，卻忘了更新齒輪比。」'
+    },
+    {
+      id: 'c_pen_2', zone: '鐘擺廊', title: '迴廊牆角備忘', keyHint: '關鍵：這張備忘戳破了「6 秒配重」的謊言，請與擺錘刻度紙配對。',
+      x: 21.5, y: 4.5,
+      text: '「齒輪比從未改變。所有宣稱『6 秒配重』的文件都是偽造的，真正的基準數一直是那個被劃掉的數字。」'
+    },
+    {
+      id: 'c_arc_1', zone: '檔案室', title: '編目冊殘頁', keyHint: '關鍵：摘要說有 5 份，但索引只列出真正存在的原始藍圖數量。',
+      x: 2.5, y: 9.5,
+      text: '「館藏索引列出 2 份原始藍圖，但封存摘要卻聲稱共有 5 份；缺失的 3 份其實並不存在。」'
+    },
+    {
+      id: 'c_arc_2', zone: '檔案室', title: '鐵盒封條', keyHint: '關鍵：此封條證實了裝箱數量，請與編目冊殘頁一起放進矛盾比對台。',
+      x: 4.5, y: 14.5,
+      text: '「核對結果：唯有兩份藍圖曾真正裝箱。凡是引用『五份藍圖』的紀錄，皆屬後續補寫的假象。」'
+    },
+    {
+      id: 'c_tid_1', zone: '潮汐井', title: '水位紀錄板', keyHint: '關鍵：對比「被鎖死的壓力錶」與「石壁上真正的水漬刻痕」。',
+      x: 19.5, y: 9.5,
+      text: '「井底刻痕顯示最高水位在 9 尺處，但壓力錶卻停在 3 尺。註記：壓力錶在最後一次逆流時被鎖死。」'
+    },
+    {
+      id: 'c_tid_2', zone: '潮汐井', title: '排水閥銘牌', keyHint: '關鍵：銘牌提醒你不要相信停滯的指針，請與水位紀錄板配對。',
+      x: 21.5, y: 14.5,
+      text: '「別相信停滯的指針。真正的滿潮深度必須以石壁上最高的水漬刻痕為準。」'
+    }
+  ];
+
+  // 4 Contradiction pairs -> 4 digits: 7, 4, 2, 9
+  const CONTRADICTIONS = [
+    {
+      id: 'm1', pair: ['c_obs_1', 'c_obs_2'], digitIndex: 0, digit: '7',
+      label: '第一位校準碼：7',
+      detail: '矛盾成立：表面宣稱第七扇門是「封鎖災厄」，實際上星盤刻意停在 00:07:00 作為校準誤差。'
+    },
+    {
+      id: 'm2', pair: ['c_pen_1', 'c_pen_2'], digitIndex: 1, digit: '4',
+      label: '第二位校準碼：4',
+      detail: '矛盾成立：文件改寫成「6 秒配重」，但齒輪比與迴廊備忘證實真正的基準數一直是 4。'
+    },
+    {
+      id: 'm3', pair: ['c_arc_1', 'c_arc_2'], digitIndex: 2, digit: '2',
+      label: '第三位校準碼：2',
+      detail: '矛盾成立：封存摘要虛構了「5 份藍圖」，鐵盒封條證實真正裝箱的原始藍圖只有 2 份。'
+    },
+    {
+      id: 'm4', pair: ['c_tid_1', 'c_tid_2'], digitIndex: 3, digit: '9',
+      label: '第四位校準碼：9',
+      detail: '矛盾成立：鎖死的壓力錶顯示 3 尺，但石壁最高水漬刻痕證實真正滿潮深度為 9 尺。'
+    }
+  ];
+
+  // 4 Area Mechanisms
+  const MECHANISMS = [
+    { id: 'mech_obs', zone: '觀測廳', name: '星盤校準儀', x: 4.0, y: 1.5, desc: '黃銅星盤發出輕響，指針自動對準了 00:07:00。' },
+    { id: 'mech_pen', zone: '鐘擺廊', name: '鐘擺配重鎖', x: 18.0, y: 1.5, desc: '配重塊回歸第四刻度，沉悶的齒輪聲恢復了穩定節拍。' },
+    { id: 'mech_arc', zone: '檔案室', name: '索引轉盤', x: 1.5, y: 11.5, desc: '轉盤鎖定在「貳號藍圖」，後方鐵門傳來解鎖的回音。' },
+    { id: 'mech_tid', zone: '潮汐井', name: '水閘壓力閥', x: 22.5, y: 11.5, desc: '水閥洩壓後，指針重新躍至第 9 格刻度。' }
+  ];
+
+  // Energy Cells for lantern resource management
+  const CELLS = [
+    { id: 'cell_1', x: 9.5, y: 3.5 },
+    { id: 'cell_2', x: 14.5, y: 9.5 },
+    { id: 'cell_3', x: 6.5, y: 14.5 },
+    { id: 'cell_4', x: 17.5, y: 14.5 },
+    { id: 'cell_5', x: 12.0, y: 19.5 }
+  ];
+
+  const SEVENTH_DOOR = { x: 12.0, y: 21.5 };
+
+  // Game State
+  const defaultState = () => ({
+    x: 3.5, y: 3.5, angle: 0.25,
+    energy: 100, boost: false,
+    collectedClues: [],
+    solvedContradictions: [],
+    activatedMechs: [],
+    collectedCells: [],
+    doorUnlocked: false
+  });
+  let state = defaultState();
+
+  // Audio Engine (Procedural Web Audio)
+  let audioCtx = null;
+  let audioEnabled = true;
+  let droneStarted = false;
+  function ensureAudio() {
+    if (!audioEnabled) return null;
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      audioCtx = new AC();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    if (!droneStarted && audioCtx) {
+      droneStarted = true;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const filter = audioCtx.createBiquadFilter();
+      osc.type = 'sawtooth';
+      osc.frequency.value = 46;
+      filter.type = 'lowpass';
+      filter.frequency.value = 110;
+      gain.gain.value = 0.035;
+      osc.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+      osc.start();
+    }
+    return audioCtx;
+  }
+  function playTone(freq, dur = 0.14, type = 'triangle', vol = 0.08) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, ctx.currentTime);
+    g.gain.setValueAtTime(vol, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime + dur);
+  }
+  let stepTimer = 0;
+
+  // Procedural Wall Textures (64x64 offscreen canvases)
+  const textures = {};
+  function makeTexture(base, mortar, accent, style) {
+    const c = document.createElement('canvas');
+    c.width = 64; c.height = 64;
+    const g = c.getContext('2d');
+    g.fillStyle = base; g.fillRect(0, 0, 64, 64);
+    for (let i = 0; i < 420; i++) {
+      const px = Math.random() * 64, py = Math.random() * 64;
+      g.fillStyle = `rgba(255,255,255,${Math.random()*0.05})`;
+      g.fillRect(px, py, 2, 2);
+      g.fillStyle = `rgba(0,0,0,${Math.random()*0.14})`;
+      g.fillRect(Math.random()*64, Math.random()*64, 2, 1);
+    }
+    g.strokeStyle = mortar; g.lineWidth = 2;
+    if (style === 'brick') {
+      for (let y = 0; y < 64; y += 16) {
+        g.beginPath(); g.moveTo(0, y); g.lineTo(64, y); g.stroke();
+        const off = (y / 16) % 2 === 0 ? 0 : 16;
+        for (let x = off; x < 64; x += 32) {
+          g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 16); g.stroke();
+        }
+      }
+    } else if (style === 'wood') {
+      for (let x = 0; x < 64; x += 12) {
+        g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 64); g.stroke();
+      }
+    } else {
+      g.strokeRect(2, 2, 60, 60);
+      g.beginPath(); g.moveTo(0, 32); g.lineTo(64, 32); g.stroke();
+    }
+    g.fillStyle = accent;
+    g.fillRect(0, 0, 64, 3);
+    g.fillRect(0, 61, 64, 3);
+    return c;
+  }
+  textures[1] = makeTexture('#364152', '#1c232d', '#8a744d', 'stone'); // Observatory
+  textures[2] = makeTexture('#4a3928', '#221810', '#b58d52', 'wood');  // Pendulum
+  textures[3] = makeTexture('#314038', '#17201b', '#7a8a63', 'brick'); // Archive
+  textures[4] = makeTexture('#263f47', '#101f24', '#588996', 'stone'); // Tidal Well
+  textures[5] = makeTexture('#3a3340', '#18141c', '#b89b6a', 'stone'); // Seventh Vestibule
+
+  // DOM References
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const minimap = document.getElementById('minimap');
+  const mctx = minimap.getContext('2d');
+  const zoneTitle = document.getElementById('zoneTitle');
+  const zoneSub = document.getElementById('zoneSub');
+  const energyText = document.getElementById('energyText');
+  const energyBar = document.getElementById('energyBar');
+  const clueCount = document.getElementById('clueCount');
+  const contradictionCount = document.getElementById('contradictionCount');
+  const promptBox = document.getElementById('promptBox');
+  const reticle = document.getElementById('reticle');
+  const toastEl = document.getElementById('toast');
+
+  function resize() {
+    const scale = 0.72; // crisp retro pseudo-3D look + smooth FPS
+    canvas.width = Math.max(320, Math.floor(window.innerWidth * scale));
+    canvas.height = Math.max(200, Math.floor(window.innerHeight * scale));
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  let toastTimer = null;
+  function showToast(msg, dur = 3200) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), dur);
+  }
+
+  // Save / Load
+  function saveGame(silent = true) {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      if (!silent) showToast('進度已儲存至本機瀏覽器。', 2000);
+    } catch (e) {}
+  }
+  function loadGame() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      state = Object.assign(defaultState(), parsed);
+      return true;
+    } catch (e) { return false; }
+  }
+  if (localStorage.getItem(SAVE_KEY)) {
+    document.getElementById('btnContinue').style.display = 'inline-block';
+    document.getElementById('btnResetSave').style.display = 'inline-block';
+  }
+
+  // Input State
+  const keys = {};
+  let dragging = false;
+  let lastMouseX = 0;
+  let gameStarted = false;
+  let activeInteractable = null;
+
+  function isOverlayOpen() {
+    return ['titleScreen', 'journalModal', 'hintModal', 'readModal', 'doorModal', 'victoryModal']
+      .some(id => document.getElementById(id).classList.contains('show'));
+  }
+
+  window.addEventListener('keydown', e => {
+    const k = e.key.toLowerCase();
+    if (['tab', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) {
+      if (gameStarted) e.preventDefault();
+    }
+    keys[k] = true;
+
+    if (k === 'escape') {
+      closeAllModals();
+      return;
+    }
+    if (!gameStarted) return;
+
+    if (k === 'j' || k === 'tab') {
+      toggleJournal();
+    } else if (k === 'h') {
+      toggleHint();
+    } else if (k === 'f') {
+      toggleBoost();
+    } else if (k === 'm') {
+      toggleAudio();
+    } else if (k === ' ' || k === 'enter') {
+      if (!isOverlayOpen()) triggerInteract();
+    }
+  });
+  window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+  canvas.addEventListener('mousedown', e => {
+    if (!gameStarted || isOverlayOpen()) return;
+    dragging = true;
+    lastMouseX = e.clientX;
+    ensureAudio();
+  });
+  window.addEventListener('mouseup', () => { dragging = false; });
+  window.addEventListener('mousemove', e => {
+    if (!dragging || !gameStarted || isOverlayOpen()) return;
+    const dx = e.clientX - lastMouseX;
+    lastMouseX = e.clientX;
+    state.angle += dx * 0.0048;
+  });
+  canvas.addEventListener('click', () => {
+    if (gameStarted && !isOverlayOpen() && activeInteractable) triggerInteract();
+  });
+
+  function closeAllModals() {
+    ['journalModal', 'hintModal', 'readModal', 'doorModal'].forEach(id => {
+      document.getElementById(id).classList.remove('show');
+    });
+  }
+
+  function toggleBoost() {
+    if (!state.boost && state.energy <= 2) {
+      showToast('提燈能源不足，請尋找地上的蓄能匣。', 2200);
+      return;
+    }
+    state.boost = !state.boost;
+    playTone(state.boost ? 520 : 280, 0.12, 'sine', 0.06);
+    showToast(state.boost ? '提燈強光已開啟（視野提升，消耗能源）。' : '提燈已切換為微光模式。', 1800);
+  }
+
+  function toggleAudio() {
+    audioEnabled = !audioEnabled;
+    document.getElementById('btnAudio').textContent = `音效: ${audioEnabled ? '開' : '關'}`;
+    if (!audioEnabled && audioCtx) audioCtx.suspend();
+    else if (audioEnabled) ensureAudio();
+  }
+
+  // UI Buttons
+  document.getElementById('btnStart').addEventListener('click', () => {
+    ensureAudio();
+    state = defaultState();
+    saveGame(true);
+    document.getElementById('titleScreen').classList.remove('show');
+    gameStarted = true;
+    showToast('先在觀測廳附近尋找銘牌與星盤機關。', 3600);
+  });
+  document.getElementById('btnContinue').addEventListener('click', () => {
+    ensureAudio();
+    loadGame();
+    document.getElementById('titleScreen').classList.remove('show');
+    gameStarted = true;
+    showToast('已讀取本機存檔。', 2200);
+  });
+  document.getElementById('btnResetSave').addEventListener('click', () => {
+    localStorage.removeItem(SAVE_KEY);
+    document.getElementById('btnContinue').style.display = 'none';
+    document.getElementById('btnResetSave').style.display = 'none';
+    showToast('已清除本機存檔。', 2000);
+  });
+  document.getElementById('btnJournal').addEventListener('click', toggleJournal);
+  document.getElementById('btnHint').addEventListener('click', toggleHint);
+  document.getElementById('btnCloseHint').addEventListener('click', () => document.getElementById('hintModal').classList.remove('show'));
+  document.getElementById('btnLantern').addEventListener('click', toggleBoost);
+  document.getElementById('btnAudio').addEventListener('click', toggleAudio);
+  document.getElementById('btnSave').addEventListener('click', () => saveGame(false));
+  document.getElementById('btnCloseJournal').addEventListener('click', () => document.getElementById('journalModal').classList.remove('show'));
+  document.getElementById('btnCloseRead').addEventListener('click', () => document.getElementById('readModal').classList.remove('show'));
+  document.getElementById('btnCloseDoor').addEventListener('click', () => document.getElementById('doorModal').classList.remove('show'));
+  document.getElementById('btnPlayAgain').addEventListener('click', () => {
+    state = defaultState();
+    saveGame(true);
+    document.getElementById('victoryModal').classList.remove('show');
+    showToast('重新回到觀測廳。', 2400);
+  });
+
+
+  // Progressive Hint System (No NPCs — pure terminal/environment notes)
+  const HINT_DATA = [
+    {
+      id: 'm1', zone: '觀測廳（第 1 位數）', clueIds: ['c_obs_1', 'c_obs_2'], mechId: 'mech_obs', mechName: '星盤校準儀',
+      stage1: '本區有兩份紀錄：一份在星盤銅牌，另一份寫在破損鏡面的背面。',
+      stage2: '解謎關鍵：對比「表面說法（封鎖災厄）」與「星盤實際停下的時間刻度」，找出被隱藏的誤差秒數。',
+      stage3: '直接提示：將「星盤銅牌」與「破損鏡面背銘」配對，第一位校準碼為 7。'
+    },
+    {
+      id: 'm2', zone: '鐘擺廊（第 2 位數）', clueIds: ['c_pen_1', 'c_pen_2'], mechId: 'mech_pen', mechName: '鐘擺配重鎖',
+      stage1: '往地圖右上方探索鐘擺廊，尋找「擺錘刻度紙」與「迴廊牆角備忘」。',
+      stage2: '解謎關鍵：齒輪比從未改變，被塗改過的「6」是假象，真正的基準數是被劃掉的那一個。',
+      stage3: '直接提示：將「擺錘刻度紙」與「迴廊牆角備忘」配對，第二位校準碼為 4。'
+    },
+    {
+      id: 'm3', zone: '檔案室（第 3 位數）', clueIds: ['c_arc_1', 'c_arc_2'], mechId: 'mech_arc', mechName: '索引轉盤',
+      stage1: '地圖左半部中段的檔案室藏有「編目冊殘頁」與「鐵盒封條」。',
+      stage2: '解謎關鍵：別採信封存摘要虛構的「5 份」，以實際裝箱的原始藍圖數量為準。',
+      stage3: '直接提示：將「編目冊殘頁」與「鐵盒封條」配對，第三位校準碼為 2。'
+    },
+    {
+      id: 'm4', zone: '潮汐井（第 4 位數）', clueIds: ['c_tid_1', 'c_tid_2'], mechId: 'mech_tid', mechName: '水閘壓力閥',
+      stage1: '地圖右半部中段的潮汐井藏有「水位紀錄板」與「排水閥銘牌」。',
+      stage2: '解謎關鍵：停滯的壓力錶已經鎖死，必須讀取石壁上最高的水漬刻痕深度。',
+      stage3: '直接提示：將「水位紀錄板」與「排水閥銘牌」配對，第四位校準碼為 9。'
+    }
+  ];
+  const revealedHintLevel = {}; // id -> 1 | 2 | 3
+
+  function toggleHint() {
+    const el = document.getElementById('hintModal');
+    if (el.classList.contains('show')) {
+      el.classList.remove('show');
+      return;
+    }
+    closeAllModals();
+    renderHints();
+    el.classList.add('show');
+    playTone(390, 0.1, 'sine', 0.05);
+  }
+
+  function renderHints() {
+    const list = document.getElementById('hintList');
+    list.innerHTML = '';
+    HINT_DATA.forEach(h => {
+      const solved = state.solvedContradictions.includes(h.id);
+      const mechDone = state.activatedMechs.includes(h.mechId);
+      const foundCount = h.clueIds.filter(cid => state.collectedClues.includes(cid)).length;
+      const lvl = revealedHintLevel[h.id] || 1;
+
+      const card = document.createElement('div');
+      card.className = 'hint-card' + (solved ? ' solved' : '');
+      const statusText = solved
+        ? (mechDone ? '已解開 ・ 機關已校準' : `已解開 ・ 尚缺「${h.mechName}」`)
+        : `證據 ${foundCount}/2 ・ 機關${mechDone ? '已校準' : '未啟動'}`;
+
+      let bodyHtml = `<div class="hint-text">${h.stage1}</div>`;
+      if (lvl >= 2 && !solved) {
+        bodyHtml += `<div class="hint-key">${h.stage2}</div>`;
+      }
+      if (lvl >= 3 && !solved) {
+        bodyHtml += `<div class="hint-key" style="color:var(--ok);">${h.stage3}</div>`;
+      }
+
+      card.innerHTML = `
+        <div class="hint-head">
+          <div class="hint-zone">${h.zone}</div>
+          <div class="hint-badge">${statusText}</div>
+        </div>
+        ${bodyHtml}
+      `;
+
+      if (!solved && lvl < 3) {
+        const btnWrap = document.createElement('div');
+        btnWrap.className = 'clue-key-toggle';
+        const btn = document.createElement('button');
+        btn.textContent = lvl === 1 ? '顯示解謎關鍵' : '顯示直接提示';
+        btn.addEventListener('click', () => {
+          revealedHintLevel[h.id] = lvl + 1;
+          playTone(460, 0.08, 'triangle', 0.05);
+          renderHints();
+        });
+        btnWrap.appendChild(btn);
+        card.appendChild(btnWrap);
+      }
+      list.appendChild(card);
+    });
+  }
+
+  // Journal & Contradiction Comparison
+  let selectedSlots = [];
+  function toggleJournal() {
+    const el = document.getElementById('journalModal');
+    if (el.classList.contains('show')) {
+      el.classList.remove('show');
+      return;
+    }
+    closeAllModals();
+    renderJournal();
+    el.classList.add('show');
+    playTone(340, 0.1, 'triangle', 0.05);
+  }
+  function renderJournal() {
+    const list = document.getElementById('clueList');
+    list.innerHTML = '';
+    if (state.collectedClues.length === 0) {
+      list.innerHTML = '<div style="color:var(--muted);font-size:13px;">尚未收集任何證據。靠近發光的紀錄點並按空白鍵互動。</div>';
+    } else {
+      state.collectedClues.forEach(cid => {
+        const clue = CLUES.find(c => c.id === cid);
+        const card = document.createElement('div');
+        card.className = 'clue-card' + (selectedSlots.includes(cid) ? ' selected' : '');
+        card.innerHTML = `<div class="clue-meta">${clue.zone}</div><div class="clue-title">${clue.title}</div><div class="clue-text">${clue.text}</div>`;
+        card.addEventListener('click', () => {
+          if (selectedSlots.includes(cid)) {
+            selectedSlots = selectedSlots.filter(id => id !== cid);
+          } else if (selectedSlots.length < 2) {
+            selectedSlots.push(cid);
+          } else {
+            selectedSlots[1] = cid;
+          }
+          renderJournal();
+        });
+        list.appendChild(card);
+      });
+    }
+
+    const sA = document.getElementById('slotA');
+    const sB = document.getElementById('slotB');
+    if (selectedSlots[0]) {
+      const c = CLUES.find(x => x.id === selectedSlots[0]);
+      sA.textContent = `${c.zone} — ${c.title}`;
+      sA.classList.add('filled');
+    } else {
+      sA.textContent = '尚未選擇第一份證據';
+      sA.classList.remove('filled');
+    }
+    if (selectedSlots[1]) {
+      const c = CLUES.find(x => x.id === selectedSlots[1]);
+      sB.textContent = `${c.zone} — ${c.title}`;
+      sB.classList.add('filled');
+    } else {
+      sB.textContent = '尚未選擇第二份證據';
+      sB.classList.remove('filled');
+    }
+
+    const digits = ['?', '?', '?', '?'];
+    const dList = document.getElementById('deducedList');
+    dList.innerHTML = '';
+    CONTRADICTIONS.forEach(m => {
+      if (state.solvedContradictions.includes(m.id)) {
+        digits[m.digitIndex] = m.digit;
+        const item = document.createElement('div');
+        item.className = 'deduced-item';
+        item.innerHTML = `<b>${m.label}</b><br/>${m.detail}`;
+        dList.appendChild(item);
+      }
+    });
+    document.getElementById('codeReadout').innerHTML = digits.map(d => `<div class="code-digit">${d}</div>`).join('');
+    document.getElementById('mechSummary').textContent = `${state.activatedMechs.length}/4`;
+  }
+
+  document.getElementById('btnClearSlots').addEventListener('click', () => {
+    selectedSlots = [];
+    document.getElementById('compareResult').textContent = '';
+    renderJournal();
+  });
+  document.getElementById('btnCompare').addEventListener('click', () => {
+    const res = document.getElementById('compareResult');
+    if (selectedSlots.length < 2) {
+      res.style.color = 'var(--muted)';
+      res.textContent = '請先選擇兩份不同的證據再進行比對。';
+      return;
+    }
+    const [a, b] = selectedSlots;
+    const match = CONTRADICTIONS.find(m =>
+      (m.pair[0] === a && m.pair[1] === b) || (m.pair[0] === b && m.pair[1] === a)
+    );
+    if (match) {
+      if (!state.solvedContradictions.includes(match.id)) {
+        state.solvedContradictions.push(match.id);
+        saveGame(true);
+        playTone(523.25, 0.16, 'sine', 0.08);
+        setTimeout(() => playTone(659.25, 0.28, 'sine', 0.08), 140);
+      }
+      res.style.color = 'var(--ok)';
+      res.textContent = `發現矛盾！已解出${match.label}。`;
+      selectedSlots = [];
+      renderJournal();
+    } else {
+      playTone(170, 0.2, 'sawtooth', 0.06);
+      res.style.color = 'var(--danger)';
+      res.textContent = '這兩份證據之間沒有直接矛盾，試著比對同區域的成對紀錄。';
+    }
+  });
+
+  // Keypad for Seventh Door
+  let keypadInput = '';
+  const kpGrid = document.getElementById('keypadGrid');
+  ['1','2','3','4','5','6','7','8','9','C','0','確認'].forEach(lbl => {
+    const btn = document.createElement('button');
+    btn.textContent = lbl;
+    btn.addEventListener('click', () => {
+      if (lbl === 'C') {
+        keypadInput = '';
+        playTone(260, 0.08, 'triangle', 0.05);
+      } else if (lbl === '確認') {
+        if (state.activatedMechs.length < 4) {
+          const leftZones = MECHANISMS.filter(m => !state.activatedMechs.includes(m.id)).map(m => `${m.zone}（${m.name}）`).join('、');
+          document.getElementById('doorStatusText').textContent = `門鎖無反應：尚未校準 ${leftZones}。`;
+          playTone(150, 0.22, 'sawtooth', 0.06);
+        } else if (keypadInput === '7429') {
+          state.doorUnlocked = true;
+          saveGame(true);
+          document.getElementById('doorModal').classList.remove('show');
+          document.getElementById('victoryModal').classList.add('show');
+          playTone(440, 0.2, 'sine', 0.08);
+          setTimeout(() => playTone(554.37, 0.22, 'sine', 0.08), 180);
+          setTimeout(() => playTone(659.25, 0.45, 'sine', 0.09), 360);
+        } else {
+          document.getElementById('doorStatusText').textContent = '校準碼錯誤。提示：按 J 開啟日誌比對成對證據，或按 H 查看各區解謎關鍵。';
+          keypadInput = '';
+          playTone(140, 0.26, 'sawtooth', 0.07);
+        }
+      } else {
+        if (keypadInput.length < 4) {
+          keypadInput += lbl;
+          playTone(480 + Number(lbl) * 28, 0.07, 'sine', 0.05);
+        }
+      }
+      document.getElementById('keypadDisplay').textContent = keypadInput.padEnd(4, '-');
+    });
+    kpGrid.appendChild(btn);
+  });
+
+  function openDoorModal() {
+    keypadInput = '';
+    document.getElementById('keypadDisplay').textContent = '----';
+    document.getElementById('doorStatusText').textContent =
+      state.activatedMechs.length < 4
+        ? `目前僅校準 ${state.activatedMechs.length}/4 座區域機關。請先啟動四座機關。`
+        : '四座區域機關已全部就緒。請輸入四位數「第七校準碼」。';
+    document.getElementById('doorModal').classList.add('show');
+  }
+
+  // World Interactions
+  function findNearestInteractable() {
+    let best = null;
+    let bestDist = 1.65;
+    for (const c of CLUES) {
+      const d = Math.hypot(c.x - state.x, c.y - state.y);
+      if (d < bestDist) { bestDist = d; best = { type: 'clue', data: c, label: `[空白鍵] 檢視紀錄：${c.title}` }; }
+    }
+    for (const m of MECHANISMS) {
+      const d = Math.hypot(m.x - state.x, m.y - state.y);
+      if (d < bestDist) {
+        const done = state.activatedMechs.includes(m.id);
+        bestDist = d;
+        best = { type: 'mech', data: m, label: done ? `${m.name}（已校準）` : `[空白鍵] 操作機關：${m.name}` };
+      }
+    }
+    for (const cell of CELLS) {
+      if (state.collectedCells.includes(cell.id)) continue;
+      const d = Math.hypot(cell.x - state.x, cell.y - state.y);
+      if (d < bestDist) { bestDist = d; best = { type: 'cell', data: cell, label: `[空白鍵] 回收提燈蓄能匣 (+40%)` }; }
+    }
+    const dd = Math.hypot(SEVENTH_DOOR.x - state.x, SEVENTH_DOOR.y - state.y);
+    if (dd < 1.9) {
+      best = { type: 'door', data: SEVENTH_DOOR, label: `[空白鍵] 檢查「第七扇門」校準終端` };
+    }
+    return best;
+  }
+
+  function triggerInteract() {
+    if (!activeInteractable) return;
+    const { type, data } = activeInteractable;
+    if (type === 'clue') {
+      if (!state.collectedClues.includes(data.id)) {
+        state.collectedClues.push(data.id);
+        saveGame(true);
+        playTone(440, 0.12, 'triangle', 0.06);
+        showToast(`已收錄證據「${data.title}」，按 J 開啟日誌比對矛盾。`, 3000);
+      } else {
+        playTone(360, 0.08, 'triangle', 0.04);
+      }
+      document.getElementById('readTitle').textContent = `${data.zone} — ${data.title}`;
+      const rb = document.getElementById('readBody');
+      rb.innerHTML = `<p>${data.text}</p>`;
+      if (data.keyHint) {
+        const wrap = document.createElement('div');
+        wrap.className = 'clue-key-toggle';
+        const kbtn = document.createElement('button');
+        kbtn.textContent = '顯示這份紀錄的解謎關鍵';
+        kbtn.addEventListener('click', () => {
+          kbtn.remove();
+          const tip = document.createElement('div');
+          tip.className = 'key-tip-box';
+          tip.innerHTML = `<b>${data.keyHint}</b>`;
+          rb.appendChild(tip);
+          playTone(480, 0.08, 'sine', 0.05);
+        });
+        wrap.appendChild(kbtn);
+        rb.appendChild(wrap);
+      }
+      document.getElementById('readModal').classList.add('show');
+    } else if (type === 'mech') {
+      if (!state.activatedMechs.includes(data.id)) {
+        state.activatedMechs.push(data.id);
+        saveGame(true);
+        playTone(220, 0.18, 'square', 0.06);
+        setTimeout(() => playTone(330, 0.25, 'triangle', 0.07), 160);
+        showToast(`機關已校準（${state.activatedMechs.length}/4）：${data.desc}`, 3800);
+      } else {
+        showToast(`${data.name}已處於穩定校準狀態。`, 2000);
+      }
+    } else if (type === 'cell') {
+      state.collectedCells.push(data.id);
+      state.energy = Math.min(100, state.energy + 40);
+      saveGame(true);
+      playTone(620, 0.14, 'sine', 0.07);
+      showToast('已補充提燈蓄能匣（+40% 能源）。', 2400);
+    } else if (type === 'door') {
+      openDoorModal();
+    }
+  }
+
+  // Movement & Collision
+  function isBlocked(nx, ny) {
+    const r = 0.24;
+    const pts = [[nx-r,ny-r],[nx+r,ny-r],[nx-r,ny+r],[nx+r,ny+r]];
+    for (const [px, py] of pts) {
+      const mx = Math.floor(px), my = Math.floor(py);
+      if (mx < 0 || my < 0 || mx >= MAP_W || my >= MAP_H) return true;
+      if (worldMap[my][mx] > 0) return true;
+    }
+    return false;
+  }
+
+  function update(dt) {
+    if (!gameStarted || isOverlayOpen()) return;
+
+    const moveSpeed = 2.9 * dt;
+    const turnSpeed = 2.2 * dt;
+    if (keys['arrowleft'] || keys['q']) state.angle -= turnSpeed;
+    if (keys['arrowright'] || keys['e']) state.angle += turnSpeed;
+
+    let fx = Math.cos(state.angle), fy = Math.sin(state.angle);
+    let rx = -fy, ry = fx;
+    let dx = 0, dy = 0;
+    if (keys['w'] || keys['arrowup']) { dx += fx; dy += fy; }
+    if (keys['s'] || keys['arrowdown']) { dx -= fx; dy -= fy; }
+    if (keys['d']) { dx += rx; dy += ry; }
+    if (keys['a']) { dx -= rx; dy -= ry; }
+
+    const moving = dx !== 0 || dy !== 0;
+    if (moving) {
+      const len = Math.hypot(dx, dy);
+      dx = (dx / len) * moveSpeed;
+      dy = (dy / len) * moveSpeed;
+      if (!isBlocked(state.x + dx, state.y)) state.x += dx;
+      if (!isBlocked(state.x, state.y + dy)) state.y += dy;
+      stepTimer -= dt;
+      if (stepTimer <= 0) {
+        stepTimer = 0.44;
+        playTone(92 + Math.random() * 14, 0.06, 'sine', 0.03);
+      }
+    }
+
+    // Lantern energy drain/regen
+    if (state.boost) {
+      state.energy = Math.max(0, state.energy - dt * 3.2);
+      if (state.energy <= 0) {
+        state.boost = false;
+        showToast('提燈強光已耗盡，自動切換回微光模式。', 2400);
+      }
+    } else {
+      state.energy = Math.min(100, state.energy + dt * 0.6);
+    }
+
+    // Update HUD
+    const z = ZONES[getZoneAt(state.x, state.y)];
+    zoneTitle.textContent = z.name;
+    zoneSub.textContent = z.sub;
+    energyText.textContent = `${Math.round(state.energy)}%`;
+    energyBar.style.width = `${state.energy}%`;
+    energyBar.classList.toggle('boost', state.boost);
+    clueCount.textContent = `${state.collectedClues.length}/8`;
+    contradictionCount.textContent = `${state.solvedContradictions.length}/4`;
+
+    activeInteractable = findNearestInteractable();
+    if (activeInteractable) {
+      promptBox.textContent = activeInteractable.label;
+      promptBox.classList.add('show');
+      reticle.classList.add('active');
+    } else {
+      promptBox.classList.remove('show');
+      reticle.classList.remove('active');
+    }
+  }
+
+  // Raycaster + Sprite Renderer
+  function render() {
+    const w = canvas.width, h = canvas.height;
+    const z = ZONES[getZoneAt(state.x, state.y)];
+    const [fr, fg, fb] = z.fog;
+    const lightRange = state.boost ? 11.5 : 6.2;
+
+    // Ceiling & floor gradients
+    const ceilGrad = ctx.createLinearGradient(0, 0, 0, h / 2);
+    ceilGrad.addColorStop(0, `rgb(${fr>>1},${fg>>1},${fb>>1})`);
+    ceilGrad.addColorStop(1, '#080a0f');
+    ctx.fillStyle = ceilGrad;
+    ctx.fillRect(0, 0, w, h / 2);
+
+    const floorGrad = ctx.createLinearGradient(0, h / 2, 0, h);
+    floorGrad.addColorStop(0, '#0a0c10');
+    floorGrad.addColorStop(1, `rgb(${Math.min(255,fr+12)},${Math.min(255,fg+10)},${Math.min(255,fb+8)})`);
+    ctx.fillStyle = floorGrad;
+    ctx.fillRect(0, h / 2, w, h / 2);
+
+    const fov = Math.PI / 3;
+    const halfFov = fov / 2;
+    const zBuffer = new Float32Array(w);
+    const dirX = Math.cos(state.angle), dirY = Math.sin(state.angle);
+    const planeX = -dirY * Math.tan(halfFov), planeY = dirX * Math.tan(halfFov);
+
+    for (let x = 0; x < w; x++) {
+      const camX = (2 * x / w) - 1;
+      const rdx = dirX + planeX * camX;
+      const rdy = dirY + planeY * camX;
+
+      let mx = Math.floor(state.x), my = Math.floor(state.y);
+      const ddX = Math.abs(1 / (rdx || 1e-6));
+      const ddY = Math.abs(1 / (rdy || 1e-6));
+      let stepX, stepY, sideX, sideY;
+
+      if (rdx < 0) { stepX = -1; sideX = (state.x - mx) * ddX; }
+      else { stepX = 1; sideX = (mx + 1 - state.x) * ddX; }
+      if (rdy < 0) { stepY = -1; sideY = (state.y - my) * ddY; }
+      else { stepY = 1; sideY = (my + 1 - state.y) * ddY; }
+
+      let hit = 0, side = 0;
+      for (let i = 0; i < 42; i++) {
+        if (sideX < sideY) { sideX += ddX; mx += stepX; side = 0; }
+        else { sideY += ddY; my += stepY; side = 1; }
+        if (mx < 0 || my < 0 || mx >= MAP_W || my >= MAP_H) { hit = 1; break; }
+        if (worldMap[my][mx] > 0) { hit = worldMap[my][mx]; break; }
+      }
+
+      const perpDist = Math.max(0.08, side === 0 ? (sideX - ddX) : (sideY - ddY));
+      zBuffer[x] = perpDist;
+      const lineH = Math.floor(h / perpDist);
+      const drawStart = Math.floor(-lineH / 2 + h / 2);
+
+      let wallX = side === 0 ? state.y + perpDist * rdy : state.x + perpDist * rdx;
+      wallX -= Math.floor(wallX);
+      const texX = Math.floor(wallX * 64);
+      const tex = textures[hit] || textures[1];
+
+      ctx.drawImage(tex, texX, 0, 1, 64, x, drawStart, 1, lineH);
+
+      // Distance + side shading (lantern effect)
+      const fogAmt = Math.min(0.94, Math.pow(perpDist / lightRange, 1.35) + (side === 1 ? 0.16 : 0));
+      ctx.fillStyle = `rgba(${fr>>1},${fg>>1},${fb>>1},${fogAmt})`;
+      ctx.fillRect(x, drawStart, 1, lineH);
+    }
+
+    // Collect world markers (glowing geometric beacons — no characters)
+    const sprites = [];
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.004);
+    for (const c of CLUES) {
+      sprites.push({ x: c.x, y: c.y, color: state.collectedClues.includes(c.id) ? '#6fa8bc' : '#f0cf8b', kind: 'clue', s: 0.34 });
+    }
+    for (const m of MECHANISMS) {
+      sprites.push({ x: m.x, y: m.y, color: state.activatedMechs.includes(m.id) ? '#68b891' : '#e07a5f', kind: 'mech', s: 0.52 });
+    }
+    for (const cell of CELLS) {
+      if (!state.collectedCells.includes(cell.id)) {
+        sprites.push({ x: cell.x, y: cell.y, color: '#fff0be', kind: 'cell', s: 0.25 });
+      }
+    }
+    sprites.push({ x: SEVENTH_DOOR.x, y: SEVENTH_DOOR.y, color: state.activatedMechs.length === 4 ? '#68b891' : '#d6b67c', kind: 'door', s: 0.85 });
+
+    sprites.sort((a, b) => Math.hypot(b.x - state.x, b.y - state.y) - Math.hypot(a.x - state.x, a.y - state.y));
+    const invDet = 1.0 / (planeX * dirY - dirX * planeY);
+
+    for (const sp of sprites) {
+      const sx = sp.x - state.x, sy = sp.y - state.y;
+      const transX = invDet * (dirY * sx - dirX * sy);
+      const transY = invDet * (-planeY * sx + planeX * sy);
+      if (transY <= 0.15) continue;
+
+      const screenX = Math.floor((w / 2) * (1 + transX / transY));
+      const size = Math.abs(Math.floor((h / transY) * sp.s));
+      const centerY = Math.floor(h / 2 + (sp.kind === 'cell' ? size * 0.55 : 0));
+
+      if (screenX < -size || screenX >= w + size) continue;
+      const checkX = Math.max(0, Math.min(w - 1, screenX));
+      if (transY >= zBuffer[checkX]) continue;
+
+      const alpha = Math.max(0.15, Math.min(1, 1 - transY / (lightRange * 1.15)));
+      ctx.save();
+      ctx.globalAlpha = alpha * (0.78 + pulse * 0.22);
+
+      if (sp.kind === 'clue') {
+        ctx.fillStyle = sp.color;
+        ctx.beginPath();
+        ctx.moveTo(screenX, centerY - size * 0.6);
+        ctx.lineTo(screenX + size * 0.35, centerY);
+        ctx.lineTo(screenX, centerY + size * 0.6);
+        ctx.lineTo(screenX - size * 0.35, centerY);
+        ctx.closePath();
+        ctx.fill();
+      } else if (sp.kind === 'mech') {
+        ctx.strokeStyle = sp.color;
+        ctx.lineWidth = Math.max(2, size * 0.09);
+        ctx.strokeRect(screenX - size * 0.4, centerY - size * 0.4, size * 0.8, size * 0.8);
+        ctx.fillStyle = sp.color;
+        ctx.beginPath();
+        ctx.arc(screenX, centerY, size * 0.16, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (sp.kind === 'cell') {
+        ctx.fillStyle = sp.color;
+        ctx.fillRect(screenX - size * 0.25, centerY - size * 0.4, size * 0.5, size * 0.8);
+      } else if (sp.kind === 'door') {
+        ctx.fillStyle = '#18141c';
+        ctx.fillRect(screenX - size * 0.42, centerY - size * 0.65, size * 0.84, size * 1.3);
+        ctx.strokeStyle = sp.color;
+        ctx.lineWidth = Math.max(2, size * 0.06);
+        ctx.strokeRect(screenX - size * 0.42, centerY - size * 0.65, size * 0.84, size * 1.3);
+        ctx.beginPath();
+        ctx.arc(screenX, centerY - size * 0.1, size * 0.14, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    renderMinimap();
+  }
+
+  function renderMinimap() {
+    const s = minimap.width / MAP_W;
+    mctx.fillStyle = '#070a0f';
+    mctx.fillRect(0, 0, minimap.width, minimap.height);
+    for (let y = 0; y < MAP_H; y++) {
+      for (let x = 0; x < MAP_W; x++) {
+        const v = worldMap[y][x];
+        if (v > 0) {
+          mctx.fillStyle = v === 1 ? '#364152' : v === 2 ? '#5c4632' : v === 3 ? '#3b4f44' : v === 4 ? '#2e515c' : '#4f4259';
+          mctx.fillRect(x * s, y * s, s - 0.5, s - 0.5);
+        }
+      }
+    }
+    // Markers
+    CLUES.forEach(c => {
+      mctx.fillStyle = state.collectedClues.includes(c.id) ? '#6fa8bc' : '#f0cf8b';
+      mctx.fillRect(c.x * s - 2, c.y * s - 2, 4, 4);
+    });
+    MECHANISMS.forEach(m => {
+      mctx.fillStyle = state.activatedMechs.includes(m.id) ? '#68b891' : '#e07a5f';
+      mctx.beginPath(); mctx.arc(m.x * s, m.y * s, 3, 0, Math.PI * 2); mctx.fill();
+    });
+    // Door
+    mctx.fillStyle = '#d6b67c';
+    mctx.fillRect(SEVENTH_DOOR.x * s - 3, SEVENTH_DOOR.y * s - 3, 6, 6);
+
+    // Player
+    mctx.fillStyle = '#fff';
+    mctx.beginPath(); mctx.arc(state.x * s, state.y * s, 3, 0, Math.PI * 2); mctx.fill();
+    mctx.strokeStyle = '#f0cf8b'; mctx.lineWidth = 1.5;
+    mctx.beginPath();
+    mctx.moveTo(state.x * s, state.y * s);
+    mctx.lineTo((state.x + Math.cos(state.angle) * 1.4) * s, (state.y + Math.sin(state.angle) * 1.4) * s);
+    mctx.stroke();
+  }
+
+  let lastTime = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    update(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
 </script>
 </body>
 </html>
