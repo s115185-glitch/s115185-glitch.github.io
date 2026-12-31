@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>無人之境：第七扇門（幽影驚悚版）</title>
+<title>無人之境：第七扇門（適中挑戰版）</title>
 <style>
   :root {
     --bg: #0c1018;
@@ -24,7 +24,7 @@
   }
   #gameCanvas {
     display: block; width: 100vw; height: 100vh;
-    cursor: crosshair; image-rendering: pixelated;
+    cursor: crosshair; image-rendering: pixelated; filter: brightness(0.76) contrast(1.08);
   }
 
   /* HUD */
@@ -184,9 +184,73 @@
   /* Horror atmosphere overlays */
   #horrorVignette {
     position: fixed; inset: 0; pointer-events: none; z-index: 12;
-    background: radial-gradient(circle at 50% 50%, transparent 42%, rgba(0,0,0,0.78) 100%);
-    transition: background 0.2s ease, opacity 0.15s ease;
+    background: radial-gradient(circle at 50% 50%, rgba(0,0,0,0.14) 30%, rgba(0,0,0,0.88) 78%, rgba(0,0,0,0.98) 100%);
+    animation: edgePulse 3.6s ease-in-out infinite;
   }
+  #edgeFlash {
+    position: fixed; inset: 0; pointer-events: none; z-index: 13;
+    box-shadow: inset 0 0 110px 45px rgba(0,0,0,0.95);
+    opacity: 0;
+    transition: opacity 0.12s linear;
+  }
+  @keyframes edgePulse {
+    0%, 100% { opacity: 0.72; }
+    50% { opacity: 1; }
+  }
+  @keyframes eyeBlink {
+    0%, 88%, 100% { transform: scaleY(1); }
+    92% { transform: scaleY(0.08); }
+  }
+  @keyframes textGlitch {
+    0%, 92%, 100% { text-shadow: 0 0 18px rgba(220,30,30,0.9); transform: translate(0,0); }
+    94% { text-shadow: -3px 0 #ff2b2b, 3px 0 #44ffff; transform: translate(2px,-1px); }
+    96% { text-shadow: 2px 0 #ff2b2b, -2px 0 #880000; transform: translate(-2px,1px); }
+  }
+  #horrorEndingOverlay {
+    position: fixed; inset: 0; z-index: 50; display: none;
+    flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 42%, #1d0507 0%, #060203 65%, #000 100%);
+    color: #f3d7d7; text-align: center; padding: 28px;
+  }
+  #horrorEndingOverlay.show { display: flex; }
+  .abyss-eyes {
+    display: flex; gap: 68px; margin-bottom: 26px;
+    animation: eyeBlink 4.2s infinite;
+  }
+  .abyss-eye {
+    width: 64px; height: 28px;
+    background: radial-gradient(circle at 50% 50%, #ffecec 0%, #ff2a2a 48%, #520000 100%);
+    border-radius: 50%;
+    box-shadow: 0 0 38px rgba(255, 25, 25, 0.85), 0 0 80px rgba(180, 0, 0, 0.5);
+    position: relative;
+  }
+  .abyss-eye::after {
+    content: ""; position: absolute; left: 50%; top: 50%;
+    width: 10px; height: 22px; transform: translate(-50%, -50%);
+    background: #000; border-radius: 50%;
+  }
+  .horror-title {
+    font-size: 30px; letter-spacing: 6px; color: #ff5555;
+    margin: 0 0 12px; animation: textGlitch 3.1s infinite;
+  }
+  .horror-sub {
+    max-width: 540px; font-size: 15px; line-height: 1.95;
+    color: #d9b8b8; margin: 0 0 28px;
+  }
+  .horror-actions {
+    display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+  }
+  button.danger-btn {
+    background: rgba(180, 25, 25, 0.28); border-color: #d94a4a; color: #ffd4d4;
+    font-size: 15px; padding: 10px 22px; font-weight: 700;
+  }
+  button.danger-btn:hover { background: rgba(210, 35, 35, 0.48); border-color: #ff7070; }
+  #finalCurtain {
+    position: fixed; inset: 0; z-index: 60; display: none;
+    flex-direction: column; align-items: center; justify-content: center;
+    background: #020203; color: #b8b0a8; text-align: center; padding: 24px;
+  }
+  #finalCurtain.show { display: flex; }
   #npcWhisper {
     position: fixed; left: 50%; bottom: 146px; transform: translateX(-50%);
     color: #e8b4b4; font-size: 14px; letter-spacing: 2px;
@@ -212,6 +276,7 @@
 <div id="promptBox"></div>
 <div id="toast"></div>
 <div id="horrorVignette"></div>
+<div id="edgeFlash"></div>
 <div id="glitchFlash"></div>
 <div id="npcWhisper"></div>
 
@@ -263,10 +328,10 @@
     <h1>無人之境：第七扇門</h1>
     <div class="tag">偽 3D 驚悚解謎版 ・ 幽影 NPC ・ 內建導航箭頭</div>
     <div class="simple-steps">
-      <b>超簡單 3 步驟通關：</b><br/>
+      <b>通關 3 步驟（適中難度）：</b><br/>
       1. 跟著畫面上方的<b>金色導航箭頭</b>，去 4 個房間找到發光的石碑。<br/>
-      2. 在每個石碑回答一題<b>超簡單環境小謎題</b>，自動取得 1 位數字。<br/>
-      3. 收集完 <b>4 位數密碼</b>，走到「<b>第七扇門</b>」輸入密碼就通關！<br/>⚠ 設施裡有<b>幽影守望者</b>遊蕩——靠近會聽見低語與心跳聲，保持冷靜即可。
+      2. 在每個石碑解開一題<b>推理小謎題</b>（四選一），自動記錄 1 位數字。<br/>
+      3. 收集完 <b>4 位數密碼</b>，走到「<b>第七扇門</b>」輸入密碼就通關！<br/>⚠ 小心走廊裡的<b>徘徊者</b>——撞到牠會被送回中央大廳（已解開的密碼會保留）。
     </div>
     <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
       <button class="primary" id="btnStart">開始遊戲</button>
@@ -342,6 +407,37 @@
   </div>
 </div>
 
+
+<!-- Horror Victory Cutscene Overlay -->
+<div id="horrorEndingOverlay">
+  <div class="abyss-eyes">
+    <div class="abyss-eye"></div>
+    <div class="abyss-eye"></div>
+  </div>
+  <h2 class="horror-title" id="horrorEndTitle">門，終於開了。</h2>
+  <p class="horror-sub" id="horrorEndText">
+    你以為自己輸入了正確的密碼 <strong>7 - 4 - 2 - 9</strong>。<br/>
+    但門後沒有天空，也沒有出口。<br/>
+    只有一雙從未眨過的眼睛，在黑暗裡低聲說：<br/>
+    <span style="color:#ff8a8a;font-style:italic;">「謝謝你……替我把鎖打開了。」</span>
+  </p>
+  <div class="horror-actions">
+    <button class="danger-btn" id="btnNextStage">進入第二關：鏡像深層</button>
+    <button id="btnEndGame" style="padding:10px 20px;font-size:14.5px;">結束遊戲</button>
+    <button id="btnHorrorReplay" style="padding:10px 20px;font-size:14.5px;">再玩一次</button>
+  </div>
+</div>
+
+<!-- Quiet Final Curtain -->
+<div id="finalCurtain">
+  <div style="font-size:36px;letter-spacing:10px;color:#e8c782;margin-bottom:14px;">終</div>
+  <div style="font-size:14px;letter-spacing:3px;color:#8e8780;margin-bottom:28px;">無人之境：第七扇門 — 已結束</div>
+  <p style="font-size:13.5px;color:#78726d;max-width:420px;line-height:1.9;margin-bottom:26px;">
+    有些門打開後，就再也關不上了。<br/>感謝你的遊玩。
+  </p>
+  <button class="primary" id="btnBackToTitle">回到主畫面</button>
+</div>
+
 <script>
 (() => {
   const SAVE_KEY = 'no_mans_land_simple_v1';
@@ -382,8 +478,88 @@
     return 'hub';
   }
 
-  // 4 super-clear environmental stone tablets -> code 7429
-  const TABLETS = [
+  // Stage definitions (Stage 1: 7429, Stage 2: 1368)
+  const STAGE_DATA = {
+    1: {
+      name: '第一關：第七扇門',
+      code: '7429',
+      tablets: [
+        {
+          id: 't1', index: 0, digit: '7', name: '星辰石碑', zoneName: '星辰室（左上）',
+          x: 2.5, y: 2.0, color: '#7cc4fa',
+          story: '星盤原本停在 00:05:00，但值班紀錄寫著：「昨晚有人把它再往後撥慢了 2 秒，現在的誤差才是真的。」',
+          question: '請問第一位密碼（實際的誤差秒數）是多少？',
+          choices: ['3', '5', '7', '9'], answer: '7',
+          hint: '把原本的 5 秒加上被撥慢的 2 秒。'
+        },
+        {
+          id: 't2', index: 1, digit: '4', name: '鐘擺石碑', zoneName: '鐘擺室（右上）',
+          x: 10.5, y: 2.0, color: '#f6ad55',
+          story: '牆上的紙條寫著：「6 秒是改寫後的假數字。真正的節拍是它減去 2。」',
+          question: '請問第二位密碼（真正的節拍）是多少？',
+          choices: ['2', '4', '6', '8'], answer: '4',
+          hint: '紙條提醒你用假數字 6 減去 2。'
+        },
+        {
+          id: 't3', index: 2, digit: '2', name: '檔案石碑', zoneName: '檔案室（左下）',
+          x: 2.5, y: 10.8, color: '#68d391',
+          story: '摘要說館內共有 5 份藍圖，但封條註明：「其中 3 份其實從未存在，剩下的才是真的。」',
+          question: '請問第三位密碼（真實存在的藍圖數量）是多少？',
+          choices: ['1', '2', '3', '5'], answer: '2',
+          hint: '總數 5 扣掉不存在的 3。'
+        },
+        {
+          id: 't4', index: 3, digit: '9', name: '潮汐石碑', zoneName: '潮汐室（右下）',
+          x: 10.5, y: 10.8, color: '#4fd1c5',
+          story: '壞掉的壓力錶卡在 3 尺，旁邊的銅牌寫著：「真實滿潮深度是壓力錶讀數的三倍。」',
+          question: '請問第四位密碼（真實滿潮深度）是多少？',
+          choices: ['3', '6', '8', '9'], answer: '9',
+          hint: '把卡住的讀數 3 乘以 3。'
+        }
+      ]
+    },
+    2: {
+      name: '第二關：鏡像深層',
+      code: '1368',
+      tablets: [
+        {
+          id: 's2_t1', index: 0, digit: '1', name: '裂鏡石碑', zoneName: '星辰室（左上）',
+          x: 2.5, y: 2.0, color: '#ff8a8a',
+          story: '鏡面映出你身後共有 4 個輪廓，但其中 3 個是牆上的裂痕陰影。',
+          question: '請問真正站在你身後的影子有幾個？',
+          choices: ['1', '2', '3', '4'], answer: '1',
+          hint: '扣掉 3 個假的裂痕陰影。'
+        },
+        {
+          id: 's2_t2', index: 1, digit: '3', name: '血鐘石碑', zoneName: '鐘擺室（右上）',
+          x: 10.5, y: 2.0, color: '#f6ad55',
+          story: '停擺的時鐘指著 9 點，背面的紅字寫著：「鏡像深層的一切都要除以 3。」',
+          question: '請問第二位密碼是多少？',
+          choices: ['2', '3', '6', '9'], answer: '3',
+          hint: '將時鐘上的 9 除以 3。'
+        },
+        {
+          id: 's2_t3', index: 2, digit: '6', name: '封條石碑', zoneName: '檔案室（左下）',
+          x: 2.5, y: 10.8, color: '#d6bcfa',
+          story: '鐵盒左右各有 2 道舊爪痕，蓋子正中央又多出 2 道新抓痕。',
+          question: '請問鐵盒上一共有幾道爪痕？',
+          choices: ['2', '4', '6', '8'], answer: '6',
+          hint: '左 2 + 右 2 + 中間 2。'
+        },
+        {
+          id: 's2_t4', index: 3, digit: '8', name: '深井石碑', zoneName: '潮汐室（右下）',
+          x: 10.5, y: 10.8, color: '#63b3ed',
+          story: '井底浮出兩串鑰匙，每串各有 4 把刻著你的名字。',
+          question: '請問總共有幾把鑰匙？',
+          choices: ['4', '6', '8', '9'], answer: '8',
+          hint: '兩串 × 每串 4 把。'
+        }
+      ]
+    }
+  };
+  let currentStage = 1;
+  let TABLETS = STAGE_DATA[1].tablets;
+  const _UNUSED_OLD = [
     {
       id: 't1', index: 0, digit: '7', name: '星辰石碑', zoneName: '星辰室（左上）',
       x: 2.5, y: 2.0, color: '#7cc4fa',
@@ -425,8 +601,8 @@
     },
     {
       id: 'n_corridor', name: '徘徊者', x: 6.5, y: 6.0, baseX: 6.5, baseY: 6.0,
-      mode: 'patrolX', speed: 0.72, phase: 0, radius: 4.0,
-      whisper: '「別看牠的眼睛……快去找下一個數字……」', cooldown: 0
+      mode: 'patrolX', speed: 0.92, phase: 0, radius: 4.2, isStalker: true,
+      whisper: '「……你以為躲在光裡就安全了嗎？我看見你了……」', cooldown: 0
     },
     {
       id: 'n_obs', name: '星象幽影', x: 1.5, y: 3.1, baseX: 1.5, baseY: 3.1,
@@ -461,6 +637,7 @@
 
   const defaultState = () => ({
     x: 6.5, y: 6.5, angle: -Math.PI / 2,
+    stage: 1,
     solved: [], // tablet ids
     unlocked: false
   });
@@ -478,6 +655,8 @@
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return false;
       state = Object.assign(defaultState(), JSON.parse(raw));
+      currentStage = state.stage || 1;
+      TABLETS = STAGE_DATA[currentStage].tablets;
       return true;
     } catch (e) { return false; }
   }
@@ -553,7 +732,7 @@
   // Input
   const keys = {};
   let dragging = false, lastX = 0, started = false, activeTarget = null;
-  const isModalOpen = () => ['titleScreen','riddleModal','helpModal','doorModal','victoryModal']
+  const isModalOpen = () => ['titleScreen','riddleModal','helpModal','doorModal','victoryModal','horrorEndingOverlay','finalCurtain']
     .some(id => document.getElementById(id).classList.contains('show'));
 
   window.addEventListener('keydown', e => {
@@ -605,6 +784,58 @@
   document.getElementById('btnCloseHelp').addEventListener('click', () => document.getElementById('helpModal').classList.remove('show'));
   document.getElementById('btnCloseRiddle').addEventListener('click', () => document.getElementById('riddleModal').classList.remove('show'));
   document.getElementById('btnCloseDoor').addEventListener('click', () => document.getElementById('doorModal').classList.remove('show'));
+  
+  function showHorrorEnding() {
+    const ov = document.getElementById('horrorEndingOverlay');
+    const title = document.getElementById('horrorEndTitle');
+    const text = document.getElementById('horrorEndText');
+    const nextBtn = document.getElementById('btnNextStage');
+    if (currentStage === 1) {
+      title.textContent = '門，終於開了。';
+      text.innerHTML = '你以為自己輸入了密碼 <strong>7 - 4 - 2 - 9</strong>。<br/>但門後沒有出口，只有一雙從未眨過的眼睛在黑暗中低語：<br/><span style="color:#ff8a8a;font-style:italic;">「謝謝你……替我把第一道鎖打開了。」</span>';
+      nextBtn.style.display = 'inline-block';
+    } else {
+      title.textContent = '你永遠出不去了。';
+      text.innerHTML = '密碼 <strong>1 - 3 - 6 - 8</strong> 已解除最後一道封印。<br/>鏡像深層的門徹底閉合，燈光一盞接著一盞熄滅。<br/><span style="color:#ff8a8a;font-style:italic;">「現在……換你當下一位徘徊者了。」</span>';
+      nextBtn.style.display = 'none';
+    }
+    ov.classList.add('show');
+    // Eerie dissonant ending chord
+    playTone(110, 1.4, 'sawtooth', 0.08);
+    setTimeout(() => playTone(116.5, 1.6, 'sawtooth', 0.06), 120);
+    setTimeout(() => playTone(55, 2.0, 'sine', 0.12), 250);
+  }
+
+  function startStage(stageNum) {
+    currentStage = stageNum;
+    TABLETS = STAGE_DATA[stageNum].tablets;
+    state = defaultState();
+    state.stage = stageNum;
+    saveGame(true);
+    // Speed up patroller slightly in Stage 2
+    const stalker = NPCS.find(n => n.isStalker);
+    if (stalker) stalker.speed = stageNum === 2 ? 1.25 : 0.92;
+    document.getElementById('horrorEndingOverlay').classList.remove('show');
+    document.getElementById('finalCurtain').classList.remove('show');
+    document.getElementById('titleScreen').classList.remove('show');
+    started = true;
+    showToast(stageNum === 2 ? '第二關：鏡像深層 — 徘徊者變得更快了，小心！' : '跟著上方的金色箭頭，前往第一座石碑！', 3800);
+  }
+
+  document.getElementById('btnNextStage').addEventListener('click', () => startStage(2));
+  document.getElementById('btnHorrorReplay').addEventListener('click', () => startStage(1));
+  document.getElementById('btnEndGame').addEventListener('click', () => {
+    document.getElementById('horrorEndingOverlay').classList.remove('show');
+    document.getElementById('finalCurtain').classList.add('show');
+    started = false;
+  });
+  document.getElementById('btnBackToTitle').addEventListener('click', () => {
+    document.getElementById('finalCurtain').classList.remove('show');
+    document.getElementById('titleScreen').classList.add('show');
+    currentStage = 1;
+    TABLETS = STAGE_DATA[1].tablets;
+  });
+
   document.getElementById('btnPlayAgain').addEventListener('click', () => {
     state = defaultState(); saveGame(true);
     document.getElementById('victoryModal').classList.remove('show');
@@ -630,7 +861,7 @@
     const next = getNextTarget();
     const digits = TABLETS.map(t => state.solved.includes(t.id) ? t.digit : '?').join(' - ');
     document.getElementById('helpBody').innerHTML = next.isDoor
-      ? `<p>你已經解開全部 4 座石碑！目前密碼是：<b style="color:var(--gold);font-size:18px;">${digits}</b></p><p>跟著上方金色箭頭走到最下方中央的「<b>第七扇門</b>」，按空白鍵輸入 <b>7429</b> 即可通關。</p>`
+      ? `<p>你已經解開全部 4 座石碑！目前密碼是：<b style="color:var(--gold);font-size:18px;">${digits}</b></p><p>跟著上方金色箭頭走到最下方中央的「<b>第七扇門</b>」，按空白鍵輸入 <b>${STAGE_DATA[currentStage].code}</b> 即可通關。</p>`
       : `<p>下一個目標：<b>${next.name}</b>（位於 <b>${next.zoneName}</b>）</p><p>目前收集進度：<b>${state.solved.length} / 4</b>（密碼：${digits}）</p><p style="color:var(--cyan);">提示：直接跟著畫面上方的金色箭頭走，靠近發光石碑後按空白鍵回答問題即可拿到密碼數字。</p>`;
     document.getElementById('helpModal').classList.add('show');
   }
@@ -658,12 +889,12 @@
             playTone(523.25, 0.14); setTimeout(() => playTone(659.25, 0.24), 120);
             document.getElementById('riddleModal').classList.remove('show');
             showToast(state.solved.length === 4
-              ? `太棒了！取得最後一位密碼「${t.digit}」，快去第七扇門輸入 7429！`
+              ? `太棒了！取得最後一位密碼「${t.digit}」，快去第七扇門輸入 ${STAGE_DATA[currentStage].code}！`
               : `答對了！獲得第 ${t.index + 1} 位密碼「${t.digit}」，跟著箭頭前往下一座石碑。`, 4000);
           } else {
             playTone(180, 0.18, 'sawtooth', 0.05);
             fb.style.color = 'var(--danger)';
-            fb.textContent = `再看一眼上面文字裡提到的數字喔！（答案是「${t.story.match(/\d+/)[0]}」嗎？試試看！）`;
+            fb.textContent = `答案不對喔。提示：${t.hint}`;
           }
         });
         choicesEl.appendChild(b);
@@ -680,17 +911,17 @@
     b.addEventListener('click', () => {
       if (lbl === 'C') { kpInput = ''; playTone(260, 0.08); }
       else if (lbl === '確認') {
-        if (kpInput === '7429') {
+        const targetCode = STAGE_DATA[currentStage].code;
+        if (kpInput === targetCode) {
           state.unlocked = true; saveGame(true);
           document.getElementById('doorModal').classList.remove('show');
-          document.getElementById('victoryModal').classList.add('show');
-          playTone(523.25, 0.18); setTimeout(() => playTone(659.25, 0.2), 160); setTimeout(() => playTone(783.99, 0.4), 320);
+          showHorrorEnding();
         } else {
           playTone(160, 0.2, 'sawtooth', 0.06);
           kpInput = '';
           const hints = TABLETS.map(t => state.solved.includes(t.id) ? t.digit : '?').join('');
           document.getElementById('doorStatus').textContent = state.solved.length === 4
-            ? '密碼不對喔，你在右上角收集到的密碼是：7429！'
+            ? '密碼不對喔，請核對右上角已解開的 4 位數字順序！'
             : `還沒收齊全部石碑（目前進度：${hints}），可以先跟著箭頭找石碑。`;
         }
       } else if (kpInput.length < 4) {
@@ -786,7 +1017,20 @@
       const d = Math.hypot(n.x - state.x, n.y - state.y);
       if (d < nearestNpcDist) nearestNpcDist = d;
       if (n.cooldown > 0) n.cooldown -= dt;
-      if (d < 2.9 && n.cooldown <= 0) {
+      if (n.isStalker && d < 0.85) {
+        // Caught by the stalker: scary flash & send player back to hub start (progress kept!)
+        state.x = 6.5;
+        state.y = 6.5;
+        state.angle = -Math.PI / 2;
+        n.cooldown = 4.0;
+        const glEl = document.getElementById('glitchFlash');
+        glEl.style.opacity = '0.95';
+        setTimeout(() => { glEl.style.opacity = '0'; }, 280);
+        playTone(92, 0.45, 'sawtooth', 0.12);
+        setTimeout(() => playTone(62, 0.55, 'sawtooth', 0.1), 100);
+        showWhisper('徘徊者：「抓到你了……回到起點吧。」');
+        showToast('你被徘徊者抓到了！已退回中央大廳（已解開的密碼會保留）。', 3200);
+      } else if (d < 2.9 && n.cooldown <= 0) {
         n.cooldown = 10.5;
         showWhisper(`${n.name}：${n.whisper}`);
         playTone(132, 0.35, 'sawtooth', 0.05);
@@ -795,17 +1039,20 @@
     fearLevel = Math.max(0, Math.min(1, (3.8 - nearestNpcDist) / 2.6));
     const vig = document.getElementById('horrorVignette');
     const gl = document.getElementById('glitchFlash');
+    const edgeFlash = document.getElementById('edgeFlash');
+    // Ambient pulsing dark edges (stronger & faster when near NPCs)
+    const darkPulse = 0.5 + 0.5 * Math.sin(nowSec * (2.4 + fearLevel * 4.5));
+    edgeFlash.style.opacity = (0.18 + darkPulse * (0.28 + fearLevel * 0.52)).toFixed(2);
     if (fearLevel > 0.05) {
-      const redA = (fearLevel * 0.42).toFixed(2);
-      vig.style.background = `radial-gradient(circle at 50% 50%, transparent ${Math.round(42 - fearLevel * 18)}%, rgba(85, 8, 8, ${redA}) 78%, rgba(0,0,0,0.92) 100%)`;
-      gl.style.opacity = (Math.random() < fearLevel * 0.25) ? (fearLevel * 0.65).toFixed(2) : '0';
-      const beatInterval = Math.max(0.55, 1.35 - fearLevel * 0.7);
+      vig.style.background = `radial-gradient(circle at 50% 50%, rgba(0,0,0,${(0.18 + fearLevel * 0.22).toFixed(2)}) ${Math.round(32 - fearLevel * 12)}%, rgba(0,0,0,0.92) 74%, rgba(0,0,0,0.99) 100%)`;
+      gl.style.opacity = (Math.random() < fearLevel * 0.14) ? (fearLevel * 0.35).toFixed(2) : '0';
+      const beatInterval = Math.max(0.58, 1.35 - fearLevel * 0.65);
       if (nowSec - lastHeartTime > beatInterval) {
         lastHeartTime = nowSec;
         playHeartbeat(fearLevel);
       }
     } else {
-      vig.style.background = 'radial-gradient(circle at 50% 50%, transparent 42%, rgba(0,0,0,0.78) 100%)';
+      vig.style.background = 'radial-gradient(circle at 50% 50%, rgba(0,0,0,0.14) 30%, rgba(0,0,0,0.88) 78%, rgba(0,0,0,0.98) 100%)';
       gl.style.opacity = '0';
     }
 
@@ -830,8 +1077,7 @@
     floor.addColorStop(0, '#0c0f16'); floor.addColorStop(1, '#19202b');
     ctx.fillStyle = floor; ctx.fillRect(0, h / 2, w, h / 2);
 
-    const shake = fearLevel > 0.2 ? Math.sin(performance.now() * 0.04) * fearLevel * 0.014 : 0;
-    const dirX = Math.cos(state.angle + shake), dirY = Math.sin(state.angle + shake);
+    const dirX = Math.cos(state.angle), dirY = Math.sin(state.angle);
     const fov = Math.PI / 3;
     const planeX = -dirY * Math.tan(fov / 2), planeY = dirX * Math.tan(fov / 2);
     const zBuf = new Float32Array(w);
@@ -858,7 +1104,7 @@
       let wx = side === 0 ? state.y + dist * rdy : state.x + dist * rdx;
       wx -= Math.floor(wx);
       ctx.drawImage(textures[hit] || textures[5], Math.floor(wx * 64), 0, 1, 64, x, start, 1, lineH);
-      const shade = Math.min(0.86, dist / 10.5 + (side === 1 ? 0.18 : 0));
+      const shade = Math.min(0.92, dist / 8.8 + (side === 1 ? 0.22 : 0));
       ctx.fillStyle = `rgba(12,16,24,${shade})`;
       ctx.fillRect(x, start, 1, lineH);
     }
@@ -867,7 +1113,7 @@
     const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.005);
     const sprites = [
       ...TABLETS.map(t => ({ x: t.x, y: t.y, color: state.solved.includes(t.id) ? '#68d391' : t.color, kind: 'tablet', s: 0.55 })),
-      ...NPCS.map(n => ({ x: n.x, y: n.y, color: '#140c14', kind: 'npc', s: 0.88, phase: n.phase })),
+      ...NPCS.map(n => ({ x: n.x, y: n.y, color: '#140c14', kind: 'npc', isStalker: !!n.isStalker, s: n.isStalker ? 1.08 : 0.88, phase: n.phase })),
       { x: DOOR.x, y: DOOR.y, color: state.solved.length === 4 ? '#68d391' : '#e8c782', kind: 'door', s: 0.9 }
     ];
     sprites.sort((a, b) => Math.hypot(b.x - state.x, b.y - state.y) - Math.hypot(a.x - state.x, a.y - state.y));
@@ -895,31 +1141,101 @@
         ctx.lineTo(scX - size * 0.34, cy);
         ctx.closePath(); ctx.fill();
       } else if (sp.kind === 'npc') {
-        const floatY = cy + Math.sin(performance.now() * 0.003 + (sp.phase || 0)) * (size * 0.05);
-        // Dark cloaked silhouette
-        ctx.globalAlpha = 0.86;
-        ctx.fillStyle = '#07050a';
-        ctx.beginPath();
-        ctx.ellipse(scX, floatY - size * 0.28, size * 0.17, size * 0.21, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(scX - size * 0.28, floatY + size * 0.55);
-        ctx.lineTo(scX - size * 0.16, floatY - size * 0.12);
-        ctx.lineTo(scX + size * 0.16, floatY - size * 0.12);
-        ctx.lineTo(scX + size * 0.28, floatY + size * 0.55);
-        ctx.closePath();
-        ctx.fill();
-        // Faint eerie aura
-        ctx.strokeStyle = 'rgba(180, 45, 45, 0.32)';
-        ctx.lineWidth = Math.max(1, size * 0.03);
-        ctx.stroke();
-        // Glowing pinpoint eyes
-        ctx.fillStyle = '#ff6b6b';
-        ctx.globalAlpha = 0.72 + pulse * 0.28;
-        ctx.beginPath();
-        ctx.arc(scX - size * 0.06, floatY - size * 0.3, Math.max(1.5, size * 0.028), 0, Math.PI * 2);
-        ctx.arc(scX + size * 0.06, floatY - size * 0.3, Math.max(1.5, size * 0.028), 0, Math.PI * 2);
-        ctx.fill();
+        const t = performance.now() * 0.001;
+        const floatY = cy + Math.sin(t * 2.5 + (sp.phase || 0)) * (size * 0.04);
+        if (sp.isStalker) {
+          // Creepy elongated Stalker (徘徊者): tilted head, jagged maw, long clawed arms, trailing shadow
+          const twitch = Math.sin(t * 17) > 0.92 ? (Math.random() - 0.5) * size * 0.08 : 0;
+          const sx = scX + twitch;
+          // Bleeding red-black mist behind it
+          ctx.globalAlpha = 0.34;
+          const aura = ctx.createRadialGradient(sx, floatY - size * 0.1, size * 0.05, sx, floatY, size * 0.55);
+          aura.addColorStop(0, 'rgba(130, 0, 0, 0.7)');
+          aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = aura;
+          ctx.beginPath(); ctx.arc(sx, floatY, size * 0.55, 0, Math.PI * 2); ctx.fill();
+
+          // Gaunt elongated body + ragged hem
+          ctx.globalAlpha = 0.96;
+          ctx.fillStyle = '#040204';
+          ctx.beginPath();
+          ctx.moveTo(sx - size * 0.11, floatY - size * 0.18);
+          ctx.lineTo(sx + size * 0.11, floatY - size * 0.18);
+          ctx.lineTo(sx + size * 0.22, floatY + size * 0.52);
+          ctx.lineTo(sx + size * 0.09, floatY + size * 0.42);
+          ctx.lineTo(sx, floatY + size * 0.56);
+          ctx.lineTo(sx - size * 0.1, floatY + size * 0.41);
+          ctx.lineTo(sx - size * 0.24, floatY + size * 0.53);
+          ctx.closePath(); ctx.fill();
+
+          // Long hanging skeletal arms & claws
+          ctx.strokeStyle = '#060306';
+          ctx.lineWidth = Math.max(2, size * 0.045);
+          ctx.beginPath();
+          ctx.moveTo(sx - size * 0.12, floatY - size * 0.1);
+          ctx.lineTo(sx - size * 0.3, floatY + size * 0.22);
+          ctx.lineTo(sx - size * 0.36, floatY + size * 0.42);
+          ctx.moveTo(sx + size * 0.12, floatY - size * 0.1);
+          ctx.lineTo(sx + size * 0.3, floatY + size * 0.22);
+          ctx.lineTo(sx + size * 0.36, floatY + size * 0.42);
+          ctx.stroke();
+
+          // Unnaturally tilted pale/black head
+          ctx.save();
+          ctx.translate(sx, floatY - size * 0.31);
+          ctx.rotate(-0.22 + Math.sin(t * 1.9) * 0.08);
+          ctx.fillStyle = '#120d10';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, size * 0.13, size * 0.19, 0, 0, Math.PI * 2);
+          ctx.fill();
+          // Hollow dark eye sockets
+          ctx.fillStyle = '#000';
+          ctx.beginPath();
+          ctx.ellipse(-size * 0.05, -size * 0.04, size * 0.04, size * 0.05, 0, 0, Math.PI * 2);
+          ctx.ellipse(size * 0.05, -size * 0.04, size * 0.04, size * 0.05, 0, 0, Math.PI * 2);
+          ctx.fill();
+          // Tiny piercing crimson pupils
+          ctx.fillStyle = '#ff2929';
+          ctx.globalAlpha = 0.8 + pulse * 0.2;
+          ctx.beginPath();
+          ctx.arc(-size * 0.05, -size * 0.04, Math.max(1.2, size * 0.015), 0, Math.PI * 2);
+          ctx.arc(size * 0.05, -size * 0.04, Math.max(1.2, size * 0.015), 0, Math.PI * 2);
+          ctx.fill();
+          // Wide jagged gaping mouth
+          ctx.fillStyle = '#000';
+          ctx.beginPath();
+          ctx.ellipse(0, size * 0.08, size * 0.07, size * 0.055, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(220, 195, 195, 0.65)';
+          ctx.lineWidth = Math.max(1, size * 0.012);
+          ctx.beginPath();
+          ctx.moveTo(-size * 0.05, size * 0.055);
+          ctx.lineTo(-size * 0.02, size * 0.1);
+          ctx.lineTo(size * 0.01, size * 0.055);
+          ctx.lineTo(size * 0.04, size * 0.1);
+          ctx.stroke();
+          ctx.restore();
+        } else {
+          // Watcher silhouette
+          ctx.globalAlpha = 0.88;
+          ctx.fillStyle = '#050408';
+          ctx.beginPath();
+          ctx.ellipse(scX, floatY - size * 0.28, size * 0.16, size * 0.2, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(scX - size * 0.26, floatY + size * 0.55);
+          ctx.lineTo(scX - size * 0.15, floatY - size * 0.12);
+          ctx.lineTo(scX + size * 0.15, floatY - size * 0.12);
+          ctx.lineTo(scX + size * 0.26, floatY + size * 0.55);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#ff5252';
+          ctx.globalAlpha = 0.72 + pulse * 0.28;
+          ctx.beginPath();
+          ctx.arc(scX - size * 0.055, floatY - size * 0.3, Math.max(1.4, size * 0.024), 0, Math.PI * 2);
+          ctx.arc(scX + size * 0.055, floatY - size * 0.3, Math.max(1.4, size * 0.024), 0, Math.PI * 2);
+          ctx.fill();
+        }
       } else {
         ctx.fillStyle = '#1d1824';
         ctx.fillRect(scX - size * 0.42, cy - size * 0.65, size * 0.84, size * 1.3);
