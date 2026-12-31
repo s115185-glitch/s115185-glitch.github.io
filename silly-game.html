@@ -146,7 +146,7 @@
   .modal-header h2 { margin: 0; font-size: 19px; color: var(--gold); letter-spacing: 1.5px; }
   .modal-body { padding: 22px; line-height: 1.8; font-size: 14.5px; }
 
-  .title-card {
+  .title-card { position: relative; z-index: 31; pointer-events: auto;
     max-width: 560px; text-align: center; padding: 38px 32px;
     border: 1px solid var(--border); border-radius: 10px;
     background: rgba(12, 16, 24, 0.94);
@@ -798,10 +798,12 @@
       return true;
     } catch (e) { return false; }
   }
-  if (localStorage.getItem(SAVE_KEY)) {
-    document.getElementById('btnContinue').style.display = 'inline-block';
-    document.getElementById('btnReset').style.display = 'inline-block';
-  }
+  try {
+    if (window.localStorage && localStorage.getItem(SAVE_KEY)) {
+      document.getElementById('btnContinue').style.display = 'inline-block';
+      document.getElementById('btnReset').style.display = 'inline-block';
+    }
+  } catch (e) {}
 
   // Horror Audio Engine (low sub-bass drone + random creaks + jumpscare sting)
   let audioCtx = null, audioOn = true, droneNodes = null;
@@ -960,17 +962,22 @@
 
   // Buttons
   document.getElementById('btnStart').addEventListener('click', () => {
-    state = defaultState(); saveGame(true);
+    state = defaultState();
+    saveGame(true);
     document.getElementById('titleScreen').classList.remove('show');
-    started = true; startAmbience(); playTone(110, 0.35, 'sawtooth', 0.05);
-    showToast('跟著上方的金色箭頭，前往第一座石碑！', 3500);
+    started = true;
+    try { startAmbience(); playTone(110, 0.35, 'sawtooth', 0.05); } catch (e) {}
+    showToast('依牆壁顏色自行探索四座石碑！按 H 可短暫感應方向', 3800);
   });
   document.getElementById('btnContinue').addEventListener('click', () => {
-    loadGame(); document.getElementById('titleScreen').classList.remove('show');
-    started = true; startAmbience(); showToast('已讀取進度！');
+    loadGame();
+    document.getElementById('titleScreen').classList.remove('show');
+    started = true;
+    try { startAmbience(); } catch (e) {}
+    showToast('已讀取進度！');
   });
   document.getElementById('btnReset').addEventListener('click', () => {
-    localStorage.removeItem(SAVE_KEY);
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
     document.getElementById('btnContinue').style.display = 'none';
     document.getElementById('btnReset').style.display = 'none';
     showToast('存檔已清除');
