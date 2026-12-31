@@ -3,30 +3,31 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>無人之境：第七扇門</title>
+<title>無人之境：第七扇門（幽影驚悚版）</title>
 <style>
   :root {
-    --bg: #07090d;
-    --panel: rgba(10, 14, 20, 0.94);
-    --border: rgba(188, 162, 114, 0.38);
-    --gold: #d6b67c;
-    --gold-dim: #8f774d;
-    --text: #e6dfd1;
-    --muted: #98a2b3;
-    --danger: #d96b6b;
-    --ok: #68b891;
-    --cyan: #6fa8bc;
+    --bg: #0c1018;
+    --panel: rgba(14, 19, 28, 0.92);
+    --border: rgba(214, 182, 124, 0.45);
+    --gold: #e8c782;
+    --text: #f0ebe0;
+    --muted: #a3b1c6;
+    --ok: #68d391;
+    --cyan: #7fd4e6;
+    --danger: #f07b7b;
   }
   * { box-sizing: border-box; user-select: none; }
   html, body {
     margin: 0; padding: 0; width: 100%; height: 100%;
     overflow: hidden; background: var(--bg); color: var(--text);
-    font-family: "Noto Serif TC", "PingFang TC", "Microsoft JhengHei", Georgia, serif;
+    font-family: "Noto Serif TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
   }
   #gameCanvas {
     display: block; width: 100vw; height: 100vh;
     cursor: crosshair; image-rendering: pixelated;
   }
+
+  /* HUD */
   .hud {
     position: fixed; inset: 0; pointer-events: none;
     display: flex; flex-direction: column; justify-content: space-between;
@@ -38,287 +39,171 @@
   .bottom-bar { align-items: flex-end; }
   .pill {
     pointer-events: auto;
-    background: rgba(8, 11, 16, 0.78);
+    background: rgba(10, 14, 22, 0.82);
     border: 1px solid var(--border);
-    padding: 8px 14px;
-    border-radius: 6px;
-    backdrop-filter: blur(4px);
-    box-shadow: 0 4px 18px rgba(0,0,0,0.45);
+    padding: 10px 14px; border-radius: 8px;
+    backdrop-filter: blur(5px);
+    box-shadow: 0 6px 22px rgba(0,0,0,0.45);
   }
-  .zone-title { font-size: 16px; letter-spacing: 2px; color: var(--gold); font-weight: 700; }
-  .zone-sub { font-size: 12px; color: var(--muted); margin-top: 2px; letter-spacing: 1px; }
-  .meters { display: flex; flex-direction: column; gap: 6px; min-width: 190px; }
-  .meter-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--text); }
-  .bar-track {
-    width: 100%; height: 7px; background: rgba(255,255,255,0.09);
-    border-radius: 4px; overflow: hidden; border: 1px solid rgba(255,255,255,0.12);
+  .zone-title { font-size: 16px; color: var(--gold); font-weight: 700; letter-spacing: 2px; }
+  .zone-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+  /* Compass Guide */
+  .compass-pill {
+    text-align: center; min-width: 240px;
   }
-  .bar-fill {
-    height: 100%; width: 100%;
-    background: linear-gradient(90deg, #9a6c34, #f0cf8b);
-    transition: width 0.2s linear;
+  .compass-arrow {
+    display: inline-block; font-size: 20px; color: var(--gold);
+    margin-right: 6px; transition: transform 0.1s linear;
   }
-  .bar-fill.boost {
-    background: linear-gradient(90deg, #d89b44, #fff0be);
-    box-shadow: 0 0 10px rgba(255, 224, 150, 0.7);
+  .compass-text { font-size: 13px; color: #fff; letter-spacing: 0.6px; }
+  .compass-dist { font-size: 11.5px; color: var(--cyan); margin-top: 2px; }
+
+  /* Code Slots */
+  .code-bar { display: flex; gap: 6px; margin-top: 6px; justify-content: center; }
+  .code-slot {
+    width: 34px; height: 40px;
+    border: 1px solid var(--border); border-radius: 6px;
+    background: rgba(0,0,0,0.45);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 700; color: var(--muted);
   }
-  .controls-hint {
-    font-size: 12px; color: var(--muted); line-height: 1.55; letter-spacing: 0.4px;
+  .code-slot.found {
+    color: var(--gold); border-color: var(--gold);
+    background: rgba(232, 199, 130, 0.14);
+    box-shadow: 0 0 10px rgba(232,199,130,0.25);
   }
-  .controls-hint b { color: var(--gold); font-weight: 600; }
+
+  .hud-btns { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  button {
+    font-family: inherit; cursor: pointer;
+    background: rgba(232, 199, 130, 0.12);
+    color: var(--gold); border: 1px solid var(--border);
+    padding: 6px 12px; border-radius: 6px; font-size: 12.5px;
+    transition: all 0.15s ease;
+  }
+  button:hover { background: rgba(232, 199, 130, 0.28); border-color: var(--gold); }
+  button.primary {
+    background: rgba(232, 199, 130, 0.26); border-color: var(--gold);
+    font-size: 15px; padding: 10px 24px; font-weight: 700;
+  }
+  button.primary:hover { background: rgba(232, 199, 130, 0.42); }
+
+  .controls-hint { font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .controls-hint b { color: var(--gold); }
   .minimap-wrap {
     pointer-events: auto;
-    background: rgba(8, 11, 16, 0.8);
+    background: rgba(10, 14, 22, 0.85);
     border: 1px solid var(--border);
-    padding: 6px; border-radius: 6px;
+    padding: 6px; border-radius: 8px;
   }
-  #minimap { display: block; width: 156px; height: 156px; border-radius: 3px; }
+  #minimap { display: block; width: 156px; height: 156px; border-radius: 4px; }
+
   #reticle {
-    position: fixed; left: 50%; top: 50%; width: 6px; height: 6px;
-    margin: -3px 0 0 -3px; border-radius: 50%;
-    background: rgba(214, 182, 124, 0.55);
-    pointer-events: none; transition: transform 0.12s ease, background 0.12s ease;
+    position: fixed; left: 50%; top: 50%; width: 8px; height: 8px;
+    margin: -4px 0 0 -4px; border-radius: 50%;
+    background: rgba(232, 199, 130, 0.65); pointer-events: none;
+    transition: transform 0.12s ease;
   }
   #reticle.active {
-    transform: scale(1.9); background: #f5dfb0;
-    box-shadow: 0 0 10px rgba(245, 223, 176, 0.9);
+    transform: scale(1.8); background: #fff3cf;
+    box-shadow: 0 0 12px rgba(255, 243, 207, 0.9);
   }
   #promptBox {
-    position: fixed; left: 50%; bottom: 86px; transform: translateX(-50%);
-    background: rgba(10, 14, 20, 0.9);
-    border: 1px solid var(--gold);
-    color: var(--gold); padding: 9px 18px; border-radius: 6px;
-    font-size: 14px; letter-spacing: 1px; pointer-events: none;
+    position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%);
+    background: rgba(12, 16, 24, 0.94); border: 1px solid var(--gold);
+    color: var(--gold); padding: 10px 20px; border-radius: 8px;
+    font-size: 15px; letter-spacing: 1px; pointer-events: none;
     opacity: 0; transition: opacity 0.18s ease;
-    box-shadow: 0 6px 24px rgba(0,0,0,0.6);
+    box-shadow: 0 8px 26px rgba(0,0,0,0.6);
   }
   #promptBox.show { opacity: 1; }
   #toast {
-    position: fixed; left: 50%; top: 76px; transform: translateX(-50%);
-    background: rgba(10, 14, 20, 0.95);
-    border: 1px solid var(--border);
-    color: var(--text); padding: 10px 20px; border-radius: 6px;
-    font-size: 14px; letter-spacing: 0.8px; pointer-events: none;
-    opacity: 0; transition: opacity 0.25s ease;
-    max-width: 78vw; text-align: center;
-    box-shadow: 0 8px 28px rgba(0,0,0,0.65);
+    position: fixed; left: 50%; top: 108px; transform: translateX(-50%);
+    background: rgba(12, 16, 24, 0.95); border: 1px solid var(--cyan);
+    color: #eaf8fc; padding: 10px 22px; border-radius: 8px;
+    font-size: 14px; pointer-events: none; opacity: 0;
+    transition: opacity 0.25s ease; max-width: 82vw; text-align: center;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.6); z-index: 20;
   }
   #toast.show { opacity: 1; }
-  .hud-btns { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
-  button {
-    font-family: inherit; cursor: pointer;
-    background: rgba(214, 182, 124, 0.1);
-    color: var(--gold); border: 1px solid var(--border);
-    padding: 6px 11px; border-radius: 4px; font-size: 12px;
-    letter-spacing: 0.8px; transition: all 0.15s ease;
-  }
-  button:hover { background: rgba(214, 182, 124, 0.24); border-color: var(--gold); }
-  button:disabled { opacity: 0.4; cursor: not-allowed; }
-  button.primary {
-    background: rgba(214, 182, 124, 0.24); border-color: var(--gold);
-    font-size: 14px; padding: 10px 22px; font-weight: 700;
-  }
-  button.primary:hover { background: rgba(214, 182, 124, 0.38); }
 
   /* Overlays */
   .overlay {
     position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
-    background: rgba(4, 6, 10, 0.82); backdrop-filter: blur(6px); z-index: 30;
-    padding: 20px;
+    background: rgba(6, 9, 14, 0.8); backdrop-filter: blur(6px); z-index: 30; padding: 20px;
   }
   .overlay.show { display: flex; }
   .modal {
-    width: min(920px, 95vw); max-height: 88vh; overflow: hidden;
-    display: flex; flex-direction: column;
+    width: min(600px, 95vw); max-height: 88vh; overflow-y: auto;
     background: var(--panel); border: 1px solid var(--border);
-    border-radius: 8px; box-shadow: 0 20px 60px rgba(0,0,0,0.75);
+    border-radius: 10px; box-shadow: 0 24px 64px rgba(0,0,0,0.75);
   }
   .modal-header {
     display: flex; justify-content: space-between; align-items: center;
     padding: 16px 22px; border-bottom: 1px solid var(--border);
   }
-  .modal-header h2 {
-    margin: 0; font-size: 19px; color: var(--gold); letter-spacing: 2px;
-  }
-  .modal-body { padding: 20px 22px; overflow-y: auto; line-height: 1.75; }
+  .modal-header h2 { margin: 0; font-size: 19px; color: var(--gold); letter-spacing: 1.5px; }
+  .modal-body { padding: 22px; line-height: 1.8; font-size: 14.5px; }
 
-  /* Title Screen */
-  #titleScreen {
-    background: radial-gradient(circle at 50% 42%, rgba(44, 35, 22, 0.55), rgba(5, 7, 11, 0.97) 70%);
-  }
   .title-card {
-    max-width: 640px; text-align: center; padding: 40px 36px;
-    border: 1px solid var(--border); border-radius: 8px;
-    background: rgba(9, 12, 18, 0.9);
+    max-width: 560px; text-align: center; padding: 38px 32px;
+    border: 1px solid var(--border); border-radius: 10px;
+    background: rgba(12, 16, 24, 0.94);
     box-shadow: 0 24px 70px rgba(0,0,0,0.8);
   }
-  .title-card h1 {
-    margin: 0 0 10px; font-size: 36px; letter-spacing: 6px; color: var(--gold);
+  .title-card h1 { margin: 0 0 10px; font-size: 32px; letter-spacing: 4px; color: var(--gold); }
+  .title-card .tag { color: var(--cyan); font-size: 13px; letter-spacing: 2px; margin-bottom: 20px; }
+  .simple-steps {
+    text-align: left; background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1); border-radius: 8px;
+    padding: 14px 18px; margin-bottom: 22px; font-size: 13.5px; line-height: 1.85;
   }
-  .title-card .tag {
-    color: var(--muted); font-size: 13px; letter-spacing: 2px; margin-bottom: 24px;
-  }
-  .title-card p {
-    font-size: 14px; color: #d5cfc3; line-height: 1.85; margin: 0 0 26px;
-  }
-  .title-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+  .simple-steps b { color: var(--gold); }
 
-  /* Journal Layout */
-  .journal-grid {
-    display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px;
+  /* Mini Riddle Choices */
+  .choice-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+  .choice-btn {
+    width: 100%; text-align: left; padding: 12px 16px;
+    font-size: 14.5px; color: var(--text);
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 8px;
   }
-  @media (max-width: 760px) { .journal-grid { grid-template-columns: 1fr; } }
-  .clue-list { display: flex; flex-direction: column; gap: 10px; }
-  .clue-card {
-    border: 1px solid rgba(255,255,255,0.12);
-    background: rgba(255,255,255,0.03);
-    padding: 12px 14px; border-radius: 6px; cursor: pointer;
-    transition: all 0.15s ease;
-  }
-  .clue-card:hover { border-color: var(--gold-dim); background: rgba(214,182,124,0.07); }
-  .clue-card.selected {
-    border-color: var(--gold); background: rgba(214,182,124,0.16);
-    box-shadow: inset 0 0 0 1px rgba(214,182,124,0.35);
-  }
-  .clue-meta { font-size: 11px; color: var(--cyan); letter-spacing: 1px; margin-bottom: 4px; }
-  .clue-title { font-size: 14px; color: var(--gold); font-weight: 700; margin-bottom: 4px; }
-  .clue-text { font-size: 12.5px; color: #d9d3c7; line-height: 1.6; }
-  .deduction-panel {
-    border: 1px solid var(--border); background: rgba(0,0,0,0.28);
-    padding: 14px; border-radius: 6px; display: flex; flex-direction: column; gap: 12px;
-  }
-  .slot-box {
-    border: 1px dashed var(--gold-dim); border-radius: 5px;
-    padding: 10px 12px; font-size: 12.5px; min-height: 46px;
-    display: flex; align-items: center; color: var(--muted);
-  }
-  .slot-box.filled { color: var(--gold); border-style: solid; background: rgba(214,182,124,0.08); }
-  .deduced-item {
-    border-left: 3px solid var(--ok);
-    background: rgba(104, 184, 145, 0.08);
-    padding: 10px 12px; border-radius: 0 5px 5px 0; font-size: 12.5px;
-  }
-  .deduced-item b { color: var(--ok); }
-  .code-readout {
-    display: flex; gap: 10px; justify-content: center; margin-top: 8px;
-  }
-  .code-digit {
-    width: 44px; height: 52px; border: 1px solid var(--border);
-    border-radius: 6px; background: rgba(0,0,0,0.45);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 24px; color: var(--gold); font-weight: 700;
-  }
+  .choice-btn:hover { background: rgba(232,199,130,0.18); border-color: var(--gold); color: var(--gold); }
 
   /* Keypad */
-  .keypad-box {
-    display: flex; flex-direction: column; align-items: center; gap: 16px;
-  }
+  .keypad-box { display: flex; flex-direction: column; align-items: center; gap: 14px; }
   .keypad-display {
     font-size: 32px; letter-spacing: 12px; color: var(--gold);
     background: rgba(0,0,0,0.55); border: 1px solid var(--border);
-    padding: 12px 26px; border-radius: 6px; min-width: 220px; text-align: center;
+    padding: 10px 26px; border-radius: 8px; min-width: 220px; text-align: center;
   }
-  .keypad-grid {
-    display: grid; grid-template-columns: repeat(3, 64px); gap: 10px;
-  }
-  .keypad-grid button {
-    height: 52px; font-size: 18px; font-weight: 700;
-  }
+  .keypad-grid { display: grid; grid-template-columns: repeat(3, 68px); gap: 10px; }
+  .keypad-grid button { height: 52px; font-size: 18px; font-weight: 700; }
 
-  /* Hint Modal & Key Cues */
-  .hint-list { display: flex; flex-direction: column; gap: 12px; }
-  .hint-card {
-    border: 1px solid rgba(111, 168, 188, 0.35);
-    background: rgba(111, 168, 188, 0.06);
-    border-radius: 6px; padding: 12px 14px;
+  /* Horror atmosphere overlays */
+  #horrorVignette {
+    position: fixed; inset: 0; pointer-events: none; z-index: 12;
+    background: radial-gradient(circle at 50% 50%, transparent 42%, rgba(0,0,0,0.78) 100%);
+    transition: background 0.2s ease, opacity 0.15s ease;
   }
-  .hint-card.solved {
-    border-color: rgba(104, 184, 145, 0.45);
-    background: rgba(104, 184, 145, 0.07);
+  #npcWhisper {
+    position: fixed; left: 50%; bottom: 146px; transform: translateX(-50%);
+    color: #e8b4b4; font-size: 14px; letter-spacing: 2px;
+    text-shadow: 0 0 12px rgba(200, 40, 40, 0.9), 0 2px 6px #000;
+    pointer-events: none; opacity: 0; transition: opacity 0.35s ease;
+    z-index: 18; text-align: center; max-width: 85vw;
+    font-style: italic;
   }
-  .hint-head {
-    display: flex; justify-content: space-between; align-items: center;
-    gap: 8px; margin-bottom: 6px;
+  #npcWhisper.show { opacity: 1; }
+  #glitchFlash {
+    position: fixed; inset: 0; pointer-events: none; z-index: 15;
+    background: repeating-linear-gradient(
+      0deg, rgba(160, 20, 20, 0.08) 0px, rgba(160, 20, 20, 0.08) 2px,
+      transparent 2px, transparent 5px
+    );
+    opacity: 0; transition: opacity 0.08s linear;
   }
-  .hint-zone { font-size: 14px; color: var(--gold); font-weight: 700; letter-spacing: 1px; }
-  .hint-badge {
-    font-size: 11px; padding: 2px 8px; border-radius: 12px;
-    border: 1px solid var(--border); color: var(--cyan);
-  }
-  .hint-card.solved .hint-badge { color: var(--ok); border-color: rgba(104,184,145,0.5); }
-  .hint-text { font-size: 13px; color: #d9d3c7; line-height: 1.65; }
-  .hint-key {
-    margin-top: 8px; padding-top: 8px;
-    border-top: 1px dashed rgba(214, 182, 124, 0.25);
-    font-size: 12.5px; color: var(--gold);
-  }
-  .key-tip-box {
-    margin-top: 12px; padding: 10px 14px;
-    border-left: 3px solid var(--gold);
-    background: rgba(214, 182, 124, 0.08);
-    border-radius: 0 5px 5px 0;
-    font-size: 13px; color: #e8dcc4; line-height: 1.6;
-  }
-  .key-tip-box b { color: var(--gold); }
-  .clue-key-toggle {
-    margin-top: 10px; display: flex; justify-content: flex-end;
-  }
-
-  /* Objective Tracker & Briefing */
-  .obj-box {
-    margin-top: 6px; padding-top: 6px;
-    border-top: 1px solid rgba(188, 162, 114, 0.25);
-    font-size: 12px; color: #e8dcc4; line-height: 1.5;
-    max-width: 280px;
-  }
-  .obj-box b { color: var(--gold); }
-  .obj-timer {
-    display: inline-block; margin-left: 6px;
-    font-size: 11px; color: var(--cyan);
-  }
-  .brief-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0;
-  }
-  @media (max-width: 680px) { .brief-grid { grid-template-columns: 1fr; } }
-  .brief-step {
-    border: 1px solid var(--border);
-    background: rgba(255,255,255,0.03);
-    border-radius: 6px; padding: 12px;
-  }
-  .brief-step .num {
-    font-size: 11px; color: var(--cyan); letter-spacing: 1px; margin-bottom: 4px;
-  }
-  .brief-step h3 {
-    margin: 0 0 6px; font-size: 14.5px; color: var(--gold);
-  }
-  .brief-step p {
-    margin: 0; font-size: 12.5px; color: #d5cfc3; line-height: 1.6;
-  }
-  .legend-row {
-    display: flex; flex-wrap: wrap; gap: 14px;
-    font-size: 12.5px; color: #d5cfc3;
-    background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 6px; padding: 10px 14px; margin-bottom: 14px;
-  }
-  .legend-item { display: flex; align-items: center; gap: 6px; }
-  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
-  .dot.clue { background: #f0cf8b; transform: rotate(45deg); width: 9px; height: 9px; }
-  .dot.mech-off { background: #e07a5f; border-radius: 50%; }
-  .dot.mech-on { background: #68b891; border-radius: 50%; }
-  .dot.cell { background: #fff0be; }
-  .dot.door { background: #d6b67c; border: 1px solid #fff; }
-  .auto-hint-banner {
-    position: fixed; left: 50%; top: 124px; transform: translateX(-50%);
-    background: rgba(15, 28, 36, 0.94);
-    border: 1px solid var(--cyan);
-    color: #d8f1f8; padding: 9px 18px; border-radius: 6px;
-    font-size: 13px; letter-spacing: 0.6px; pointer-events: none;
-    opacity: 0; transition: opacity 0.25s ease;
-    max-width: 82vw; text-align: center;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.6); z-index: 25;
-  }
-  .auto-hint-banner.show { opacity: 1; }
-  .auto-hint-banner b { color: var(--gold); }
 </style>
 </head>
 <body>
@@ -326,39 +211,45 @@
 <div id="reticle"></div>
 <div id="promptBox"></div>
 <div id="toast"></div>
-<div class="auto-hint-banner" id="autoHintBanner"></div>
+<div id="horrorVignette"></div>
+<div id="glitchFlash"></div>
+<div id="npcWhisper"></div>
 
 <div class="hud">
   <div class="top-bar">
     <div class="pill">
-      <div class="zone-title" id="zoneTitle">觀測廳</div>
-      <div class="zone-sub" id="zoneSub">區域 I / V — 靜止的星盤與失真的刻度</div>
-      <div class="obj-box" id="objectiveBox">目標：收集本區證據 (0/2)<span class="obj-timer" id="hintTimerText"></span></div>
+      <div class="zone-title" id="zoneTitle">中央大廳</div>
+      <div class="zone-sub" id="zoneSub">跟著上方金色箭頭走即可</div>
     </div>
-    <div class="pill meters">
-      <div class="meter-row">
-        <span>提燈能源</span>
-        <span id="energyText">100%</span>
+
+    <div class="pill compass-pill">
+      <div>
+        <span class="compass-arrow" id="compassArrow">↑</span>
+        <span class="compass-text" id="compassText">前往：星辰石碑</span>
       </div>
-      <div class="bar-track"><div class="bar-fill" id="energyBar"></div></div>
-      <div class="meter-row" style="margin-top:2px;">
-        <span>已收證據 <b id="clueCount" style="color:var(--gold)">0/8</b></span>
-        <span>矛盾 <b id="contradictionCount" style="color:var(--ok)">0/4</b></span>
+      <div class="compass-dist" id="compassDist">距離 0 公尺</div>
+    </div>
+
+    <div class="pill" style="text-align:right;">
+      <div style="font-size:12px;color:var(--muted);">已解開的密碼</div>
+      <div class="code-bar" id="codeBar">
+        <div class="code-slot">?</div>
+        <div class="code-slot">?</div>
+        <div class="code-slot">?</div>
+        <div class="code-slot">?</div>
       </div>
       <div class="hud-btns">
-        <button id="btnJournal">日誌 (J)</button>
-        <button id="btnHint">提示 (H)</button>
-        <button id="btnLantern">強光 (F)</button>
+        <button id="btnHelp">提示 (H)</button>
         <button id="btnAudio">音效: 開</button>
         <button id="btnSave">存檔</button>
       </div>
     </div>
   </div>
+
   <div class="bottom-bar">
     <div class="pill controls-hint">
-      <b>WASD</b> 移動　<b>← → / Q E / 滑鼠拖曳</b> 轉向<br/>
-      <b>空白鍵 / Enter / 點擊中央</b> 互動　<b>F</b> 切換提燈強光<br/>
-      <b>J / Tab</b> 日誌　<b>H</b> 解謎提示　<b>M</b> 靜音
+      <b>WASD / 方向鍵</b> 移動　<b>Q / E 或 滑鼠拖曳</b> 轉向<br/>
+      <b>空白鍵 / Enter / 點擊畫面</b> 互動　<b>H</b> 顯示提示
     </div>
     <div class="minimap-wrap">
       <canvas id="minimap" width="156" height="156"></canvas>
@@ -370,151 +261,59 @@
 <div class="overlay show" id="titleScreen">
   <div class="title-card">
     <h1>無人之境：第七扇門</h1>
-    <div class="tag">偽 3D 第一人稱探索 ・ 環境敘事 ・ 矛盾推導</div>
-    <p>
-      這裡沒有人，也沒有留下名字。<br/>
-      五座相連的石造廳室各自保存著一段看似無關的紀錄，但它們其實都在記述同一個秘密。<br/>
-      收集證據、在日誌中比對彼此的矛盾、啟動四座區域機關，最後推導出「第七校準碼」。
-    </p>
-    <div class="title-actions">
-      <button class="primary" id="btnStart">開始探索</button>
-      <button id="btnShowTutorial">遊戲說明</button>
+    <div class="tag">偽 3D 驚悚解謎版 ・ 幽影 NPC ・ 內建導航箭頭</div>
+    <div class="simple-steps">
+      <b>超簡單 3 步驟通關：</b><br/>
+      1. 跟著畫面上方的<b>金色導航箭頭</b>，去 4 個房間找到發光的石碑。<br/>
+      2. 在每個石碑回答一題<b>超簡單環境小謎題</b>，自動取得 1 位數字。<br/>
+      3. 收集完 <b>4 位數密碼</b>，走到「<b>第七扇門</b>」輸入密碼就通關！<br/>⚠ 設施裡有<b>幽影守望者</b>遊蕩——靠近會聽見低語與心跳聲，保持冷靜即可。
+    </div>
+    <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+      <button class="primary" id="btnStart">開始遊戲</button>
       <button id="btnContinue" style="display:none;">繼續存檔</button>
-      <button id="btnResetSave" style="display:none;">清除存檔</button>
+      <button id="btnReset" style="display:none;">清除存檔</button>
     </div>
   </div>
 </div>
 
-<!-- Journal Modal -->
-<div class="overlay" id="journalModal">
+<!-- Stone Tablet Riddle Modal -->
+<div class="overlay" id="riddleModal">
   <div class="modal">
     <div class="modal-header">
-      <h2>證據與矛盾比對日誌</h2>
-      <button id="btnCloseJournal">關閉 (Esc)</button>
+      <h2 id="riddleTitle">石碑</h2>
+      <button id="btnCloseRiddle">關閉</button>
     </div>
     <div class="modal-body">
-      <div class="journal-grid">
-        <div>
-          <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">點擊兩份證據，在右側進行「矛盾比對」以推導校準碼。</div>
-          <div class="key-tip-box" style="margin:0 0 10px 0;">
-            <b>解謎關鍵：</b>每個區域都有兩份互相矛盾的紀錄。找出「被偽造的數字」與「原始刻痕」，兩者配對即可解出該區密碼。
-          </div>
-          <div class="clue-list" id="clueList"></div>
-        </div>
-        <div class="deduction-panel">
-          <div style="font-size:14px;color:var(--gold);font-weight:700;letter-spacing:1px;">矛盾比對台</div>
-          <div class="slot-box" id="slotA">尚未選擇第一份證據</div>
-          <div class="slot-box" id="slotB">尚未選擇第二份證據</div>
-          <div style="display:flex;gap:8px;">
-            <button class="primary" id="btnCompare" style="flex:1;padding:8px;">比對矛盾</button>
-            <button id="btnClearSlots">清空</button>
-          </div>
-          <div id="compareResult" style="font-size:12.5px;min-height:20px;"></div>
-          <hr style="border:none;border-top:1px solid var(--border);margin:4px 0;"/>
-          <div style="font-size:13px;color:var(--gold);font-weight:700;">已推導的真相（第七校準碼）</div>
-          <div class="code-readout" id="codeReadout">
-            <div class="code-digit">?</div>
-            <div class="code-digit">?</div>
-            <div class="code-digit">?</div>
-            <div class="code-digit">?</div>
-          </div>
-          <div id="deducedList" style="display:flex;flex-direction:column;gap:8px;"></div>
-          <div style="font-size:12px;color:var(--muted);margin-top:4px;">
-            機關狀態：<span id="mechSummary">0/4</span> 座已校準
-          </div>
-        </div>
-      </div>
+      <div id="riddleStory" style="color:#e8e2d5;margin-bottom:10px;"></div>
+      <div id="riddleQuestion" style="color:var(--gold);font-weight:700;font-size:15.5px;"></div>
+      <div class="choice-list" id="riddleChoices"></div>
+      <div id="riddleFeedback" style="margin-top:12px;font-size:13.5px;min-height:20px;"></div>
     </div>
   </div>
 </div>
 
-<!-- Tutorial / Briefing Modal (shown before entering game) -->
-<div class="overlay" id="tutorialModal">
-  <div class="modal" style="max-width:760px;">
+<!-- Help Modal -->
+<div class="overlay" id="helpModal">
+  <div class="modal">
     <div class="modal-header">
-      <h2>遊戲說明 — 行前簡報</h2>
-      <button id="btnCloseTutorial">返回</button>
+      <h2>目前提示</h2>
+      <button id="btnCloseHelp">關閉</button>
     </div>
-    <div class="modal-body">
-      <div style="font-size:13.5px;color:#e6dfd1;line-height:1.7;">
-        這是一座沒有任何人物與 NPC 的空室設施。你的目標是解開貫穿五個區域的秘密，開啟最下方的<strong>「第七扇門」</strong>。
-      </div>
-      <div class="brief-grid">
-        <div class="brief-step">
-          <div class="num">步驟 01</div>
-          <h3>收集證據</h3>
-          <p>在四個區域（觀測廳、鐘擺廊、檔案室、潮汐井）各尋找 <b>2 份</b> 發光的金色菱形紀錄，靠近按<b>空白鍵</b>收錄。</p>
-        </div>
-        <div class="brief-step">
-          <div class="num">步驟 02</div>
-          <h3>比對矛盾與校準機關</h3>
-          <p>按 <b>J</b> 開啟日誌，將同區域的 2 份證據放進比對台求出 <b>1 位數密碼</b>；並啟動 <b>4 座區域機關</b>（橘紅點）。</p>
-        </div>
-        <div class="brief-step">
-          <div class="num">步驟 03</div>
-          <h3>開啟第七扇門</h3>
-          <p>集齊 4 座已校準機關與 4 位數密碼後，前往地圖最下方中央的「第七扇門」輸入密碼即可通關。</p>
-        </div>
-      </div>
-
-      <div class="legend-row">
-        <div class="legend-item"><span class="dot clue"></span> 金色菱形：證據紀錄</div>
-        <div class="legend-item"><span class="dot mech-off"></span> 橘紅圓點：未啟動機關</div>
-        <div class="legend-item"><span class="dot mech-on"></span> 綠色圓點：已校準機關</div>
-        <div class="legend-item"><span class="dot cell"></span> 白色方塊：提燈蓄能匣</div>
-        <div class="legend-item"><span class="dot door"></span> 底部方框：第七扇門</div>
-      </div>
-
-      <div class="key-tip-box" style="margin-top:0;">
-        <b>操作方式：</b><b>WASD / 方向鍵</b> 移動、<b>← → / Q E / 滑鼠拖曳</b> 轉向、<b>空白鍵 / Enter / 點擊畫面</b> 互動、<b>F</b> 切換提燈強光、<b>J</b> 開啟日誌、<b>H</b> 查看解謎提示。<br/>
-        <b>自動提示機制：</b>探索過程中若超過 <b>45 秒</b> 尚未解出新密碼，系統會自動解鎖下一層「解謎關鍵」；超過 <b>90 秒</b> 會再提供更明確的直接提示。
-      </div>
-
-      <div style="display:flex;justify-content:center;gap:12px;margin-top:18px;">
-        <button class="primary" id="btnEnterGame">我已了解，開始進入設施</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- Hint Modal -->
-<div class="overlay" id="hintModal">
-  <div class="modal" style="max-width:700px;">
-    <div class="modal-header">
-      <h2>環境提示與解謎關鍵</h2>
-      <button id="btnCloseHint">關閉 (Esc)</button>
-    </div>
-    <div class="modal-body">
-      <div class="key-tip-box" style="margin-top:0;margin-bottom:14px;">
-        <b>通關三大步驟：</b>① 在四個區域各收集 2 份證據並於日誌 (J) 配對找出 4 位數校準碼 → ② 啟動四座區域機關（小地圖橘紅點轉為綠點） → ③ 前往地圖最下方中央的「第七扇門」輸入密碼。
-      </div>
-      <div class="hint-list" id="hintList"></div>
-    </div>
-  </div>
-</div>
-
-<!-- Reading Modal -->
-<div class="overlay" id="readModal">
-  <div class="modal" style="max-width:600px;">
-    <div class="modal-header">
-      <h2 id="readTitle">紀錄</h2>
-      <button id="btnCloseRead">關閉 (Esc)</button>
-    </div>
-    <div class="modal-body" id="readBody" style="font-size:15px;color:#e6dfd1;"></div>
+    <div class="modal-body" id="helpBody"></div>
   </div>
 </div>
 
 <!-- Seventh Door Keypad Modal -->
 <div class="overlay" id="doorModal">
-  <div class="modal" style="max-width:440px;">
+  <div class="modal" style="max-width:420px;">
     <div class="modal-header">
-      <h2>第七扇門 — 校準終端</h2>
-      <button id="btnCloseDoor">關閉 (Esc)</button>
+      <h2>第七扇門 — 輸入密碼</h2>
+      <button id="btnCloseDoor">關閉</button>
     </div>
     <div class="modal-body">
       <div class="keypad-box">
-        <div style="font-size:13px;color:var(--muted);text-align:center;" id="doorStatusText">
-          輸入四位數「第七校準碼」。四座區域機關皆須處於校準狀態，門鎖才會回應。
+        <div id="doorStatus" style="font-size:13.5px;color:var(--muted);text-align:center;">
+          請輸入你從四座石碑收集到的 4 位數密碼。
         </div>
         <div class="keypad-display" id="keypadDisplay">----</div>
         <div class="keypad-grid" id="keypadGrid"></div>
@@ -525,954 +324,493 @@
 
 <!-- Victory Modal -->
 <div class="overlay" id="victoryModal">
-  <div class="modal" style="max-width:640px;">
+  <div class="modal" style="max-width:520px;text-align:center;">
     <div class="modal-header">
-      <h2>第七扇門已開啟</h2>
+      <h2>第七扇門已開啟！</h2>
     </div>
-    <div class="modal-body" style="text-align:center;">
-      <p style="font-size:16px;color:var(--gold);letter-spacing:1.5px;margin-top:0;">
-        校準碼 <strong>7 - 4 - 2 - 9</strong> 驗證通過。
+    <div class="modal-body">
+      <p style="font-size:18px;color:var(--gold);margin-top:0;">
+        通關密碼：<strong>7 - 4 - 2 - 9</strong>
       </p>
-      <p style="font-size:14.5px;line-height:1.9;">
-        當第七扇門向內沉下時，你看見的不是出口，而是一座與觀測廳完全鏡像的空室。<br/>
-        所有銘牌上的「封存」紀錄其實都是為了掩蓋同一個事實：<br/>
-        這座設施並非用來囚禁某物，而是用來<strong>校準時間的七秒誤差</strong>。<br/>
-        第五個區域從未真正存在過——你所走過的每一步，都是在重新寫入這座空室的記憶。
+      <p>
+        沉重的石門緩緩開啟，門後是一座安靜的鏡像空室。<br/>
+        這座無人設施其實不是用來關押任何人，<br/>
+        它只是一座默默守著<strong>「七秒時間誤差」</strong>的古老鐘樓。
       </p>
-      <div style="margin-top:18px;display:flex;justify-content:center;gap:12px;">
-        <button class="primary" id="btnPlayAgain">重新探索</button>
-      </div>
+      <button class="primary" id="btnPlayAgain" style="margin-top:10px;">再玩一次</button>
     </div>
   </div>
 </div>
 
 <script>
 (() => {
-  const SAVE_KEY = 'no_mans_land_7th_door_v1';
+  const SAVE_KEY = 'no_mans_land_simple_v1';
 
-  // 24x24 world grid
-  // 0 = empty, 1 = Observatory, 2 = Pendulum, 3 = Archive, 4 = Tidal Well, 5 = Seventh Vestibule
-  const MAP_W = 24, MAP_H = 24;
+  // Compact 13x13 layout: central bright hub + 4 corner rooms + Seventh Door at bottom center
   const RAW_MAP = [
-    "111111111111111111111111",
-    "100000010000000020000002",
-    "100000010000000020000002",
-    "100000000002000000000002",
-    "100000010002000020000002",
-    "100000010000000020000002",
-    "111011111111011122202222",
-    "300000030000000000000004",
-    "300000030000000000000004",
-    "300000000005050000000004",
-    "300000030005050000000004",
-    "300000030000000000000004",
-    "333033330005050044404444",
-    "300000030005050000000004",
-    "300000000000000000000004",
-    "300000030000000000000004",
-    "300000035555055540000004",
-    "333333335000000544444444",
-    "555555555000000555555555",
-    "500000005000000500000005",
-    "500000000000000000000005",
-    "500000005000000500000005",
-    "500000005555055500000005",
-    "555555555555555555555555"
+    "1111111111111",
+    "1000010100002",
+    "1000000000002",
+    "1000010100002",
+    "1101110111012",
+    "5000000000005",
+    "5000000000005",
+    "5000000000005",
+    "3303350544044",
+    "3000050500004",
+    "3000000000004",
+    "3000050500004",
+    "3333355544444"
   ];
-  const worldMap = RAW_MAP.map(row => row.split('').map(Number));
+  const MAP_H = RAW_MAP.length;
+  const MAP_W = RAW_MAP[0].length;
+  const worldMap = RAW_MAP.map(r => r.split('').map(Number));
 
   const ZONES = {
-    obs: { name: '觀測廳', sub: '區域 I / V — 靜止的星盤與失真的刻度', fog: [18, 22, 32] },
-    pen: { name: '鐘擺廊', sub: '區域 II / V — 失同步的配重與節拍', fog: [26, 20, 14] },
-    arc: { name: '檔案室', sub: '區域 III / V — 殘缺的編號與塗改日誌', fog: [20, 26, 22] },
-    tid: { name: '潮汐井', sub: '區域 IV / V — 逆流的壓力錶與水位線', fog: [12, 24, 28] },
-    ves: { name: '第七門廳', sub: '區域 V / V — 終端鎖孔與空白銘牌', fog: [16, 14, 20] }
+    hub: { name: '中央大廳', sub: '四座房間分別藏著 1 位數密碼' },
+    obs: { name: '星辰室（左上）', sub: '找到發光的藍色石碑' },
+    pen: { name: '鐘擺室（右上）', sub: '找到發光的琥珀石碑' },
+    arc: { name: '檔案室（左下）', sub: '找到發光的翠綠石碑' },
+    tid: { name: '潮汐室（右下）', sub: '找到發光的青色石碑' }
   };
 
   function getZoneAt(x, y) {
-    if (y >= 16) return 'ves';
-    if (y < 7 && x < 12) return 'obs';
-    if (y < 7 && x >= 12) return 'pen';
-    if (y >= 7 && y < 17 && x < 8) return 'arc';
-    if (y >= 7 && y < 17 && x >= 16) return 'tid';
-    return 'ves';
+    if (y < 4 && x < 6) return 'obs';
+    if (y < 4 && x > 6) return 'pen';
+    if (y > 8 && x < 6) return 'arc';
+    if (y > 8 && x > 6) return 'tid';
+    return 'hub';
   }
 
-  // Clues & Overarching Mystery
-  const CLUES = [
+  // 4 super-clear environmental stone tablets -> code 7429
+  const TABLETS = [
     {
-      id: 'c_obs_1', zone: '觀測廳', title: '星盤銅牌', keyHint: '關鍵：留意紀錄中的時間誤差「00:07:00」——數字本身就是第一位線索。',
-      x: 2.5, y: 2.5,
-      text: '「觀測記錄第 14 號：星盤停在 00:07:00。值守日誌寫道，這七秒並非機械故障，而是刻意預留的誤差。」'
+      id: 't1', index: 0, digit: '7', name: '星辰石碑', zoneName: '星辰室（左上）',
+      x: 2.5, y: 2.0, color: '#7cc4fa',
+      story: '牆上的星盤指針靜止在「00:07:00」。銘牌寫著：這裡每天刻意慢了七秒。',
+      question: '第一位密碼是星盤停下來的秒數，請問是多少？',
+      choices: ['3', '7', '9'], answer: '7'
     },
     {
-      id: 'c_obs_2', zone: '觀測廳', title: '破損鏡面背銘', keyHint: '關鍵：將此份「封鎖災厄」的說法與星盤銅牌的實際記錄做比對。',
-      x: 5.5, y: 4.5,
-      text: '「背面刻有草字：若有人問起，就說第七扇門是封鎖災厄之用。切勿承認它只是一道時間校準閘。」'
+      id: 't2', index: 1, digit: '4', name: '鐘擺石碑', zoneName: '鐘擺室（右上）',
+      x: 10.5, y: 2.0, color: '#f6ad55',
+      story: '古老的鐘擺每隔 4 次擺動就敲響一次銅鈴，代表這裡的節拍基準是 4。',
+      question: '第二位密碼是鐘擺敲響銅鈴的節拍，請問是多少？',
+      choices: ['4', '6', '8'], answer: '4'
     },
     {
-      id: 'c_pen_1', zone: '鐘擺廊', title: '擺錘刻度紙', keyHint: '關鍵：工程師改寫後的數字是假的，被劃掉的「原定基準數」才是關鍵。',
-      x: 19.5, y: 2.5,
-      text: '「鐘擺每隔四次擺動便停頓一次。工程師將原定『4』秒的配重改寫成『6』，卻忘了更新齒輪比。」'
+      id: 't3', index: 2, digit: '2', name: '檔案石碑', zoneName: '檔案室（左下）',
+      x: 2.5, y: 10.8, color: '#68d391',
+      story: '桌上只有一個打開的鐵盒，裡面整齊放著 2 卷發黃的原始藍圖。',
+      question: '第三位密碼是鐵盒裡藍圖的數量，請問是多少？',
+      choices: ['1', '2', '5'], answer: '2'
     },
     {
-      id: 'c_pen_2', zone: '鐘擺廊', title: '迴廊牆角備忘', keyHint: '關鍵：這張備忘戳破了「6 秒配重」的謊言，請與擺錘刻度紙配對。',
-      x: 21.5, y: 4.5,
-      text: '「齒輪比從未改變。所有宣稱『6 秒配重』的文件都是偽造的，真正的基準數一直是那個被劃掉的數字。」'
-    },
-    {
-      id: 'c_arc_1', zone: '檔案室', title: '編目冊殘頁', keyHint: '關鍵：摘要說有 5 份，但索引只列出真正存在的原始藍圖數量。',
-      x: 2.5, y: 9.5,
-      text: '「館藏索引列出 2 份原始藍圖，但封存摘要卻聲稱共有 5 份；缺失的 3 份其實並不存在。」'
-    },
-    {
-      id: 'c_arc_2', zone: '檔案室', title: '鐵盒封條', keyHint: '關鍵：此封條證實了裝箱數量，請與編目冊殘頁一起放進矛盾比對台。',
-      x: 4.5, y: 14.5,
-      text: '「核對結果：唯有兩份藍圖曾真正裝箱。凡是引用『五份藍圖』的紀錄，皆屬後續補寫的假象。」'
-    },
-    {
-      id: 'c_tid_1', zone: '潮汐井', title: '水位紀錄板', keyHint: '關鍵：對比「被鎖死的壓力錶」與「石壁上真正的水漬刻痕」。',
-      x: 19.5, y: 9.5,
-      text: '「井底刻痕顯示最高水位在 9 尺處，但壓力錶卻停在 3 尺。註記：壓力錶在最後一次逆流時被鎖死。」'
-    },
-    {
-      id: 'c_tid_2', zone: '潮汐井', title: '排水閥銘牌', keyHint: '關鍵：銘牌提醒你不要相信停滯的指針，請與水位紀錄板配對。',
-      x: 21.5, y: 14.5,
-      text: '「別相信停滯的指針。真正的滿潮深度必須以石壁上最高的水漬刻痕為準。」'
+      id: 't4', index: 3, digit: '9', name: '潮汐石碑', zoneName: '潮汐室（右下）',
+      x: 10.5, y: 10.8, color: '#4fd1c5',
+      story: '石壁上的水漬刻痕清楚標示著最高滿潮線：第 9 格刻度。',
+      question: '第四位密碼是石壁最高水漬刻度，請問是多少？',
+      choices: ['3', '5', '9'], answer: '9'
     }
   ];
 
-  // 4 Contradiction pairs -> 4 digits: 7, 4, 2, 9
-  const CONTRADICTIONS = [
+  const DOOR = { x: 6.5, y: 11.4, name: '第七扇門' };
+
+  // Horror NPCs (atmospheric watchers & slow patroller — never softlock the player)
+  const NPCS = [
     {
-      id: 'm1', pair: ['c_obs_1', 'c_obs_2'], digitIndex: 0, digit: '7',
-      label: '第一位校準碼：7',
-      detail: '矛盾成立：表面宣稱第七扇門是「封鎖災厄」，實際上星盤刻意停在 00:07:00 作為校準誤差。'
+      id: 'n_hub', name: '守門黑影', x: 6.5, y: 9.6, baseX: 6.5, baseY: 9.6,
+      mode: 'watch', speed: 0, phase: 0, radius: 0,
+      whisper: '「……你又回來了。門後沒有出口。」', cooldown: 0
     },
     {
-      id: 'm2', pair: ['c_pen_1', 'c_pen_2'], digitIndex: 1, digit: '4',
-      label: '第二位校準碼：4',
-      detail: '矛盾成立：文件改寫成「6 秒配重」，但齒輪比與迴廊備忘證實真正的基準數一直是 4。'
+      id: 'n_corridor', name: '徘徊者', x: 6.5, y: 6.0, baseX: 6.5, baseY: 6.0,
+      mode: 'patrolX', speed: 0.72, phase: 0, radius: 4.0,
+      whisper: '「別看牠的眼睛……快去找下一個數字……」', cooldown: 0
     },
     {
-      id: 'm3', pair: ['c_arc_1', 'c_arc_2'], digitIndex: 2, digit: '2',
-      label: '第三位校準碼：2',
-      detail: '矛盾成立：封存摘要虛構了「5 份藍圖」，鐵盒封條證實真正裝箱的原始藍圖只有 2 份。'
+      id: 'n_obs', name: '星象幽影', x: 1.5, y: 3.1, baseX: 1.5, baseY: 3.1,
+      mode: 'watch', speed: 0, phase: 1.7, radius: 0,
+      whisper: '「七秒……多出來的那七秒，是誰留下的？」', cooldown: 0
     },
     {
-      id: 'm4', pair: ['c_tid_1', 'c_tid_2'], digitIndex: 3, digit: '9',
-      label: '第四位校準碼：9',
-      detail: '矛盾成立：鎖死的壓力錶顯示 3 尺，但石壁最高水漬刻痕證實真正滿潮深度為 9 尺。'
+      id: 'n_tid', name: '濕冷殘影', x: 11.4, y: 9.5, baseX: 11.4, baseY: 9.5,
+      mode: 'watch', speed: 0, phase: 3.1, radius: 0,
+      whisper: '「水位一直沒有退……只是你沒看見。」', cooldown: 0
     }
   ];
 
-  // 4 Area Mechanisms
-  const MECHANISMS = [
-    { id: 'mech_obs', zone: '觀測廳', name: '星盤校準儀', x: 4.0, y: 1.5, desc: '黃銅星盤發出輕響，指針自動對準了 00:07:00。' },
-    { id: 'mech_pen', zone: '鐘擺廊', name: '鐘擺配重鎖', x: 18.0, y: 1.5, desc: '配重塊回歸第四刻度，沉悶的齒輪聲恢復了穩定節拍。' },
-    { id: 'mech_arc', zone: '檔案室', name: '索引轉盤', x: 1.5, y: 11.5, desc: '轉盤鎖定在「貳號藍圖」，後方鐵門傳來解鎖的回音。' },
-    { id: 'mech_tid', zone: '潮汐井', name: '水閘壓力閥', x: 22.5, y: 11.5, desc: '水閥洩壓後，指針重新躍至第 9 格刻度。' }
-  ];
+  let whisperTimer = null;
+  let lastHeartTime = 0;
+  let fearLevel = 0; // 0..1
 
-  // Energy Cells for lantern resource management
-  const CELLS = [
-    { id: 'cell_1', x: 9.5, y: 3.5 },
-    { id: 'cell_2', x: 14.5, y: 9.5 },
-    { id: 'cell_3', x: 6.5, y: 14.5 },
-    { id: 'cell_4', x: 17.5, y: 14.5 },
-    { id: 'cell_5', x: 12.0, y: 19.5 }
-  ];
+  function showWhisper(text) {
+    const el = document.getElementById('npcWhisper');
+    el.textContent = text;
+    el.classList.add('show');
+    clearTimeout(whisperTimer);
+    whisperTimer = setTimeout(() => el.classList.remove('show'), 3600);
+  }
 
-  const SEVENTH_DOOR = { x: 12.0, y: 21.5 };
+  function playHeartbeat(intensity) {
+    if (!audioOn) return;
+    playTone(58 + intensity * 12, 0.14, 'sine', 0.08 + intensity * 0.08);
+    setTimeout(() => playTone(46, 0.18, 'sine', 0.06 + intensity * 0.07), 160);
+  }
 
-  // Game State
+
   const defaultState = () => ({
-    x: 3.5, y: 3.5, angle: 0.25,
-    energy: 100, boost: false,
-    collectedClues: [],
-    solvedContradictions: [],
-    activatedMechs: [],
-    collectedCells: [],
-    doorUnlocked: false,
-    stuckSeconds: 0,
-    visitedZones: ['obs'],
-    revealedHintLevel: {}
+    x: 6.5, y: 6.5, angle: -Math.PI / 2,
+    solved: [], // tablet ids
+    unlocked: false
   });
   let state = defaultState();
-
-  // Audio Engine (Procedural Web Audio)
-  let audioCtx = null;
-  let audioEnabled = true;
-  let droneStarted = false;
-  function ensureAudio() {
-    if (!audioEnabled) return null;
-    if (!audioCtx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return null;
-      audioCtx = new AC();
-    }
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    if (!droneStarted && audioCtx) {
-      droneStarted = true;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      const filter = audioCtx.createBiquadFilter();
-      osc.type = 'sawtooth';
-      osc.frequency.value = 46;
-      filter.type = 'lowpass';
-      filter.frequency.value = 110;
-      gain.gain.value = 0.035;
-      osc.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
-      osc.start();
-    }
-    return audioCtx;
-  }
-  function playTone(freq, dur = 0.14, type = 'triangle', vol = 0.08) {
-    const ctx = ensureAudio();
-    if (!ctx) return;
-    const o = ctx.createOscillator();
-    const g = ctx.createGain();
-    o.type = type;
-    o.frequency.setValueAtTime(freq, ctx.currentTime);
-    g.gain.setValueAtTime(vol, ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
-    o.connect(g); g.connect(ctx.destination);
-    o.start(); o.stop(ctx.currentTime + dur);
-  }
-  let stepTimer = 0;
-
-  // Procedural Wall Textures (64x64 offscreen canvases)
-  const textures = {};
-  function makeTexture(base, mortar, accent, style) {
-    const c = document.createElement('canvas');
-    c.width = 64; c.height = 64;
-    const g = c.getContext('2d');
-    g.fillStyle = base; g.fillRect(0, 0, 64, 64);
-    for (let i = 0; i < 420; i++) {
-      const px = Math.random() * 64, py = Math.random() * 64;
-      g.fillStyle = `rgba(255,255,255,${Math.random()*0.05})`;
-      g.fillRect(px, py, 2, 2);
-      g.fillStyle = `rgba(0,0,0,${Math.random()*0.14})`;
-      g.fillRect(Math.random()*64, Math.random()*64, 2, 1);
-    }
-    g.strokeStyle = mortar; g.lineWidth = 2;
-    if (style === 'brick') {
-      for (let y = 0; y < 64; y += 16) {
-        g.beginPath(); g.moveTo(0, y); g.lineTo(64, y); g.stroke();
-        const off = (y / 16) % 2 === 0 ? 0 : 16;
-        for (let x = off; x < 64; x += 32) {
-          g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 16); g.stroke();
-        }
-      }
-    } else if (style === 'wood') {
-      for (let x = 0; x < 64; x += 12) {
-        g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 64); g.stroke();
-      }
-    } else {
-      g.strokeRect(2, 2, 60, 60);
-      g.beginPath(); g.moveTo(0, 32); g.lineTo(64, 32); g.stroke();
-    }
-    g.fillStyle = accent;
-    g.fillRect(0, 0, 64, 3);
-    g.fillRect(0, 61, 64, 3);
-    return c;
-  }
-  textures[1] = makeTexture('#364152', '#1c232d', '#8a744d', 'stone'); // Observatory
-  textures[2] = makeTexture('#4a3928', '#221810', '#b58d52', 'wood');  // Pendulum
-  textures[3] = makeTexture('#314038', '#17201b', '#7a8a63', 'brick'); // Archive
-  textures[4] = makeTexture('#263f47', '#101f24', '#588996', 'stone'); // Tidal Well
-  textures[5] = makeTexture('#3a3340', '#18141c', '#b89b6a', 'stone'); // Seventh Vestibule
-
-  // DOM References
-  const canvas = document.getElementById('gameCanvas');
-  const ctx = canvas.getContext('2d');
-  const minimap = document.getElementById('minimap');
-  const mctx = minimap.getContext('2d');
-  const zoneTitle = document.getElementById('zoneTitle');
-  const zoneSub = document.getElementById('zoneSub');
-  const energyText = document.getElementById('energyText');
-  const energyBar = document.getElementById('energyBar');
-  const clueCount = document.getElementById('clueCount');
-  const contradictionCount = document.getElementById('contradictionCount');
-  const promptBox = document.getElementById('promptBox');
-  const reticle = document.getElementById('reticle');
-  const toastEl = document.getElementById('toast');
-
-  function resize() {
-    const scale = 0.72; // crisp retro pseudo-3D look + smooth FPS
-    canvas.width = Math.max(320, Math.floor(window.innerWidth * scale));
-    canvas.height = Math.max(200, Math.floor(window.innerHeight * scale));
-  }
-  window.addEventListener('resize', resize);
-  resize();
-
-  let toastTimer = null;
-  function showToast(msg, dur = 3200) {
-    toastEl.textContent = msg;
-    toastEl.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('show'), dur);
-  }
 
   // Save / Load
   function saveGame(silent = true) {
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify(state));
-      if (!silent) showToast('進度已儲存至本機瀏覽器。', 2000);
+      if (!silent) showToast('進度已儲存！');
     } catch (e) {}
   }
   function loadGame() {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return false;
-      const parsed = JSON.parse(raw);
-      state = Object.assign(defaultState(), parsed);
+      state = Object.assign(defaultState(), JSON.parse(raw));
       return true;
     } catch (e) { return false; }
   }
   if (localStorage.getItem(SAVE_KEY)) {
     document.getElementById('btnContinue').style.display = 'inline-block';
-    document.getElementById('btnResetSave').style.display = 'inline-block';
+    document.getElementById('btnReset').style.display = 'inline-block';
   }
 
-  // Input State
+  // Audio (soft, pleasant Web Audio chimes)
+  let audioCtx = null, audioOn = true;
+  function playTone(freq, dur = 0.16, type = 'sine', vol = 0.07) {
+    if (!audioOn) return;
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audioCtx = new AC();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  }
+
+  // Textures (brighter & clearer)
+  const textures = {};
+  function makeTex(base, line, trim) {
+    const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+    const g = c.getContext('2d');
+    g.fillStyle = base; g.fillRect(0, 0, 64, 64);
+    g.strokeStyle = line; g.lineWidth = 2;
+    for (let y = 0; y < 64; y += 16) {
+      g.beginPath(); g.moveTo(0, y); g.lineTo(64, y); g.stroke();
+      const off = (y / 16) % 2 === 0 ? 0 : 16;
+      for (let x = off; x < 64; x += 32) {
+        g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 16); g.stroke();
+      }
+    }
+    g.fillStyle = trim;
+    g.fillRect(0, 0, 64, 4); g.fillRect(0, 60, 64, 4);
+    return c;
+  }
+  textures[1] = makeTex('#3b5575', '#213247', '#7cc4fa');
+  textures[2] = makeTex('#6e5134', '#3d2b1a', '#f6ad55');
+  textures[3] = makeTex('#3a5e4b', '#1f362a', '#68d391');
+  textures[4] = makeTex('#2d5a63', '#163136', '#4fd1c5');
+  textures[5] = makeTex('#4c4559', '#282330', '#e8c782');
+
+  // DOM
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const minimap = document.getElementById('minimap');
+  const mctx = minimap.getContext('2d');
+  const promptBox = document.getElementById('promptBox');
+  const reticle = document.getElementById('reticle');
+  const toastEl = document.getElementById('toast');
+
+  function resize() {
+    canvas.width = Math.max(320, Math.floor(window.innerWidth * 0.72));
+    canvas.height = Math.max(200, Math.floor(window.innerHeight * 0.72));
+  }
+  window.addEventListener('resize', resize); resize();
+
+  let toastTimer = null;
+  function showToast(msg, dur = 3000) {
+    toastEl.textContent = msg; toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), dur);
+  }
+
+  // Input
   const keys = {};
-  let dragging = false;
-  let lastMouseX = 0;
-  let gameStarted = false;
-  let activeInteractable = null;
-
-  function isOverlayOpen() {
-    return ['titleScreen', 'tutorialModal', 'journalModal', 'hintModal', 'readModal', 'doorModal', 'victoryModal']
-      .some(id => document.getElementById(id).classList.contains('show'));
-  }
+  let dragging = false, lastX = 0, started = false, activeTarget = null;
+  const isModalOpen = () => ['titleScreen','riddleModal','helpModal','doorModal','victoryModal']
+    .some(id => document.getElementById(id).classList.contains('show'));
 
   window.addEventListener('keydown', e => {
     const k = e.key.toLowerCase();
-    if (['tab', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) {
-      if (gameStarted) e.preventDefault();
-    }
+    if (started && ['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) e.preventDefault();
     keys[k] = true;
-
     if (k === 'escape') {
-      closeAllModals();
+      ['riddleModal','helpModal','doorModal'].forEach(id => document.getElementById(id).classList.remove('show'));
       return;
     }
-    if (!gameStarted) return;
-
-    if (k === 'j' || k === 'tab') {
-      toggleJournal();
-    } else if (k === 'h') {
-      toggleHint();
-    } else if (k === 'f') {
-      toggleBoost();
-    } else if (k === 'm') {
-      toggleAudio();
-    } else if (k === ' ' || k === 'enter') {
-      if (!isOverlayOpen()) triggerInteract();
-    }
+    if (!started) return;
+    if (k === 'h') openHelp();
+    if ((k === ' ' || k === 'enter') && !isModalOpen()) interact();
   });
   window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
-
-  canvas.addEventListener('mousedown', e => {
-    if (!gameStarted || isOverlayOpen()) return;
-    dragging = true;
-    lastMouseX = e.clientX;
-    ensureAudio();
-  });
+  canvas.addEventListener('mousedown', e => { if (started && !isModalOpen()) { dragging = true; lastX = e.clientX; } });
   window.addEventListener('mouseup', () => { dragging = false; });
   window.addEventListener('mousemove', e => {
-    if (!dragging || !gameStarted || isOverlayOpen()) return;
-    const dx = e.clientX - lastMouseX;
-    lastMouseX = e.clientX;
-    state.angle += dx * 0.0048;
-  });
-  canvas.addEventListener('click', () => {
-    if (gameStarted && !isOverlayOpen() && activeInteractable) triggerInteract();
-  });
-
-  function closeAllModals() {
-    ['tutorialModal', 'journalModal', 'hintModal', 'readModal', 'doorModal'].forEach(id => {
-      document.getElementById(id).classList.remove('show');
-    });
-  }
-
-  function toggleBoost() {
-    if (!state.boost && state.energy <= 2) {
-      showToast('提燈能源不足，請尋找地上的蓄能匣。', 2200);
-      return;
+    if (dragging && started && !isModalOpen()) {
+      state.angle += (e.clientX - lastX) * 0.005;
+      lastX = e.clientX;
     }
-    state.boost = !state.boost;
-    playTone(state.boost ? 520 : 280, 0.12, 'sine', 0.06);
-    showToast(state.boost ? '提燈強光已開啟（視野提升，消耗能源）。' : '提燈已切換為微光模式。', 1800);
-  }
+  });
+  canvas.addEventListener('click', () => { if (started && !isModalOpen() && activeTarget) interact(); });
 
-  function toggleAudio() {
-    audioEnabled = !audioEnabled;
-    document.getElementById('btnAudio').textContent = `音效: ${audioEnabled ? '開' : '關'}`;
-    if (!audioEnabled && audioCtx) audioCtx.suspend();
-    else if (audioEnabled) ensureAudio();
-  }
-
-  // UI Buttons
-  let launchPendingNewGame = false;
-  function enterWorldAfterTutorial() {
-    document.getElementById('tutorialModal').classList.remove('show');
-    document.getElementById('titleScreen').classList.remove('show');
-    if (launchPendingNewGame) {
-      state = defaultState();
-      saveGame(true);
-      launchPendingNewGame = false;
-      showToast('觀測廳：先尋找發光的金色菱形紀錄，以及橘紅色的星盤機關。', 4200);
-    }
-    gameStarted = true;
-  }
+  // Buttons
   document.getElementById('btnStart').addEventListener('click', () => {
-    ensureAudio();
-    launchPendingNewGame = true;
-    document.getElementById('tutorialModal').classList.add('show');
-  });
-  document.getElementById('btnShowTutorial').addEventListener('click', () => {
-    ensureAudio();
-    launchPendingNewGame = false;
-    document.getElementById('tutorialModal').classList.add('show');
-  });
-  document.getElementById('btnCloseTutorial').addEventListener('click', () => {
-    document.getElementById('tutorialModal').classList.remove('show');
-  });
-  document.getElementById('btnEnterGame').addEventListener('click', () => {
-    ensureAudio();
-    if (!gameStarted && !launchPendingNewGame) {
-      document.getElementById('tutorialModal').classList.remove('show');
-      return;
-    }
-    enterWorldAfterTutorial();
+    state = defaultState(); saveGame(true);
+    document.getElementById('titleScreen').classList.remove('show');
+    started = true; playTone(440, 0.14);
+    showToast('跟著上方的金色箭頭，前往第一座石碑！', 3500);
   });
   document.getElementById('btnContinue').addEventListener('click', () => {
-    ensureAudio();
-    loadGame();
-    document.getElementById('titleScreen').classList.remove('show');
-    gameStarted = true;
-    showToast('已讀取本機存檔。', 2200);
+    loadGame(); document.getElementById('titleScreen').classList.remove('show');
+    started = true; showToast('已讀取進度！');
   });
-  document.getElementById('btnResetSave').addEventListener('click', () => {
+  document.getElementById('btnReset').addEventListener('click', () => {
     localStorage.removeItem(SAVE_KEY);
     document.getElementById('btnContinue').style.display = 'none';
-    document.getElementById('btnResetSave').style.display = 'none';
-    showToast('已清除本機存檔。', 2000);
+    document.getElementById('btnReset').style.display = 'none';
+    showToast('存檔已清除');
   });
-  document.getElementById('btnJournal').addEventListener('click', toggleJournal);
-  document.getElementById('btnHint').addEventListener('click', toggleHint);
-  document.getElementById('btnCloseHint').addEventListener('click', () => document.getElementById('hintModal').classList.remove('show'));
-  document.getElementById('btnLantern').addEventListener('click', toggleBoost);
-  document.getElementById('btnAudio').addEventListener('click', toggleAudio);
+  document.getElementById('btnAudio').addEventListener('click', () => {
+    audioOn = !audioOn;
+    document.getElementById('btnAudio').textContent = `音效: ${audioOn ? '開' : '關'}`;
+  });
   document.getElementById('btnSave').addEventListener('click', () => saveGame(false));
-  document.getElementById('btnCloseJournal').addEventListener('click', () => document.getElementById('journalModal').classList.remove('show'));
-  document.getElementById('btnCloseRead').addEventListener('click', () => document.getElementById('readModal').classList.remove('show'));
+  document.getElementById('btnHelp').addEventListener('click', openHelp);
+  document.getElementById('btnCloseHelp').addEventListener('click', () => document.getElementById('helpModal').classList.remove('show'));
+  document.getElementById('btnCloseRiddle').addEventListener('click', () => document.getElementById('riddleModal').classList.remove('show'));
   document.getElementById('btnCloseDoor').addEventListener('click', () => document.getElementById('doorModal').classList.remove('show'));
   document.getElementById('btnPlayAgain').addEventListener('click', () => {
-    state = defaultState();
-    saveGame(true);
+    state = defaultState(); saveGame(true);
     document.getElementById('victoryModal').classList.remove('show');
-    showToast('重新回到觀測廳。', 2400);
   });
 
-
-  // Progressive Hint System (No NPCs — pure terminal/environment notes)
-  const HINT_DATA = [
-    {
-      id: 'm1', zone: '觀測廳（第 1 位數）', clueIds: ['c_obs_1', 'c_obs_2'], mechId: 'mech_obs', mechName: '星盤校準儀',
-      stage1: '本區有兩份紀錄：一份在星盤銅牌，另一份寫在破損鏡面的背面。',
-      stage2: '解謎關鍵：對比「表面說法（封鎖災厄）」與「星盤實際停下的時間刻度」，找出被隱藏的誤差秒數。',
-      stage3: '直接提示：將「星盤銅牌」與「破損鏡面背銘」配對，第一位校準碼為 7。'
-    },
-    {
-      id: 'm2', zone: '鐘擺廊（第 2 位數）', clueIds: ['c_pen_1', 'c_pen_2'], mechId: 'mech_pen', mechName: '鐘擺配重鎖',
-      stage1: '往地圖右上方探索鐘擺廊，尋找「擺錘刻度紙」與「迴廊牆角備忘」。',
-      stage2: '解謎關鍵：齒輪比從未改變，被塗改過的「6」是假象，真正的基準數是被劃掉的那一個。',
-      stage3: '直接提示：將「擺錘刻度紙」與「迴廊牆角備忘」配對，第二位校準碼為 4。'
-    },
-    {
-      id: 'm3', zone: '檔案室（第 3 位數）', clueIds: ['c_arc_1', 'c_arc_2'], mechId: 'mech_arc', mechName: '索引轉盤',
-      stage1: '地圖左半部中段的檔案室藏有「編目冊殘頁」與「鐵盒封條」。',
-      stage2: '解謎關鍵：別採信封存摘要虛構的「5 份」，以實際裝箱的原始藍圖數量為準。',
-      stage3: '直接提示：將「編目冊殘頁」與「鐵盒封條」配對，第三位校準碼為 2。'
-    },
-    {
-      id: 'm4', zone: '潮汐井（第 4 位數）', clueIds: ['c_tid_1', 'c_tid_2'], mechId: 'mech_tid', mechName: '水閘壓力閥',
-      stage1: '地圖右半部中段的潮汐井藏有「水位紀錄板」與「排水閥銘牌」。',
-      stage2: '解謎關鍵：停滯的壓力錶已經鎖死，必須讀取石壁上最高的水漬刻痕深度。',
-      stage3: '直接提示：將「水位紀錄板」與「排水閥銘牌」配對，第四位校準碼為 9。'
-    }
-  ];
-  if (!state.revealedHintLevel) state.revealedHintLevel = {};
-
-  function toggleHint() {
-    const el = document.getElementById('hintModal');
-    if (el.classList.contains('show')) {
-      el.classList.remove('show');
-      return;
-    }
-    closeAllModals();
-    renderHints();
-    el.classList.add('show');
-    playTone(390, 0.1, 'sine', 0.05);
-  }
-
-  function renderHints() {
-    const list = document.getElementById('hintList');
-    list.innerHTML = '';
-    HINT_DATA.forEach(h => {
-      const solved = state.solvedContradictions.includes(h.id);
-      const mechDone = state.activatedMechs.includes(h.mechId);
-      const foundCount = h.clueIds.filter(cid => state.collectedClues.includes(cid)).length;
-      const lvl = state.revealedHintLevel[h.id] || 1;
-
-      const card = document.createElement('div');
-      card.className = 'hint-card' + (solved ? ' solved' : '');
-      const statusText = solved
-        ? (mechDone ? '已解開 ・ 機關已校準' : `已解開 ・ 尚缺「${h.mechName}」`)
-        : `證據 ${foundCount}/2 ・ 機關${mechDone ? '已校準' : '未啟動'}`;
-
-      let bodyHtml = `<div class="hint-text">${h.stage1}</div>`;
-      if (lvl >= 2 && !solved) {
-        bodyHtml += `<div class="hint-key">${h.stage2}</div>`;
-      }
-      if (lvl >= 3 && !solved) {
-        bodyHtml += `<div class="hint-key" style="color:var(--ok);">${h.stage3}</div>`;
-      }
-
-      card.innerHTML = `
-        <div class="hint-head">
-          <div class="hint-zone">${h.zone}</div>
-          <div class="hint-badge">${statusText}</div>
-        </div>
-        ${bodyHtml}
-      `;
-
-      if (!solved && lvl < 3) {
-        const btnWrap = document.createElement('div');
-        btnWrap.className = 'clue-key-toggle';
-        const btn = document.createElement('button');
-        btn.textContent = lvl === 1 ? '顯示解謎關鍵' : '顯示直接提示';
-        btn.addEventListener('click', () => {
-          state.revealedHintLevel[h.id] = lvl + 1;
-          saveGame(true);
-          playTone(460, 0.08, 'triangle', 0.05);
-          renderHints();
-        });
-        btnWrap.appendChild(btn);
-        card.appendChild(btnWrap);
-      }
-      list.appendChild(card);
+  function updateCodeBar() {
+    const slots = document.getElementById('codeBar').children;
+    TABLETS.forEach(t => {
+      const ok = state.solved.includes(t.id);
+      slots[t.index].textContent = ok ? t.digit : '?';
+      slots[t.index].classList.toggle('found', ok);
     });
   }
 
-  // Journal & Contradiction Comparison
-  let selectedSlots = [];
-  function toggleJournal() {
-    const el = document.getElementById('journalModal');
-    if (el.classList.contains('show')) {
-      el.classList.remove('show');
-      return;
+  function getNextTarget() {
+    for (const t of TABLETS) {
+      if (!state.solved.includes(t.id)) return { ...t, isDoor: false };
     }
-    closeAllModals();
-    renderJournal();
-    el.classList.add('show');
-    playTone(340, 0.1, 'triangle', 0.05);
+    return { ...DOOR, isDoor: true };
   }
-  function renderJournal() {
-    const list = document.getElementById('clueList');
-    list.innerHTML = '';
-    if (state.collectedClues.length === 0) {
-      list.innerHTML = '<div style="color:var(--muted);font-size:13px;">尚未收集任何證據。靠近發光的紀錄點並按空白鍵互動。</div>';
+
+  function openHelp() {
+    const next = getNextTarget();
+    const digits = TABLETS.map(t => state.solved.includes(t.id) ? t.digit : '?').join(' - ');
+    document.getElementById('helpBody').innerHTML = next.isDoor
+      ? `<p>你已經解開全部 4 座石碑！目前密碼是：<b style="color:var(--gold);font-size:18px;">${digits}</b></p><p>跟著上方金色箭頭走到最下方中央的「<b>第七扇門</b>」，按空白鍵輸入 <b>7429</b> 即可通關。</p>`
+      : `<p>下一個目標：<b>${next.name}</b>（位於 <b>${next.zoneName}</b>）</p><p>目前收集進度：<b>${state.solved.length} / 4</b>（密碼：${digits}）</p><p style="color:var(--cyan);">提示：直接跟著畫面上方的金色箭頭走，靠近發光石碑後按空白鍵回答問題即可拿到密碼數字。</p>`;
+    document.getElementById('helpModal').classList.add('show');
+  }
+
+  function openRiddle(t) {
+    document.getElementById('riddleTitle').textContent = t.name;
+    document.getElementById('riddleStory').textContent = t.story;
+    document.getElementById('riddleFeedback').textContent = '';
+    const choicesEl = document.getElementById('riddleChoices');
+    choicesEl.innerHTML = '';
+
+    if (state.solved.includes(t.id)) {
+      document.getElementById('riddleQuestion').textContent = `這座石碑已解開！對應的第 ${t.index + 1} 位密碼是：${t.digit}`;
     } else {
-      state.collectedClues.forEach(cid => {
-        const clue = CLUES.find(c => c.id === cid);
-        const card = document.createElement('div');
-        card.className = 'clue-card' + (selectedSlots.includes(cid) ? ' selected' : '');
-        card.innerHTML = `<div class="clue-meta">${clue.zone}</div><div class="clue-title">${clue.title}</div><div class="clue-text">${clue.text}</div>`;
-        card.addEventListener('click', () => {
-          if (selectedSlots.includes(cid)) {
-            selectedSlots = selectedSlots.filter(id => id !== cid);
-          } else if (selectedSlots.length < 2) {
-            selectedSlots.push(cid);
+      document.getElementById('riddleQuestion').textContent = t.question;
+      t.choices.forEach(c => {
+        const b = document.createElement('button');
+        b.className = 'choice-btn';
+        b.textContent = `答案：${c}`;
+        b.addEventListener('click', () => {
+          const fb = document.getElementById('riddleFeedback');
+          if (c === t.answer) {
+            state.solved.push(t.id);
+            saveGame(true); updateCodeBar();
+            playTone(523.25, 0.14); setTimeout(() => playTone(659.25, 0.24), 120);
+            document.getElementById('riddleModal').classList.remove('show');
+            showToast(state.solved.length === 4
+              ? `太棒了！取得最後一位密碼「${t.digit}」，快去第七扇門輸入 7429！`
+              : `答對了！獲得第 ${t.index + 1} 位密碼「${t.digit}」，跟著箭頭前往下一座石碑。`, 4000);
           } else {
-            selectedSlots[1] = cid;
+            playTone(180, 0.18, 'sawtooth', 0.05);
+            fb.style.color = 'var(--danger)';
+            fb.textContent = `再看一眼上面文字裡提到的數字喔！（答案是「${t.story.match(/\d+/)[0]}」嗎？試試看！）`;
           }
-          renderJournal();
         });
-        list.appendChild(card);
+        choicesEl.appendChild(b);
       });
     }
-
-    const sA = document.getElementById('slotA');
-    const sB = document.getElementById('slotB');
-    if (selectedSlots[0]) {
-      const c = CLUES.find(x => x.id === selectedSlots[0]);
-      sA.textContent = `${c.zone} — ${c.title}`;
-      sA.classList.add('filled');
-    } else {
-      sA.textContent = '尚未選擇第一份證據';
-      sA.classList.remove('filled');
-    }
-    if (selectedSlots[1]) {
-      const c = CLUES.find(x => x.id === selectedSlots[1]);
-      sB.textContent = `${c.zone} — ${c.title}`;
-      sB.classList.add('filled');
-    } else {
-      sB.textContent = '尚未選擇第二份證據';
-      sB.classList.remove('filled');
-    }
-
-    const digits = ['?', '?', '?', '?'];
-    const dList = document.getElementById('deducedList');
-    dList.innerHTML = '';
-    CONTRADICTIONS.forEach(m => {
-      if (state.solvedContradictions.includes(m.id)) {
-        digits[m.digitIndex] = m.digit;
-        const item = document.createElement('div');
-        item.className = 'deduced-item';
-        item.innerHTML = `<b>${m.label}</b><br/>${m.detail}`;
-        dList.appendChild(item);
-      }
-    });
-    document.getElementById('codeReadout').innerHTML = digits.map(d => `<div class="code-digit">${d}</div>`).join('');
-    document.getElementById('mechSummary').textContent = `${state.activatedMechs.length}/4`;
+    document.getElementById('riddleModal').classList.add('show');
   }
 
-  document.getElementById('btnClearSlots').addEventListener('click', () => {
-    selectedSlots = [];
-    document.getElementById('compareResult').textContent = '';
-    renderJournal();
-  });
-  document.getElementById('btnCompare').addEventListener('click', () => {
-    const res = document.getElementById('compareResult');
-    if (selectedSlots.length < 2) {
-      res.style.color = 'var(--muted)';
-      res.textContent = '請先選擇兩份不同的證據再進行比對。';
-      return;
-    }
-    const [a, b] = selectedSlots;
-    const match = CONTRADICTIONS.find(m =>
-      (m.pair[0] === a && m.pair[1] === b) || (m.pair[0] === b && m.pair[1] === a)
-    );
-    if (match) {
-      if (!state.solvedContradictions.includes(match.id)) {
-        state.solvedContradictions.push(match.id);
-        state.stuckSeconds = 0;
-        saveGame(true);
-        playTone(523.25, 0.16, 'sine', 0.08);
-        setTimeout(() => playTone(659.25, 0.28, 'sine', 0.08), 140);
-      }
-      res.style.color = 'var(--ok)';
-      res.textContent = `發現矛盾！已解出${match.label}。`;
-      selectedSlots = [];
-      renderJournal();
-    } else {
-      playTone(170, 0.2, 'sawtooth', 0.06);
-      res.style.color = 'var(--danger)';
-      res.textContent = '這兩份證據之間沒有直接矛盾，試著比對同區域的成對紀錄。';
-    }
-  });
-
-  // Keypad for Seventh Door
-  let keypadInput = '';
+  // Keypad
+  let kpInput = '';
   const kpGrid = document.getElementById('keypadGrid');
   ['1','2','3','4','5','6','7','8','9','C','0','確認'].forEach(lbl => {
-    const btn = document.createElement('button');
-    btn.textContent = lbl;
-    btn.addEventListener('click', () => {
-      if (lbl === 'C') {
-        keypadInput = '';
-        playTone(260, 0.08, 'triangle', 0.05);
-      } else if (lbl === '確認') {
-        if (state.activatedMechs.length < 4) {
-          const leftZones = MECHANISMS.filter(m => !state.activatedMechs.includes(m.id)).map(m => `${m.zone}（${m.name}）`).join('、');
-          document.getElementById('doorStatusText').textContent = `門鎖無反應：尚未校準 ${leftZones}。`;
-          playTone(150, 0.22, 'sawtooth', 0.06);
-        } else if (keypadInput === '7429') {
-          state.doorUnlocked = true;
-          saveGame(true);
+    const b = document.createElement('button'); b.textContent = lbl;
+    b.addEventListener('click', () => {
+      if (lbl === 'C') { kpInput = ''; playTone(260, 0.08); }
+      else if (lbl === '確認') {
+        if (kpInput === '7429') {
+          state.unlocked = true; saveGame(true);
           document.getElementById('doorModal').classList.remove('show');
           document.getElementById('victoryModal').classList.add('show');
-          playTone(440, 0.2, 'sine', 0.08);
-          setTimeout(() => playTone(554.37, 0.22, 'sine', 0.08), 180);
-          setTimeout(() => playTone(659.25, 0.45, 'sine', 0.09), 360);
+          playTone(523.25, 0.18); setTimeout(() => playTone(659.25, 0.2), 160); setTimeout(() => playTone(783.99, 0.4), 320);
         } else {
-          document.getElementById('doorStatusText').textContent = '校準碼錯誤。提示：按 J 開啟日誌比對成對證據，或按 H 查看各區解謎關鍵。';
-          keypadInput = '';
-          playTone(140, 0.26, 'sawtooth', 0.07);
+          playTone(160, 0.2, 'sawtooth', 0.06);
+          kpInput = '';
+          const hints = TABLETS.map(t => state.solved.includes(t.id) ? t.digit : '?').join('');
+          document.getElementById('doorStatus').textContent = state.solved.length === 4
+            ? '密碼不對喔，你在右上角收集到的密碼是：7429！'
+            : `還沒收齊全部石碑（目前進度：${hints}），可以先跟著箭頭找石碑。`;
         }
-      } else {
-        if (keypadInput.length < 4) {
-          keypadInput += lbl;
-          playTone(480 + Number(lbl) * 28, 0.07, 'sine', 0.05);
-        }
+      } else if (kpInput.length < 4) {
+        kpInput += lbl; playTone(440 + Number(lbl) * 30, 0.07);
       }
-      document.getElementById('keypadDisplay').textContent = keypadInput.padEnd(4, '-');
+      document.getElementById('keypadDisplay').textContent = kpInput.padEnd(4, '-');
     });
-    kpGrid.appendChild(btn);
+    kpGrid.appendChild(b);
   });
 
-  function openDoorModal() {
-    keypadInput = '';
+  function openDoor() {
+    kpInput = '';
     document.getElementById('keypadDisplay').textContent = '----';
-    document.getElementById('doorStatusText').textContent =
-      state.activatedMechs.length < 4
-        ? `目前僅校準 ${state.activatedMechs.length}/4 座區域機關。請先啟動四座機關。`
-        : '四座區域機關已全部就緒。請輸入四位數「第七校準碼」。';
+    document.getElementById('doorStatus').textContent = state.solved.length === 4
+      ? '4 位數密碼已全部收集！請輸入密碼開啟第七扇門。'
+      : `已收集 ${state.solved.length}/4 位密碼，你也可以先去解完剩餘石碑。`;
     document.getElementById('doorModal').classList.add('show');
   }
 
-  // World Interactions
-  function findNearestInteractable() {
-    let best = null;
-    let bestDist = 1.65;
-    for (const c of CLUES) {
-      const d = Math.hypot(c.x - state.x, c.y - state.y);
-      if (d < bestDist) { bestDist = d; best = { type: 'clue', data: c, label: `[空白鍵] 檢視紀錄：${c.title}` }; }
-    }
-    for (const m of MECHANISMS) {
-      const d = Math.hypot(m.x - state.x, m.y - state.y);
-      if (d < bestDist) {
-        const done = state.activatedMechs.includes(m.id);
-        bestDist = d;
-        best = { type: 'mech', data: m, label: done ? `${m.name}（已校準）` : `[空白鍵] 操作機關：${m.name}` };
-      }
-    }
-    for (const cell of CELLS) {
-      if (state.collectedCells.includes(cell.id)) continue;
-      const d = Math.hypot(cell.x - state.x, cell.y - state.y);
-      if (d < bestDist) { bestDist = d; best = { type: 'cell', data: cell, label: `[空白鍵] 回收提燈蓄能匣 (+40%)` }; }
-    }
-    const dd = Math.hypot(SEVENTH_DOOR.x - state.x, SEVENTH_DOOR.y - state.y);
-    if (dd < 1.9) {
-      best = { type: 'door', data: SEVENTH_DOOR, label: `[空白鍵] 檢查「第七扇門」校準終端` };
-    }
-    return best;
+  function interact() {
+    if (!activeTarget) return;
+    if (activeTarget.kind === 'tablet') openRiddle(activeTarget.data);
+    else openDoor();
   }
 
-  function triggerInteract() {
-    if (!activeInteractable) return;
-    const { type, data } = activeInteractable;
-    if (type === 'clue') {
-      if (!state.collectedClues.includes(data.id)) {
-        state.collectedClues.push(data.id);
-        saveGame(true);
-        playTone(440, 0.12, 'triangle', 0.06);
-        const zoneClues = CLUES.filter(c => c.zone === data.zone);
-        const gotZone = zoneClues.filter(c => state.collectedClues.includes(c.id)).length;
-        if (gotZone >= 2) {
-          showToast(`已集齊「${data.zone}」2 份證據！按 J 開啟日誌進行矛盾比對，即可解出 1 位密碼。`, 4500);
-        } else {
-          showToast(`已收錄「${data.title}」（${data.zone} ${gotZone}/2）。本區還有 1 份紀錄等待發現。`, 3500);
-        }
-      } else {
-        playTone(360, 0.08, 'triangle', 0.04);
-      }
-      document.getElementById('readTitle').textContent = `${data.zone} — ${data.title}`;
-      const rb = document.getElementById('readBody');
-      rb.innerHTML = `<p>${data.text}</p>`;
-      if (data.keyHint) {
-        const wrap = document.createElement('div');
-        wrap.className = 'clue-key-toggle';
-        const kbtn = document.createElement('button');
-        kbtn.textContent = '顯示這份紀錄的解謎關鍵';
-        kbtn.addEventListener('click', () => {
-          kbtn.remove();
-          const tip = document.createElement('div');
-          tip.className = 'key-tip-box';
-          tip.innerHTML = `<b>${data.keyHint}</b>`;
-          rb.appendChild(tip);
-          playTone(480, 0.08, 'sine', 0.05);
-        });
-        wrap.appendChild(kbtn);
-        rb.appendChild(wrap);
-      }
-      document.getElementById('readModal').classList.add('show');
-    } else if (type === 'mech') {
-      if (!state.activatedMechs.includes(data.id)) {
-        state.activatedMechs.push(data.id);
-        saveGame(true);
-        playTone(220, 0.18, 'square', 0.06);
-        setTimeout(() => playTone(330, 0.25, 'triangle', 0.07), 160);
-        showToast(`機關已校準（${state.activatedMechs.length}/4）：${data.desc}`, 3800);
-      } else {
-        showToast(`${data.name}已處於穩定校準狀態。`, 2000);
-      }
-    } else if (type === 'cell') {
-      state.collectedCells.push(data.id);
-      state.energy = Math.min(100, state.energy + 40);
-      saveGame(true);
-      playTone(620, 0.14, 'sine', 0.07);
-      showToast('已補充提燈蓄能匣（+40% 能源）。', 2400);
-    } else if (type === 'door') {
-      openDoorModal();
-    }
-  }
-
-  // Movement & Collision
   function isBlocked(nx, ny) {
     const r = 0.24;
-    const pts = [[nx-r,ny-r],[nx+r,ny-r],[nx-r,ny+r],[nx+r,ny+r]];
-    for (const [px, py] of pts) {
+    for (const [px, py] of [[nx-r,ny-r],[nx+r,ny-r],[nx-r,ny+r],[nx+r,ny+r]]) {
       const mx = Math.floor(px), my = Math.floor(py);
-      if (mx < 0 || my < 0 || mx >= MAP_W || my >= MAP_H) return true;
-      if (worldMap[my][mx] > 0) return true;
+      if (mx < 0 || my < 0 || mx >= MAP_W || my >= MAP_H || worldMap[my][mx] > 0) return true;
     }
     return false;
   }
 
-
-  const autoHintBanner = document.getElementById('autoHintBanner');
-  let autoHintTimer = null;
-  function showAutoHint(msg, dur = 5800) {
-    autoHintBanner.innerHTML = msg;
-    autoHintBanner.classList.add('show');
-    clearTimeout(autoHintTimer);
-    autoHintTimer = setTimeout(() => autoHintBanner.classList.remove('show'), dur);
-  }
-
-  function getZoneHintMeta(zoneKey) {
-    const map = {
-      obs: { mId: 'm1', name: '觀測廳', clues: ['c_obs_1', 'c_obs_2'], mech: 'mech_obs', mechName: '星盤校準儀' },
-      pen: { mId: 'm2', name: '鐘擺廊', clues: ['c_pen_1', 'c_pen_2'], mech: 'mech_pen', mechName: '鐘擺配重鎖' },
-      arc: { mId: 'm3', name: '檔案室', clues: ['c_arc_1', 'c_arc_2'], mech: 'mech_arc', mechName: '索引轉盤' },
-      tid: { mId: 'm4', name: '潮汐井', clues: ['c_tid_1', 'c_tid_2'], mech: 'mech_tid', mechName: '水閘壓力閥' }
-    };
-    return map[zoneKey] || null;
-  }
-
-  function updateObjectiveAndAutoHints(dt, zoneKey) {
-    const meta = getZoneHintMeta(zoneKey);
-    const objEl = document.getElementById('objectiveBox');
-
-    // Zone arrival guidance
-    if (!state.visitedZones) state.visitedZones = ['obs'];
-    if (!state.visitedZones.includes(zoneKey)) {
-      state.visitedZones.push(zoneKey);
-      saveGame(true);
-      if (meta) {
-        showAutoHint(`進入 <b>${meta.name}</b>：尋找 2 份金色菱形紀錄，並啟動「${meta.mechName}」。`, 4500);
-      } else if (zoneKey === 'ves') {
-        showAutoHint(`進入 <b>第七門廳</b>：若已解出 4 位數密碼且啟動 4 座機關，請前往最下方中央的「第七扇門」。`, 4500);
-      }
-    }
-
-    // Current objective text
-    let objHtml = '';
-    if (state.solvedContradictions.length >= 4 && state.activatedMechs.length >= 4) {
-      objHtml = `<b>最終目標：</b>前往最下方「第七扇門」輸入 4 位數校準碼`;
-    } else if (meta) {
-      const got = meta.clues.filter(id => state.collectedClues.includes(id)).length;
-      const solved = state.solvedContradictions.includes(meta.mId);
-      const mechDone = state.activatedMechs.includes(meta.mech);
-      if (!solved && got < 2) {
-        objHtml = `<b>${meta.name}目標：</b>收集證據 (${got}/2)${mechDone ? '' : `・啟動${meta.mechName}`}`;
-      } else if (!solved && got >= 2) {
-        objHtml = `<b>${meta.name}目標：</b>按 <b>J</b> 配對本區證據取得密碼`;
-      } else if (!mechDone) {
-        objHtml = `<b>${meta.name}目標：</b>啟動「${meta.mechName}」`;
-      } else {
-        objHtml = `<b>${meta.name}已完成！</b>前往其他尚未完成的區域`;
-      }
-    } else {
-      objHtml = `<b>探索目標：</b>已解密碼 ${state.solvedContradictions.length}/4・已校準機關 ${state.activatedMechs.length}/4`;
-    }
-
-    // Time-based automatic escalating hints (45s -> Stage 2, 90s -> Stage 3)
-    if (state.solvedContradictions.length < 4 && !state.doorUnlocked) {
-      state.stuckSeconds = (state.stuckSeconds || 0) + dt;
-      const targetHint = (meta && !state.solvedContradictions.includes(meta.mId))
-        ? HINT_DATA.find(h => h.id === meta.mId)
-        : HINT_DATA.find(h => !state.solvedContradictions.includes(h.id));
-
-      if (targetHint) {
-        if (!state.revealedHintLevel) state.revealedHintLevel = {};
-        const curLvl = state.revealedHintLevel[targetHint.id] || 1;
-        let timerText = '';
-        if (curLvl < 2) {
-          const left = Math.max(0, Math.ceil(45 - state.stuckSeconds));
-          timerText = `・${left}s 後給提示`;
-          if (state.stuckSeconds >= 45) {
-            state.revealedHintLevel[targetHint.id] = 2;
-            saveGame(true);
-            playTone(500, 0.14, 'sine', 0.05);
-            showAutoHint(`<b>自動提示：</b>${targetHint.zone} — ${targetHint.stage2}（可按 H 隨時查看）`, 7500);
-          }
-        } else if (curLvl < 3) {
-          const left = Math.max(0, Math.ceil(90 - state.stuckSeconds));
-          timerText = `・${left}s 後給詳細提示`;
-          if (state.stuckSeconds >= 90) {
-            state.revealedHintLevel[targetHint.id] = 3;
-            saveGame(true);
-            playTone(580, 0.18, 'sine', 0.06);
-            showAutoHint(`<b>進階提示：</b>${targetHint.zone} — ${targetHint.stage3}`, 8500);
-          }
-        }
-        objHtml += `<span class="obj-timer" id="hintTimerText">${timerText}</span>`;
-      }
-    }
-    objEl.innerHTML = objHtml;
-  }
-
   function update(dt) {
-    if (!gameStarted || isOverlayOpen()) return;
+    if (!started || isModalOpen()) return;
+    const spd = 3.2 * dt, turn = 2.4 * dt;
+    if (keys['arrowleft'] || keys['q']) state.angle -= turn;
+    if (keys['arrowright'] || keys['e']) state.angle += turn;
 
-    const moveSpeed = 2.9 * dt;
-    const turnSpeed = 2.2 * dt;
-    if (keys['arrowleft'] || keys['q']) state.angle -= turnSpeed;
-    if (keys['arrowright'] || keys['e']) state.angle += turnSpeed;
-
-    let fx = Math.cos(state.angle), fy = Math.sin(state.angle);
-    let rx = -fy, ry = fx;
+    const fx = Math.cos(state.angle), fy = Math.sin(state.angle);
+    const rx = -fy, ry = fx;
     let dx = 0, dy = 0;
     if (keys['w'] || keys['arrowup']) { dx += fx; dy += fy; }
     if (keys['s'] || keys['arrowdown']) { dx -= fx; dy -= fy; }
     if (keys['d']) { dx += rx; dy += ry; }
     if (keys['a']) { dx -= rx; dy -= ry; }
-
-    const moving = dx !== 0 || dy !== 0;
-    if (moving) {
+    if (dx !== 0 || dy !== 0) {
       const len = Math.hypot(dx, dy);
-      dx = (dx / len) * moveSpeed;
-      dy = (dy / len) * moveSpeed;
+      dx = dx / len * spd; dy = dy / len * spd;
       if (!isBlocked(state.x + dx, state.y)) state.x += dx;
       if (!isBlocked(state.x, state.y + dy)) state.y += dy;
-      stepTimer -= dt;
-      if (stepTimer <= 0) {
-        stepTimer = 0.44;
-        playTone(92 + Math.random() * 14, 0.06, 'sine', 0.03);
-      }
     }
 
-    // Lantern energy drain/regen
-    if (state.boost) {
-      state.energy = Math.max(0, state.energy - dt * 3.2);
-      if (state.energy <= 0) {
-        state.boost = false;
-        showToast('提燈強光已耗盡，自動切換回微光模式。', 2400);
+    const z = ZONES[getZoneAt(state.x, state.y)];
+    document.getElementById('zoneTitle').textContent = z.name;
+    document.getElementById('zoneSub').textContent = z.sub;
+    updateCodeBar();
+
+    // Update top compass arrow toward next target
+    const next = getNextTarget();
+    const tx = next.x - state.x, ty = next.y - state.y;
+    const dist = Math.hypot(tx, ty);
+    let relAngle = Math.atan2(ty, tx) - state.angle;
+    while (relAngle > Math.PI) relAngle -= Math.PI * 2;
+    while (relAngle < -Math.PI) relAngle += Math.PI * 2;
+    document.getElementById('compassArrow').style.transform = `rotate(${(relAngle * 180 / Math.PI)}deg)`;
+    document.getElementById('compassText').textContent = `前往：${next.name}`;
+    document.getElementById('compassDist').textContent = `直線距離約 ${dist.toFixed(1)} 公尺`;
+
+    // Find nearby interactable
+    activeTarget = null;
+    let bestD = 1.8;
+    for (const t of TABLETS) {
+      const d = Math.hypot(t.x - state.x, t.y - state.y);
+      if (d < bestD) {
+        bestD = d;
+        activeTarget = { kind: 'tablet', data: t, label: state.solved.includes(t.id) ? `[空白鍵] 查看${t.name}（密碼 ${t.digit}）` : `[空白鍵] 檢視 ${t.name}` };
+      }
+    }
+    const dd = Math.hypot(DOOR.x - state.x, DOOR.y - state.y);
+    if (dd < 1.9) {
+      activeTarget = { kind: 'door', data: DOOR, label: '[空白鍵] 開啟「第七扇門」輸入密碼' };
+    }
+
+    // Update NPCs & horror proximity effects
+    let nearestNpcDist = 99;
+    const nowSec = performance.now() / 1000;
+    for (const n of NPCS) {
+      if (n.mode === 'patrolX') {
+        n.x = n.baseX + Math.sin(nowSec * n.speed + n.phase) * n.radius;
+      }
+      const d = Math.hypot(n.x - state.x, n.y - state.y);
+      if (d < nearestNpcDist) nearestNpcDist = d;
+      if (n.cooldown > 0) n.cooldown -= dt;
+      if (d < 2.9 && n.cooldown <= 0) {
+        n.cooldown = 10.5;
+        showWhisper(`${n.name}：${n.whisper}`);
+        playTone(132, 0.35, 'sawtooth', 0.05);
+      }
+    }
+    fearLevel = Math.max(0, Math.min(1, (3.8 - nearestNpcDist) / 2.6));
+    const vig = document.getElementById('horrorVignette');
+    const gl = document.getElementById('glitchFlash');
+    if (fearLevel > 0.05) {
+      const redA = (fearLevel * 0.42).toFixed(2);
+      vig.style.background = `radial-gradient(circle at 50% 50%, transparent ${Math.round(42 - fearLevel * 18)}%, rgba(85, 8, 8, ${redA}) 78%, rgba(0,0,0,0.92) 100%)`;
+      gl.style.opacity = (Math.random() < fearLevel * 0.25) ? (fearLevel * 0.65).toFixed(2) : '0';
+      const beatInterval = Math.max(0.55, 1.35 - fearLevel * 0.7);
+      if (nowSec - lastHeartTime > beatInterval) {
+        lastHeartTime = nowSec;
+        playHeartbeat(fearLevel);
       }
     } else {
-      state.energy = Math.min(100, state.energy + dt * 0.6);
+      vig.style.background = 'radial-gradient(circle at 50% 50%, transparent 42%, rgba(0,0,0,0.78) 100%)';
+      gl.style.opacity = '0';
     }
 
-    // Update HUD
-    const zoneKey = getZoneAt(state.x, state.y);
-    const z = ZONES[zoneKey];
-    zoneTitle.textContent = z.name;
-    zoneSub.textContent = z.sub;
-    updateObjectiveAndAutoHints(dt, zoneKey);
-    energyText.textContent = `${Math.round(state.energy)}%`;
-    energyBar.style.width = `${state.energy}%`;
-    energyBar.classList.toggle('boost', state.boost);
-    clueCount.textContent = `${state.collectedClues.length}/8`;
-    contradictionCount.textContent = `${state.solvedContradictions.length}/4`;
-
-    activeInteractable = findNearestInteractable();
-    if (activeInteractable) {
-      promptBox.textContent = activeInteractable.label;
+    if (activeTarget) {
+      promptBox.textContent = activeTarget.label;
       promptBox.classList.add('show');
       reticle.classList.add('active');
     } else {
@@ -1481,189 +819,153 @@
     }
   }
 
-  // Raycaster + Sprite Renderer
   function render() {
     const w = canvas.width, h = canvas.height;
-    const z = ZONES[getZoneAt(state.x, state.y)];
-    const [fr, fg, fb] = z.fog;
-    const lightRange = state.boost ? 11.5 : 6.2;
+    // Bright, clean atmosphere
+    const ceil = ctx.createLinearGradient(0, 0, 0, h / 2);
+    ceil.addColorStop(0, '#07090f'); ceil.addColorStop(1, '#121824');
+    ctx.fillStyle = ceil; ctx.fillRect(0, 0, w, h / 2);
 
-    // Ceiling & floor gradients
-    const ceilGrad = ctx.createLinearGradient(0, 0, 0, h / 2);
-    ceilGrad.addColorStop(0, `rgb(${fr>>1},${fg>>1},${fb>>1})`);
-    ceilGrad.addColorStop(1, '#080a0f');
-    ctx.fillStyle = ceilGrad;
-    ctx.fillRect(0, 0, w, h / 2);
+    const floor = ctx.createLinearGradient(0, h / 2, 0, h);
+    floor.addColorStop(0, '#0c0f16'); floor.addColorStop(1, '#19202b');
+    ctx.fillStyle = floor; ctx.fillRect(0, h / 2, w, h / 2);
 
-    const floorGrad = ctx.createLinearGradient(0, h / 2, 0, h);
-    floorGrad.addColorStop(0, '#0a0c10');
-    floorGrad.addColorStop(1, `rgb(${Math.min(255,fr+12)},${Math.min(255,fg+10)},${Math.min(255,fb+8)})`);
-    ctx.fillStyle = floorGrad;
-    ctx.fillRect(0, h / 2, w, h / 2);
-
+    const shake = fearLevel > 0.2 ? Math.sin(performance.now() * 0.04) * fearLevel * 0.014 : 0;
+    const dirX = Math.cos(state.angle + shake), dirY = Math.sin(state.angle + shake);
     const fov = Math.PI / 3;
-    const halfFov = fov / 2;
-    const zBuffer = new Float32Array(w);
-    const dirX = Math.cos(state.angle), dirY = Math.sin(state.angle);
-    const planeX = -dirY * Math.tan(halfFov), planeY = dirX * Math.tan(halfFov);
+    const planeX = -dirY * Math.tan(fov / 2), planeY = dirX * Math.tan(fov / 2);
+    const zBuf = new Float32Array(w);
 
     for (let x = 0; x < w; x++) {
-      const camX = (2 * x / w) - 1;
-      const rdx = dirX + planeX * camX;
-      const rdy = dirY + planeY * camX;
-
+      const camX = 2 * x / w - 1;
+      const rdx = dirX + planeX * camX, rdy = dirY + planeY * camX;
       let mx = Math.floor(state.x), my = Math.floor(state.y);
-      const ddX = Math.abs(1 / (rdx || 1e-6));
-      const ddY = Math.abs(1 / (rdy || 1e-6));
-      let stepX, stepY, sideX, sideY;
-
-      if (rdx < 0) { stepX = -1; sideX = (state.x - mx) * ddX; }
-      else { stepX = 1; sideX = (mx + 1 - state.x) * ddX; }
-      if (rdy < 0) { stepY = -1; sideY = (state.y - my) * ddY; }
-      else { stepY = 1; sideY = (my + 1 - state.y) * ddY; }
+      const ddX = Math.abs(1 / (rdx || 1e-6)), ddY = Math.abs(1 / (rdy || 1e-6));
+      let sx, sy, sideX, sideY;
+      if (rdx < 0) { sx = -1; sideX = (state.x - mx) * ddX; } else { sx = 1; sideX = (mx + 1 - state.x) * ddX; }
+      if (rdy < 0) { sy = -1; sideY = (state.y - my) * ddY; } else { sy = 1; sideY = (my + 1 - state.y) * ddY; }
 
       let hit = 0, side = 0;
-      for (let i = 0; i < 42; i++) {
-        if (sideX < sideY) { sideX += ddX; mx += stepX; side = 0; }
-        else { sideY += ddY; my += stepY; side = 1; }
-        if (mx < 0 || my < 0 || mx >= MAP_W || my >= MAP_H) { hit = 1; break; }
+      for (let i = 0; i < 26; i++) {
+        if (sideX < sideY) { sideX += ddX; mx += sx; side = 0; } else { sideY += ddY; my += sy; side = 1; }
+        if (mx < 0 || my < 0 || mx >= MAP_W || my >= MAP_H) { hit = 5; break; }
         if (worldMap[my][mx] > 0) { hit = worldMap[my][mx]; break; }
       }
-
-      const perpDist = Math.max(0.08, side === 0 ? (sideX - ddX) : (sideY - ddY));
-      zBuffer[x] = perpDist;
-      const lineH = Math.floor(h / perpDist);
-      const drawStart = Math.floor(-lineH / 2 + h / 2);
-
-      let wallX = side === 0 ? state.y + perpDist * rdy : state.x + perpDist * rdx;
-      wallX -= Math.floor(wallX);
-      const texX = Math.floor(wallX * 64);
-      const tex = textures[hit] || textures[1];
-
-      ctx.drawImage(tex, texX, 0, 1, 64, x, drawStart, 1, lineH);
-
-      // Distance + side shading (lantern effect)
-      const fogAmt = Math.min(0.94, Math.pow(perpDist / lightRange, 1.35) + (side === 1 ? 0.16 : 0));
-      ctx.fillStyle = `rgba(${fr>>1},${fg>>1},${fb>>1},${fogAmt})`;
-      ctx.fillRect(x, drawStart, 1, lineH);
+      const dist = Math.max(0.1, side === 0 ? sideX - ddX : sideY - ddY);
+      zBuf[x] = dist;
+      const lineH = Math.floor(h / dist);
+      const start = Math.floor(-lineH / 2 + h / 2);
+      let wx = side === 0 ? state.y + dist * rdy : state.x + dist * rdx;
+      wx -= Math.floor(wx);
+      ctx.drawImage(textures[hit] || textures[5], Math.floor(wx * 64), 0, 1, 64, x, start, 1, lineH);
+      const shade = Math.min(0.86, dist / 10.5 + (side === 1 ? 0.18 : 0));
+      ctx.fillStyle = `rgba(12,16,24,${shade})`;
+      ctx.fillRect(x, start, 1, lineH);
     }
 
-    // Collect world markers (glowing geometric beacons — no characters)
-    const sprites = [];
-    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.004);
-    for (const c of CLUES) {
-      sprites.push({ x: c.x, y: c.y, color: state.collectedClues.includes(c.id) ? '#6fa8bc' : '#f0cf8b', kind: 'clue', s: 0.34 });
-    }
-    for (const m of MECHANISMS) {
-      sprites.push({ x: m.x, y: m.y, color: state.activatedMechs.includes(m.id) ? '#68b891' : '#e07a5f', kind: 'mech', s: 0.52 });
-    }
-    for (const cell of CELLS) {
-      if (!state.collectedCells.includes(cell.id)) {
-        sprites.push({ x: cell.x, y: cell.y, color: '#fff0be', kind: 'cell', s: 0.25 });
-      }
-    }
-    sprites.push({ x: SEVENTH_DOOR.x, y: SEVENTH_DOOR.y, color: state.activatedMechs.length === 4 ? '#68b891' : '#d6b67c', kind: 'door', s: 0.85 });
-
+    // Draw glowing tablets & Seventh Door
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.005);
+    const sprites = [
+      ...TABLETS.map(t => ({ x: t.x, y: t.y, color: state.solved.includes(t.id) ? '#68d391' : t.color, kind: 'tablet', s: 0.55 })),
+      ...NPCS.map(n => ({ x: n.x, y: n.y, color: '#140c14', kind: 'npc', s: 0.88, phase: n.phase })),
+      { x: DOOR.x, y: DOOR.y, color: state.solved.length === 4 ? '#68d391' : '#e8c782', kind: 'door', s: 0.9 }
+    ];
     sprites.sort((a, b) => Math.hypot(b.x - state.x, b.y - state.y) - Math.hypot(a.x - state.x, a.y - state.y));
-    const invDet = 1.0 / (planeX * dirY - dirX * planeY);
+    const invDet = 1 / (planeX * dirY - dirX * planeY);
 
     for (const sp of sprites) {
-      const sx = sp.x - state.x, sy = sp.y - state.y;
-      const transX = invDet * (dirY * sx - dirX * sy);
-      const transY = invDet * (-planeY * sx + planeX * sy);
-      if (transY <= 0.15) continue;
+      const rx = sp.x - state.x, ry = sp.y - state.y;
+      const tx = invDet * (dirY * rx - dirX * ry);
+      const ty = invDet * (-planeY * rx + planeX * ry);
+      if (ty <= 0.15) continue;
+      const scX = Math.floor((w / 2) * (1 + tx / ty));
+      const size = Math.abs(Math.floor((h / ty) * sp.s));
+      const cy = Math.floor(h / 2);
+      if (scX < -size || scX >= w + size) continue;
+      if (ty >= zBuf[Math.max(0, Math.min(w - 1, scX))]) continue;
 
-      const screenX = Math.floor((w / 2) * (1 + transX / transY));
-      const size = Math.abs(Math.floor((h / transY) * sp.s));
-      const centerY = Math.floor(h / 2 + (sp.kind === 'cell' ? size * 0.55 : 0));
-
-      if (screenX < -size || screenX >= w + size) continue;
-      const checkX = Math.max(0, Math.min(w - 1, screenX));
-      if (transY >= zBuffer[checkX]) continue;
-
-      const alpha = Math.max(0.15, Math.min(1, 1 - transY / (lightRange * 1.15)));
       ctx.save();
-      ctx.globalAlpha = alpha * (0.78 + pulse * 0.22);
-
-      if (sp.kind === 'clue') {
+      ctx.globalAlpha = 0.8 + pulse * 0.2;
+      if (sp.kind === 'tablet') {
         ctx.fillStyle = sp.color;
         ctx.beginPath();
-        ctx.moveTo(screenX, centerY - size * 0.6);
-        ctx.lineTo(screenX + size * 0.35, centerY);
-        ctx.lineTo(screenX, centerY + size * 0.6);
-        ctx.lineTo(screenX - size * 0.35, centerY);
+        ctx.moveTo(scX, cy - size * 0.55);
+        ctx.lineTo(scX + size * 0.34, cy);
+        ctx.lineTo(scX, cy + size * 0.55);
+        ctx.lineTo(scX - size * 0.34, cy);
+        ctx.closePath(); ctx.fill();
+      } else if (sp.kind === 'npc') {
+        const floatY = cy + Math.sin(performance.now() * 0.003 + (sp.phase || 0)) * (size * 0.05);
+        // Dark cloaked silhouette
+        ctx.globalAlpha = 0.86;
+        ctx.fillStyle = '#07050a';
+        ctx.beginPath();
+        ctx.ellipse(scX, floatY - size * 0.28, size * 0.17, size * 0.21, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(scX - size * 0.28, floatY + size * 0.55);
+        ctx.lineTo(scX - size * 0.16, floatY - size * 0.12);
+        ctx.lineTo(scX + size * 0.16, floatY - size * 0.12);
+        ctx.lineTo(scX + size * 0.28, floatY + size * 0.55);
         ctx.closePath();
         ctx.fill();
-      } else if (sp.kind === 'mech') {
-        ctx.strokeStyle = sp.color;
-        ctx.lineWidth = Math.max(2, size * 0.09);
-        ctx.strokeRect(screenX - size * 0.4, centerY - size * 0.4, size * 0.8, size * 0.8);
-        ctx.fillStyle = sp.color;
-        ctx.beginPath();
-        ctx.arc(screenX, centerY, size * 0.16, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (sp.kind === 'cell') {
-        ctx.fillStyle = sp.color;
-        ctx.fillRect(screenX - size * 0.25, centerY - size * 0.4, size * 0.5, size * 0.8);
-      } else if (sp.kind === 'door') {
-        ctx.fillStyle = '#18141c';
-        ctx.fillRect(screenX - size * 0.42, centerY - size * 0.65, size * 0.84, size * 1.3);
-        ctx.strokeStyle = sp.color;
-        ctx.lineWidth = Math.max(2, size * 0.06);
-        ctx.strokeRect(screenX - size * 0.42, centerY - size * 0.65, size * 0.84, size * 1.3);
-        ctx.beginPath();
-        ctx.arc(screenX, centerY - size * 0.1, size * 0.14, 0, Math.PI * 2);
+        // Faint eerie aura
+        ctx.strokeStyle = 'rgba(180, 45, 45, 0.32)';
+        ctx.lineWidth = Math.max(1, size * 0.03);
         ctx.stroke();
+        // Glowing pinpoint eyes
+        ctx.fillStyle = '#ff6b6b';
+        ctx.globalAlpha = 0.72 + pulse * 0.28;
+        ctx.beginPath();
+        ctx.arc(scX - size * 0.06, floatY - size * 0.3, Math.max(1.5, size * 0.028), 0, Math.PI * 2);
+        ctx.arc(scX + size * 0.06, floatY - size * 0.3, Math.max(1.5, size * 0.028), 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = '#1d1824';
+        ctx.fillRect(scX - size * 0.42, cy - size * 0.65, size * 0.84, size * 1.3);
+        ctx.strokeStyle = sp.color; ctx.lineWidth = Math.max(2, size * 0.07);
+        ctx.strokeRect(scX - size * 0.42, cy - size * 0.65, size * 0.84, size * 1.3);
+        ctx.beginPath(); ctx.arc(scX, cy, size * 0.16, 0, Math.PI * 2); ctx.stroke();
       }
       ctx.restore();
     }
 
-    renderMinimap();
-  }
-
-  function renderMinimap() {
+    // Minimap
     const s = minimap.width / MAP_W;
-    mctx.fillStyle = '#070a0f';
-    mctx.fillRect(0, 0, minimap.width, minimap.height);
+    mctx.fillStyle = '#0d131d'; mctx.fillRect(0, 0, minimap.width, minimap.height);
     for (let y = 0; y < MAP_H; y++) {
       for (let x = 0; x < MAP_W; x++) {
         const v = worldMap[y][x];
         if (v > 0) {
-          mctx.fillStyle = v === 1 ? '#364152' : v === 2 ? '#5c4632' : v === 3 ? '#3b4f44' : v === 4 ? '#2e515c' : '#4f4259';
+          mctx.fillStyle = v === 1 ? '#3b5575' : v === 2 ? '#6e5134' : v === 3 ? '#3a5e4b' : v === 4 ? '#2d5a63' : '#4c4559';
           mctx.fillRect(x * s, y * s, s - 0.5, s - 0.5);
         }
       }
     }
-    // Markers
-    CLUES.forEach(c => {
-      mctx.fillStyle = state.collectedClues.includes(c.id) ? '#6fa8bc' : '#f0cf8b';
-      mctx.fillRect(c.x * s - 2, c.y * s - 2, 4, 4);
+    const next = getNextTarget();
+    TABLETS.forEach(t => {
+      mctx.fillStyle = state.solved.includes(t.id) ? '#68d391' : t.color;
+      mctx.beginPath(); mctx.arc(t.x * s, t.y * s, t.id === next.id ? 5 : 3.5, 0, Math.PI * 2); mctx.fill();
     });
-    MECHANISMS.forEach(m => {
-      mctx.fillStyle = state.activatedMechs.includes(m.id) ? '#68b891' : '#e07a5f';
-      mctx.beginPath(); mctx.arc(m.x * s, m.y * s, 3, 0, Math.PI * 2); mctx.fill();
+    NPCS.forEach(n => {
+      mctx.fillStyle = 'rgba(240, 80, 80, 0.85)';
+      mctx.beginPath(); mctx.arc(n.x * s, n.y * s, 3, 0, Math.PI * 2); mctx.fill();
     });
-    // Door
-    mctx.fillStyle = '#d6b67c';
-    mctx.fillRect(SEVENTH_DOOR.x * s - 3, SEVENTH_DOOR.y * s - 3, 6, 6);
-
+    mctx.fillStyle = '#e8c782';
+    mctx.fillRect(DOOR.x * s - 4, DOOR.y * s - 4, 8, 8);
     // Player
     mctx.fillStyle = '#fff';
-    mctx.beginPath(); mctx.arc(state.x * s, state.y * s, 3, 0, Math.PI * 2); mctx.fill();
-    mctx.strokeStyle = '#f0cf8b'; mctx.lineWidth = 1.5;
-    mctx.beginPath();
-    mctx.moveTo(state.x * s, state.y * s);
+    mctx.beginPath(); mctx.arc(state.x * s, state.y * s, 3.5, 0, Math.PI * 2); mctx.fill();
+    mctx.strokeStyle = '#e8c782'; mctx.lineWidth = 2;
+    mctx.beginPath(); mctx.moveTo(state.x * s, state.y * s);
     mctx.lineTo((state.x + Math.cos(state.angle) * 1.4) * s, (state.y + Math.sin(state.angle) * 1.4) * s);
     mctx.stroke();
   }
 
-  let lastTime = performance.now();
+  let last = performance.now();
   function loop(now) {
-    const dt = Math.min(0.05, (now - lastTime) / 1000);
-    lastTime = now;
-    update(dt);
-    render();
-    requestAnimationFrame(loop);
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    update(dt); render(); requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
 })();
