@@ -7,7 +7,7 @@
 <style>
   :root {
     --bg: #0c1018;
-    --panel: rgba(14, 19, 28, 0.92);
+    --panel: rgba(14, 19, 28, 0.94);
     --border: rgba(214, 182, 124, 0.45);
     --gold: #e8c782;
     --text: #f0ebe0;
@@ -24,14 +24,117 @@
   }
   #gameCanvas {
     display: block; width: 100vw; height: 100vh;
-    cursor: crosshair; image-rendering: pixelated; filter: brightness(0.62) contrast(1.18) saturate(0.72);
+    cursor: crosshair; image-rendering: pixelated;
+    filter: brightness(1.02) contrast(1.04) saturate(0.95);
+  }
+
+  /* All visual effect overlays strictly use pointer-events: none */
+  #flashlightMask {
+    position: fixed; inset: 0; pointer-events: none; z-index: 11;
+    background: radial-gradient(circle at 50% 50%,
+      rgba(0,0,0,0) 0%,
+      rgba(0,0,0,0) 40%,
+      rgba(0,0,0,0.18) 62%,
+      rgba(0,0,0,0.52) 84%,
+      rgba(0,0,0,0.82) 100%);
+    opacity: 0.04;
+    transition: opacity 0.1s linear;
+  }
+  #horrorVignette {
+    position: fixed; inset: 0; pointer-events: none; z-index: 12;
+    background: radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 52%, rgba(0,0,0,0.22) 86%, rgba(0,0,0,0.42) 100%);
+    opacity: 0.12;
+    animation: edgePulse 3.6s ease-in-out infinite;
+  }
+  #edgeFlash {
+    position: fixed; inset: 0; pointer-events: none; z-index: 13;
+    box-shadow: inset 0 0 95px 32px rgba(120, 0, 0, 0.55);
+    opacity: 0; transition: opacity 0.12s linear;
+  }
+  #blackoutFlash {
+    position: fixed; inset: 0; pointer-events: none; z-index: 14;
+    background: #000; opacity: 0;
+  }
+  #glitchFlash {
+    position: fixed; inset: 0; pointer-events: none; z-index: 15;
+    background: repeating-linear-gradient(
+      0deg, rgba(160, 20, 20, 0.08) 0px, rgba(160, 20, 20, 0.08) 2px,
+      transparent 2px, transparent 5px
+    );
+    opacity: 0; transition: opacity 0.08s linear;
+  }
+  #staticNoise {
+    position: fixed; inset: 0; pointer-events: none; z-index: 16;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px,
+      rgba(0,0,0,0.06) 1px, rgba(0,0,0,0.06) 3px
+    );
+    opacity: 0.02;
+    transition: opacity 0.12s linear;
+  }
+  #reticle {
+    position: fixed; left: 50%; top: 50%; width: 8px; height: 8px;
+    margin: -4px 0 0 -4px; border-radius: 50%;
+    background: rgba(232, 199, 130, 0.65); pointer-events: none;
+    transition: transform 0.12s ease; z-index: 17;
+  }
+  #reticle.active {
+    transform: scale(1.8); background: #fff3cf;
+    box-shadow: 0 0 12px rgba(255, 243, 207, 0.9);
+  }
+  #npcWhisper {
+    position: fixed; left: 50%; bottom: 146px; transform: translateX(-50%);
+    color: #e8b4b4; font-size: 14px; letter-spacing: 2px;
+    text-shadow: 0 0 12px rgba(200, 40, 40, 0.9), 0 2px 6px #000;
+    pointer-events: none; opacity: 0; transition: opacity 0.35s ease;
+    z-index: 18; text-align: center; max-width: 85vw; font-style: italic;
+  }
+  #npcWhisper.show { opacity: 1; }
+  #promptBox {
+    position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%);
+    background: rgba(12, 16, 24, 0.94); border: 1px solid var(--gold);
+    color: var(--gold); padding: 10px 20px; border-radius: 8px;
+    font-size: 15px; letter-spacing: 1px; pointer-events: none;
+    opacity: 0; transition: opacity 0.18s ease;
+    box-shadow: 0 8px 26px rgba(0,0,0,0.6); z-index: 20;
+  }
+  #promptBox.show { opacity: 1; }
+  #toast {
+    position: fixed; left: 50%; top: 122px; transform: translateX(-50%);
+    background: rgba(12, 16, 24, 0.95); border: 1px solid var(--cyan);
+    color: #eaf8fc; padding: 10px 22px; border-radius: 8px;
+    font-size: 14px; pointer-events: none; opacity: 0;
+    transition: opacity 0.25s ease; max-width: 82vw; text-align: center;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.6); z-index: 25;
+  }
+  #toast.show { opacity: 1; }
+  #flashBurstOverlay {
+    position: fixed; inset: 0; pointer-events: none; z-index: 24;
+    background: radial-gradient(circle at 50% 50%,
+      rgba(255, 252, 224, 0.95) 0%,
+      rgba(232, 199, 130, 0.85) 45%,
+      rgba(127, 212, 230, 0.45) 100%);
+    opacity: 0; transition: opacity 0.45s ease-out;
+  }
+  #jumpscareOverlay {
+    position: fixed; inset: 0; z-index: 90; display: none;
+    align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 45%, #3a0000 0%, #050000 68%, #000 100%);
+    pointer-events: none;
+  }
+  #jumpscareOverlay.show { display: flex; }
+  .js-face {
+    width: min(72vw, 440px); height: min(72vh, 440px);
+    animation: jsFlash 0.11s steps(2) infinite;
+    filter: drop-shadow(0 0 36px rgba(255, 0, 0, 0.9));
   }
 
   /* HUD */
   .hud {
     position: fixed; inset: 0; pointer-events: none;
     display: flex; flex-direction: column; justify-content: space-between;
-    padding: 16px 20px;
+    padding: 16px 20px; z-index: 19;
   }
   .top-bar, .bottom-bar {
     display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
@@ -39,7 +142,7 @@
   .bottom-bar { align-items: flex-end; }
   .pill {
     pointer-events: auto;
-    background: rgba(10, 14, 22, 0.82);
+    background: rgba(10, 14, 22, 0.84);
     border: 1px solid var(--border);
     padding: 10px 14px; border-radius: 8px;
     backdrop-filter: blur(5px);
@@ -48,25 +151,22 @@
   .zone-title { font-size: 16px; color: var(--gold); font-weight: 700; letter-spacing: 2px; }
   .zone-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
 
-  /* Compass Guide */
-  .compass-pill {
-    text-align: center; min-width: 240px;
-  }
+  .compass-pill { text-align: center; min-width: 256px; }
+  .compass-dim { opacity: 0.92; }
   .compass-arrow {
-    display: inline-block; font-size: 20px; color: var(--gold);
+    display: inline-block; font-size: 18px; color: var(--gold);
     margin-right: 6px; transition: transform 0.1s linear;
   }
   .compass-text { font-size: 13px; color: #fff; letter-spacing: 0.6px; }
   .compass-dist { font-size: 11.5px; color: var(--cyan); margin-top: 2px; }
 
-  /* Code Slots */
   .code-bar { display: flex; gap: 6px; margin-top: 6px; justify-content: center; }
   .code-slot {
-    width: 34px; height: 40px;
+    width: 32px; height: 38px;
     border: 1px solid var(--border); border-radius: 6px;
     background: rgba(0,0,0,0.45);
     display: flex; align-items: center; justify-content: center;
-    font-size: 20px; font-weight: 700; color: var(--muted);
+    font-size: 19px; font-weight: 700; color: var(--muted);
   }
   .code-slot.found {
     color: var(--gold); border-color: var(--gold);
@@ -74,66 +174,101 @@
     box-shadow: 0 0 10px rgba(232,199,130,0.25);
   }
 
+  .stats-row {
+    display: flex; align-items: center; gap: 10px; margin-top: 6px; justify-content: flex-end;
+    font-size: 12px; color: var(--muted);
+  }
+  .eyes-lives { display: inline-flex; gap: 5px; align-items: center; }
+  .life-eye {
+    width: 16px; height: 10px; border-radius: 50%;
+    background: radial-gradient(circle, #ffd6d6 0%, #ff3b3b 55%, #5c0000 100%);
+    box-shadow: 0 0 8px rgba(255,40,40,0.7);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  .life-eye.lost {
+    background: #2b2424; box-shadow: none; opacity: 0.35; transform: scale(0.8);
+  }
+  .stamina-wrap {
+    width: 160px; height: 7px; background: rgba(255,255,255,0.1);
+    border-radius: 4px; overflow: hidden; border: 1px solid rgba(255,255,255,0.18);
+    margin-top: 5px;
+  }
+  .stamina-fill {
+    height: 100%; width: 100%;
+    background: linear-gradient(90deg, #e8c782, #7fd4e6);
+    transition: width 0.08s linear;
+  }
+  .stamina-fill.low { background: linear-gradient(90deg, #ff5555, #e89b72); }
+
   .hud-btns { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; justify-content: flex-end; }
   button {
     font-family: inherit; cursor: pointer;
-    background: rgba(232, 199, 130, 0.12);
+    background: rgba(232, 199, 130, 0.14);
     color: var(--gold); border: 1px solid var(--border);
     padding: 6px 12px; border-radius: 6px; font-size: 12.5px;
     transition: all 0.15s ease;
   }
-  button:hover { background: rgba(232, 199, 130, 0.28); border-color: var(--gold); }
+  button:hover { background: rgba(232, 199, 130, 0.3); border-color: var(--gold); }
   button.primary {
-    background: rgba(232, 199, 130, 0.26); border-color: var(--gold);
-    font-size: 15px; padding: 10px 24px; font-weight: 700;
+    background: rgba(232, 199, 130, 0.28); border-color: var(--gold);
+    font-size: 15px; padding: 10px 26px; font-weight: 700;
   }
-  button.primary:hover { background: rgba(232, 199, 130, 0.42); }
+  button.primary:hover { background: rgba(232, 199, 130, 0.45); }
+  button.skill-btn {
+    border-color: var(--cyan); color: var(--cyan);
+    background: rgba(127, 212, 230, 0.14); font-weight: 700;
+  }
+  button.skill-btn:hover { background: rgba(127, 212, 230, 0.32); }
+  button.skill-btn.cooldown {
+    border-color: rgba(163, 177, 198, 0.35); color: var(--muted); background: rgba(0,0,0,0.3);
+  }
+  button.danger-btn {
+    background: rgba(180, 25, 25, 0.28); border-color: #d94a4a; color: #ffd4d4;
+    font-size: 15px; padding: 10px 22px; font-weight: 700;
+  }
+  button.danger-btn:hover { background: rgba(210, 35, 35, 0.48); border-color: #ff7070; }
 
   .controls-hint { font-size: 12px; color: var(--muted); line-height: 1.6; }
   .controls-hint b { color: var(--gold); }
   .minimap-wrap {
     pointer-events: auto;
-    background: rgba(10, 14, 22, 0.85);
+    background: rgba(10, 14, 22, 0.88);
     border: 1px solid var(--border);
     padding: 6px; border-radius: 8px;
   }
   #minimap { display: block; width: 156px; height: 156px; border-radius: 4px; }
 
-  #reticle {
-    position: fixed; left: 50%; top: 50%; width: 8px; height: 8px;
-    margin: -4px 0 0 -4px; border-radius: 50%;
-    background: rgba(232, 199, 130, 0.65); pointer-events: none;
-    transition: transform 0.12s ease;
-  }
-  #reticle.active {
-    transform: scale(1.8); background: #fff3cf;
-    box-shadow: 0 0 12px rgba(255, 243, 207, 0.9);
-  }
-  #promptBox {
-    position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%);
-    background: rgba(12, 16, 24, 0.94); border: 1px solid var(--gold);
-    color: var(--gold); padding: 10px 20px; border-radius: 8px;
-    font-size: 15px; letter-spacing: 1px; pointer-events: none;
-    opacity: 0; transition: opacity 0.18s ease;
-    box-shadow: 0 8px 26px rgba(0,0,0,0.6);
-  }
-  #promptBox.show { opacity: 1; }
-  #toast {
-    position: fixed; left: 50%; top: 108px; transform: translateX(-50%);
-    background: rgba(12, 16, 24, 0.95); border: 1px solid var(--cyan);
-    color: #eaf8fc; padding: 10px 22px; border-radius: 8px;
-    font-size: 14px; pointer-events: none; opacity: 0;
-    transition: opacity 0.25s ease; max-width: 82vw; text-align: center;
-    box-shadow: 0 8px 28px rgba(0,0,0,0.6); z-index: 20;
-  }
-  #toast.show { opacity: 1; }
-
-  /* Overlays */
+  /* Overlays & Modals */
   .overlay {
     position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
-    background: rgba(6, 9, 14, 0.8); backdrop-filter: blur(6px); z-index: 30; padding: 20px;
+    background: rgba(6, 9, 14, 0.84); backdrop-filter: blur(6px); z-index: 40; padding: 20px;
   }
   .overlay.show { display: flex; }
+
+  /* Title Screen guaranteed highest clickable layer */
+  #titleScreen {
+    z-index: 1000;
+    pointer-events: auto;
+  }
+  .title-card {
+    position: relative; z-index: 1001; pointer-events: auto;
+    max-width: 580px; width: 95vw; text-align: center; padding: 34px 28px;
+    border: 1px solid var(--border); border-radius: 10px;
+    background: rgba(12, 16, 24, 0.96);
+    box-shadow: 0 24px 70px rgba(0,0,0,0.85);
+  }
+  #btnStart, #btnContinue, #btnReset {
+    position: relative; z-index: 1001; pointer-events: auto; cursor: pointer;
+  }
+  .title-card h1 { margin: 0 0 8px; font-size: 30px; letter-spacing: 4px; color: var(--gold); }
+  .title-card .tag { color: var(--cyan); font-size: 12.5px; letter-spacing: 1.5px; margin-bottom: 18px; }
+  .simple-steps {
+    text-align: left; background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1); border-radius: 8px;
+    padding: 14px 18px; margin-bottom: 22px; font-size: 13.5px; line-height: 1.85;
+  }
+  .simple-steps b { color: var(--gold); }
+
   .modal {
     width: min(600px, 95vw); max-height: 88vh; overflow-y: auto;
     background: var(--panel); border: 1px solid var(--border);
@@ -146,32 +281,15 @@
   .modal-header h2 { margin: 0; font-size: 19px; color: var(--gold); letter-spacing: 1.5px; }
   .modal-body { padding: 22px; line-height: 1.8; font-size: 14.5px; }
 
-  .title-card { position: relative; z-index: 31; pointer-events: auto;
-    max-width: 560px; text-align: center; padding: 38px 32px;
-    border: 1px solid var(--border); border-radius: 10px;
-    background: rgba(12, 16, 24, 0.94);
-    box-shadow: 0 24px 70px rgba(0,0,0,0.8);
+  .riddle-input-row { display: flex; gap: 10px; margin-top: 14px; align-items: center; }
+  .riddle-input {
+    width: 96px; font-size: 22px; text-align: center; letter-spacing: 4px;
+    background: rgba(0,0,0,0.6); color: var(--gold);
+    border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px;
+    font-family: inherit; outline: none;
   }
-  .title-card h1 { margin: 0 0 10px; font-size: 32px; letter-spacing: 4px; color: var(--gold); }
-  .title-card .tag { color: var(--cyan); font-size: 13px; letter-spacing: 2px; margin-bottom: 20px; }
-  .simple-steps {
-    text-align: left; background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(255,255,255,0.1); border-radius: 8px;
-    padding: 14px 18px; margin-bottom: 22px; font-size: 13.5px; line-height: 1.85;
-  }
-  .simple-steps b { color: var(--gold); }
+  .riddle-input:focus { border-color: var(--gold); box-shadow: 0 0 10px rgba(232,199,130,0.3); }
 
-  /* Mini Riddle Choices */
-  .choice-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
-  .choice-btn {
-    width: 100%; text-align: left; padding: 12px 16px;
-    font-size: 14.5px; color: var(--text);
-    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.18);
-    border-radius: 8px;
-  }
-  .choice-btn:hover { background: rgba(232,199,130,0.18); border-color: var(--gold); color: var(--gold); }
-
-  /* Keypad */
   .keypad-box { display: flex; flex-direction: column; align-items: center; gap: 14px; }
   .keypad-display {
     font-size: 32px; letter-spacing: 12px; color: var(--gold);
@@ -181,42 +299,17 @@
   .keypad-grid { display: grid; grid-template-columns: repeat(3, 68px); gap: 10px; }
   .keypad-grid button { height: 52px; font-size: 18px; font-weight: 700; }
 
-  /* Horror atmosphere overlays */
-  #horrorVignette {
-    position: fixed; inset: 0; pointer-events: none; z-index: 12;
-    background: radial-gradient(circle at 50% 50%, rgba(0,0,0,0.14) 30%, rgba(0,0,0,0.88) 78%, rgba(0,0,0,0.98) 100%);
-    animation: edgePulse 3.6s ease-in-out infinite;
-  }
-  #edgeFlash {
-    position: fixed; inset: 0; pointer-events: none; z-index: 13;
-    box-shadow: inset 0 0 110px 45px rgba(0,0,0,0.95);
-    opacity: 0;
-    transition: opacity 0.12s linear;
-  }
-  @keyframes edgePulse {
-    0%, 100% { opacity: 0.72; }
-    50% { opacity: 1; }
-  }
-  @keyframes eyeBlink {
-    0%, 88%, 100% { transform: scaleY(1); }
-    92% { transform: scaleY(0.08); }
-  }
-  @keyframes textGlitch {
-    0%, 92%, 100% { text-shadow: 0 0 18px rgba(220,30,30,0.9); transform: translate(0,0); }
-    94% { text-shadow: -3px 0 #ff2b2b, 3px 0 #44ffff; transform: translate(2px,-1px); }
-    96% { text-shadow: 2px 0 #ff2b2b, -2px 0 #880000; transform: translate(-2px,1px); }
-  }
-  #horrorEndingOverlay {
-    position: fixed; inset: 0; z-index: 50; display: none;
+  /* Endings */
+  #horrorEndingOverlay, #finalCurtain, #gameOverOverlay {
+    position: fixed; inset: 0; z-index: 80; display: none;
     flex-direction: column; align-items: center; justify-content: center;
     background: radial-gradient(circle at 50% 42%, #1d0507 0%, #060203 65%, #000 100%);
     color: #f3d7d7; text-align: center; padding: 28px;
   }
-  #horrorEndingOverlay.show { display: flex; }
-  .abyss-eyes {
-    display: flex; gap: 68px; margin-bottom: 26px;
-    animation: eyeBlink 4.2s infinite;
-  }
+  #finalCurtain { background: #020203; color: #b8b0a8; z-index: 85; }
+  #horrorEndingOverlay.show, #finalCurtain.show, #gameOverOverlay.show { display: flex; }
+
+  .abyss-eyes { display: flex; gap: 68px; margin-bottom: 26px; animation: eyeBlink 4.2s infinite; }
   .abyss-eye {
     width: 64px; height: 28px;
     background: radial-gradient(circle at 50% 50%, #ffecec 0%, #ff2a2a 48%, #520000 100%);
@@ -237,150 +330,64 @@
     max-width: 540px; font-size: 15px; line-height: 1.95;
     color: #d9b8b8; margin: 0 0 28px;
   }
-  .horror-actions {
-    display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
-  }
-  button.danger-btn {
-    background: rgba(180, 25, 25, 0.28); border-color: #d94a4a; color: #ffd4d4;
-    font-size: 15px; padding: 10px 22px; font-weight: 700;
-  }
-  button.danger-btn:hover { background: rgba(210, 35, 35, 0.48); border-color: #ff7070; }
-  #finalCurtain {
-    position: fixed; inset: 0; z-index: 60; display: none;
-    flex-direction: column; align-items: center; justify-content: center;
-    background: #020203; color: #b8b0a8; text-align: center; padding: 24px;
-  }
-  #finalCurtain.show { display: flex; }
-  #npcWhisper {
-    position: fixed; left: 50%; bottom: 146px; transform: translateX(-50%);
-    color: #e8b4b4; font-size: 14px; letter-spacing: 2px;
-    text-shadow: 0 0 12px rgba(200, 40, 40, 0.9), 0 2px 6px #000;
-    pointer-events: none; opacity: 0; transition: opacity 0.35s ease;
-    z-index: 18; text-align: center; max-width: 85vw;
-    font-style: italic;
-  }
-  #npcWhisper.show { opacity: 1; }
-  #glitchFlash {
-    position: fixed; inset: 0; pointer-events: none; z-index: 15;
-    background: repeating-linear-gradient(
-      0deg, rgba(160, 20, 20, 0.08) 0px, rgba(160, 20, 20, 0.08) 2px,
-      transparent 2px, transparent 5px
-    );
-    opacity: 0; transition: opacity 0.08s linear;
-  }
+  .horror-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
 
-  .stats-row {
-    display: flex; align-items: center; gap: 10px; margin-top: 6px; justify-content: flex-end;
-    font-size: 12px; color: var(--muted);
-  }
-  .eyes-lives { display: inline-flex; gap: 5px; align-items: center; }
-  .life-eye {
-    width: 16px; height: 10px; border-radius: 50%;
-    background: radial-gradient(circle, #ffd6d6 0%, #ff3b3b 55%, #5c0000 100%);
-    box-shadow: 0 0 8px rgba(255,40,40,0.7);
-    transition: opacity 0.25s ease, transform 0.25s ease;
-  }
-  .life-eye.lost {
-    background: #2b2424; box-shadow: none; opacity: 0.35; transform: scale(0.8);
-  }
-  .stamina-wrap {
-    width: 140px; height: 7px; background: rgba(255,255,255,0.1);
-    border-radius: 4px; overflow: hidden; border: 1px solid rgba(255,255,255,0.18);
-    margin-top: 5px;
-  }
-  .stamina-fill {
-    height: 100%; width: 100%;
-    background: linear-gradient(90deg, #e8c782, #7fd4e6);
-    transition: width 0.08s linear;
-  }
-  .stamina-fill.low { background: linear-gradient(90deg, #ff5555, #e89b72); }
-  .riddle-input-row { display: flex; gap: 10px; margin-top: 14px; align-items: center; }
-  .riddle-input {
-    width: 96px; font-size: 22px; text-align: center; letter-spacing: 4px;
-    background: rgba(0,0,0,0.6); color: var(--gold);
-    border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px;
-    font-family: inherit; outline: none;
-  }
-  .riddle-input:focus { border-color: var(--gold); box-shadow: 0 0 10px rgba(232,199,130,0.3); }
-  #gameOverOverlay {
-    position: fixed; inset: 0; z-index: 55; display: none;
-    flex-direction: column; align-items: center; justify-content: center;
-    background: radial-gradient(circle at 50% 45%, #240406 0%, #050102 70%, #000 100%);
-    color: #f3d7d7; text-align: center; padding: 28px;
-  }
-  #gameOverOverlay.show { display: flex; }
-  .compass-dim { opacity: 0.48; }
-
-
-  #flashlightMask {
-    position: fixed; inset: 0; pointer-events: none; z-index: 11;
-    background: radial-gradient(circle at 50% 50%,
-      rgba(0,0,0,0.02) 0%,
-      rgba(0,0,0,0.28) 22%,
-      rgba(0,0,0,0.72) 44%,
-      rgba(0,0,0,0.93) 68%,
-      rgba(0,0,0,0.99) 100%);
-    transition: opacity 0.08s linear;
-  }
-  #blackoutFlash {
-    position: fixed; inset: 0; pointer-events: none; z-index: 14;
-    background: #000; opacity: 0;
-  }
-  #jumpscareOverlay {
-    position: fixed; inset: 0; z-index: 70; display: none;
-    align-items: center; justify-content: center;
-    background: radial-gradient(circle at 50% 45%, #3a0000 0%, #050000 68%, #000 100%);
-    pointer-events: none;
-  }
-  #jumpscareOverlay.show { display: flex; }
-  .js-face {
-    width: min(72vw, 440px); height: min(72vh, 440px);
-    animation: jsFlash 0.11s steps(2) infinite;
-    filter: drop-shadow(0 0 36px rgba(255, 0, 0, 0.9));
+  @keyframes edgePulse { 0%, 100% { opacity: 0.72; } 50% { opacity: 1; } }
+  @keyframes eyeBlink { 0%, 88%, 100% { transform: scaleY(1); } 92% { transform: scaleY(0.08); } }
+  @keyframes textGlitch {
+    0%, 92%, 100% { text-shadow: 0 0 18px rgba(220,30,30,0.9); transform: translate(0,0); }
+    94% { text-shadow: -3px 0 #ff2b2b, 3px 0 #44ffff; transform: translate(2px,-1px); }
+    96% { text-shadow: 2px 0 #ff2b2b, -2px 0 #880000; transform: translate(-2px,1px); }
   }
   @keyframes jsFlash {
     0% { transform: scale(1.08) translate(-3px, 2px); opacity: 1; }
     50% { transform: scale(1.16) translate(4px, -2px); opacity: 0.92; }
     100% { transform: scale(1.05) translate(-2px, -3px); opacity: 1; }
   }
-  #staticNoise {
-    position: fixed; inset: 0; pointer-events: none; z-index: 16;
-    background: repeating-linear-gradient(
-      0deg,
-      rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px,
-      rgba(0,0,0,0.08) 1px, rgba(0,0,0,0.08) 3px
-    );
-    opacity: 0.25;
+  @keyframes timerPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.72; transform: scale(1.04); }
   }
+  .timer-urgent { animation: timerPulse 0.9s infinite; }
 
+  @media (max-width: 680px) {
+    .hud { padding: 10px; }
+    .compass-pill { min-width: 190px; padding: 8px 10px; }
+    .code-slot { width: 26px; height: 32px; font-size: 16px; }
+    #minimap { width: 120px; height: 120px; }
+  }
 </style>
 </head>
 <body>
 <canvas id="gameCanvas"></canvas>
-<div id="reticle"></div>
-<div id="promptBox"></div>
-<div id="toast"></div>
 <div id="flashlightMask"></div>
 <div id="horrorVignette"></div>
-<div id="blackoutFlash"></div>
-<div id="staticNoise"></div>
 <div id="edgeFlash"></div>
+<div id="blackoutFlash"></div>
 <div id="glitchFlash"></div>
+<div id="staticNoise"></div>
+<div id="reticle"></div>
 <div id="npcWhisper"></div>
+<div id="promptBox"></div>
+<div id="toast"></div>
+<div id="flashBurstOverlay"></div>
 
+<!-- HUD -->
 <div class="hud">
   <div class="top-bar">
     <div class="pill">
       <div class="zone-title" id="zoneTitle">中央大廳</div>
-      <div class="zone-sub" id="zoneSub">跟著上方金色箭頭走即可</div>
+      <div class="zone-sub" id="zoneSub">四座房間分別藏著 1 位數密碼</div>
     </div>
 
     <div class="pill compass-pill compass-dim" id="compassPill">
+      <div id="stageTimer" style="font-size:15px;color:#7fd4e6;font-weight:700;letter-spacing:1.5px;margin-bottom:4px;border-bottom:1px solid rgba(255,255,255,0.12);padding-bottom:3px;">通關倒數：05:00</div>
       <div>
         <span class="compass-arrow" id="compassArrow">◎</span>
         <span class="compass-text" id="compassText">四座石碑位置已隱藏</span>
       </div>
-      <div class="compass-dist" id="compassDist">依房色自行探索｜按 H 感應一次</div>
+      <div class="compass-dist" id="compassDist">依牆色自行探索｜按 H 感應方向</div>
+      <div id="stalkerTimer" style="font-size:12px;color:#68d391;margin-top:4px;font-weight:700;letter-spacing:0.5px;">安全期倒數：30 秒（徘徊者尚未出現）</div>
     </div>
 
     <div class="pill" style="text-align:right;">
@@ -397,12 +404,15 @@
           <span class="life-eye"></span>
           <span class="life-eye"></span>
           <span class="life-eye"></span>
+          <span class="life-eye"></span>
+          <span class="life-eye"></span>
         </span>
       </div>
       <div class="hud-btns">
-        <button id="btnHelp">感應 (H)</button>
-        <button id="btnAudio">音效: 開</button>
-        <button id="btnSave">存檔</button>
+        <button id="btnRepel" class="skill-btn" type="button">強光驅離 (F)</button>
+        <button id="btnHelp" type="button">感應 (H)</button>
+        <button id="btnAudio" type="button">音效: 開</button>
+        <button id="btnSave" type="button">存檔</button>
       </div>
     </div>
   </div>
@@ -410,30 +420,34 @@
   <div class="bottom-bar">
     <div class="pill controls-hint">
       <b>WASD / 方向鍵</b> 移動　<b>Shift</b> 衝刺　<b>Q / E 或 滑鼠拖曳</b> 轉向<br/>
-      <b>空白鍵 / Enter / 點擊</b> 互動　<b>H</b> 消耗微弱感應顯示方向
+      <b>空白鍵 / Enter / 點擊</b> 互動　<b>H</b> 感應方向　<b style="color:var(--cyan);">F 強光驅離（定身 5 秒）</b>
       <div class="stamina-wrap"><div class="stamina-fill" id="staminaFill"></div></div>
     </div>
     <div class="minimap-wrap">
       <canvas id="minimap" width="156" height="156"></canvas>
+      <div style="font-size:10.5px;color:#cbd5e1;text-align:center;margin-top:4px;letter-spacing:0.3px;">
+        <span style="color:#fff;">●</span> 你　<span style="color:#ff4444;">●</span> 徘徊者　<span style="color:#e8c782;">■</span> 第七扇門
+      </div>
     </div>
   </div>
 </div>
 
-<!-- Title Screen -->
+<!-- Title Screen (highest z-index, guaranteed clickable) -->
 <div class="overlay show" id="titleScreen">
   <div class="title-card">
     <h1>無人之境：第七扇門</h1>
-    <div class="tag">偽 3D 深淵驚悚版 ・ 手電筒視野 ・ 突臉驚嚇 ・ 持續低頻音效</div>
+    <div class="tag">偽 3D 深淵驚悚版 ・ 全地圖尋路進房 ・ 強光驅離 ・ 限時逃脫</div>
     <div class="simple-steps">
-      <b>規則與挑戰（硬核難度）：</b><br/>
-      1. 設施共有四個角落房間（<b>藍星辰・琥珀鐘擺・翠綠檔案・青潮汐</b>），需自行探索找石碑。<br/>
-      2. 每座石碑是<b>純邏輯推理題</b>，請直接輸入一位數答案（<b>答錯 2 次才會出現提示</b>）。<br/>
-      3. 你只有 <b>3 顆理智之眼</b>；走廊裡的<b>徘徊者看見你會加速追蹤</b>，按住 <b>Shift</b> 衝刺閃避，歸零即失敗！
+      <b>規則與挑戰：</b><br/>
+      1. 四個角落房間（<b>藍星辰・琥珀鐘擺・翠綠檔案・青潮汐</b>）各有一座純邏輯推理石碑。<br/>
+      2. 開始後有 <b>30 秒安全期倒數</b>，時間到後徘徊者會<b>穿過門框進入房間</b>全程追蹤你，並即時標示在右下角<b>小地圖閃爍紅點</b>。<br/>
+      3. <b>自保技能 [F] 強光驅離</b>：冷卻 15 秒，可將 6.5 格內的徘徊者<b>定身 5 秒</b>並擊退（光環與小地圖轉為冰藍色）。<br/>
+      4. <b>通關倒數</b>：第一關限時 <b>05:00</b>（第二關 <b>04:30</b>），歸零將自動判定失敗！共有 <b>5 顆理智之眼</b>與 8 秒受擊保護。
     </div>
     <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
-      <button class="primary" id="btnStart">開始遊戲</button>
-      <button id="btnContinue" style="display:none;">繼續存檔</button>
-      <button id="btnReset" style="display:none;">清除存檔</button>
+      <button class="primary" id="btnStart" type="button">開始遊戲</button>
+      <button id="btnContinue" type="button" style="display:none;">繼續存檔</button>
+      <button id="btnReset" type="button" style="display:none;">清除存檔</button>
     </div>
   </div>
 </div>
@@ -443,12 +457,12 @@
   <div class="modal">
     <div class="modal-header">
       <h2 id="riddleTitle">石碑</h2>
-      <button id="btnCloseRiddle">關閉</button>
+      <button id="btnCloseRiddle" type="button">關閉</button>
     </div>
     <div class="modal-body">
       <div id="riddleStory" style="color:#e8e2d5;margin-bottom:10px;"></div>
       <div id="riddleQuestion" style="color:var(--gold);font-weight:700;font-size:15.5px;"></div>
-      <div class="choice-list" id="riddleChoices"></div>
+      <div id="riddleChoices"></div>
       <div id="riddleFeedback" style="margin-top:12px;font-size:13.5px;min-height:20px;"></div>
     </div>
   </div>
@@ -459,7 +473,7 @@
   <div class="modal">
     <div class="modal-header">
       <h2>目前提示</h2>
-      <button id="btnCloseHelp">關閉</button>
+      <button id="btnCloseHelp" type="button">關閉</button>
     </div>
     <div class="modal-body" id="helpBody"></div>
   </div>
@@ -470,7 +484,7 @@
   <div class="modal" style="max-width:420px;">
     <div class="modal-header">
       <h2>第七扇門 — 輸入密碼</h2>
-      <button id="btnCloseDoor">關閉</button>
+      <button id="btnCloseDoor" type="button">關閉</button>
     </div>
     <div class="modal-body">
       <div class="keypad-box">
@@ -484,57 +498,30 @@
   </div>
 </div>
 
-<!-- Victory Modal -->
-<div class="overlay" id="victoryModal">
-  <div class="modal" style="max-width:520px;text-align:center;">
-    <div class="modal-header">
-      <h2>第七扇門已開啟！</h2>
-    </div>
-    <div class="modal-body">
-      <p style="font-size:18px;color:var(--gold);margin-top:0;">
-        通關密碼：<strong>7 - 4 - 2 - 9</strong>
-      </p>
-      <p>
-        沉重的石門緩緩開啟，門後是一座安靜的鏡像空室。<br/>
-        這座無人設施其實不是用來關押任何人，<br/>
-        它只是一座默默守著<strong>「七秒時間誤差」</strong>的古老鐘樓。
-      </p>
-      <button class="primary" id="btnPlayAgain" style="margin-top:10px;">再玩一次</button>
-    </div>
-  </div>
-</div>
-
-
-<!-- Horror Victory Cutscene Overlay -->
+<!-- Horror Ending Overlay -->
 <div id="horrorEndingOverlay">
   <div class="abyss-eyes">
     <div class="abyss-eye"></div>
     <div class="abyss-eye"></div>
   </div>
   <h2 class="horror-title" id="horrorEndTitle">門，終於開了。</h2>
-  <p class="horror-sub" id="horrorEndText">
-    你以為自己輸入了正確的密碼 <strong>7 - 4 - 2 - 9</strong>。<br/>
-    但門後沒有天空，也沒有出口。<br/>
-    只有一雙從未眨過的眼睛，在黑暗裡低聲說：<br/>
-    <span style="color:#ff8a8a;font-style:italic;">「謝謝你……替我把鎖打開了。」</span>
-  </p>
+  <p class="horror-sub" id="horrorEndText"></p>
   <div class="horror-actions">
-    <button class="danger-btn" id="btnNextStage">進入第二關：鏡像深層</button>
-    <button id="btnEndGame" style="padding:10px 20px;font-size:14.5px;">結束遊戲</button>
-    <button id="btnHorrorReplay" style="padding:10px 20px;font-size:14.5px;">再玩一次</button>
+    <button class="danger-btn" id="btnNextStage" type="button">進入第二關：鏡像深層</button>
+    <button id="btnEndGame" type="button" style="padding:10px 20px;font-size:14.5px;">結束遊戲</button>
+    <button id="btnHorrorReplay" type="button" style="padding:10px 20px;font-size:14.5px;">再玩一次</button>
   </div>
 </div>
 
-<!-- Quiet Final Curtain -->
+<!-- Final Curtain -->
 <div id="finalCurtain">
   <div style="font-size:36px;letter-spacing:10px;color:#e8c782;margin-bottom:14px;">終</div>
   <div style="font-size:14px;letter-spacing:3px;color:#8e8780;margin-bottom:28px;">無人之境：第七扇門 — 已結束</div>
   <p style="font-size:13.5px;color:#78726d;max-width:420px;line-height:1.9;margin-bottom:26px;">
     有些門打開後，就再也關不上了。<br/>感謝你的遊玩。
   </p>
-  <button class="primary" id="btnBackToTitle">回到主畫面</button>
+  <button class="primary" id="btnBackToTitle" type="button">回到主畫面</button>
 </div>
-
 
 <!-- Game Over Overlay -->
 <div id="gameOverOverlay">
@@ -542,18 +529,13 @@
     <div class="abyss-eye"></div>
     <div class="abyss-eye"></div>
   </div>
-  <h2 class="horror-title">你被永遠留下了。</h2>
-  <p class="horror-sub">
-    三顆理智之眼全數閉合。<br/>
-    徘徊者的低語吞沒了走廊最後一絲光線。<br/>
-    <span style="color:#ff8a8a;font-style:italic;">「……別急著走，下一位訪客很快就會來了。」</span>
-  </p>
+  <h2 class="horror-title" id="gameOverTitle">你被永遠留下了。</h2>
+  <p class="horror-sub" id="gameOverSub"></p>
   <div class="horror-actions">
-    <button class="danger-btn" id="btnRetryStage">重新挑戰本關</button>
-    <button id="btnGameOverTitle" style="padding:10px 20px;font-size:14.5px;">回到主畫面</button>
+    <button class="danger-btn" id="btnRetryStage" type="button">重新挑戰本關</button>
+    <button id="btnGameOverTitle" type="button" style="padding:10px 20px;font-size:14.5px;">回到主畫面</button>
   </div>
 </div>
-
 
 <!-- Jumpscare Overlay -->
 <div id="jumpscareOverlay">
@@ -572,9 +554,10 @@
 
 <script>
 (() => {
-  const SAVE_KEY = 'no_mans_land_simple_v1';
+  const SAVE_KEY = 'no_mans_land_v11_save';
 
-  // Compact 13x13 layout: central bright hub + 4 corner rooms + Seventh Door at bottom center
+  // Exact 13x13 Map: Central hub + 4 corner rooms + 1-tile doorways + Seventh Door at bottom center
+  // Doorways: (2,4), (10,4), (2,8), (10,8)
   const RAW_MAP = [
     "1111111111111",
     "1000010100002",
@@ -610,11 +593,13 @@
     return 'hub';
   }
 
-  // Stage definitions (Stage 1: 7429, Stage 2: 1368)
+  // Stage definitions
   const STAGE_DATA = {
     1: {
       name: '第一關：第七扇門',
       code: '7429',
+      timeLimit: 300,
+      stalkerSpeed: 1.45,
       orderClue: '密碼順序：藍（星辰） → 琥珀（鐘擺） → 翠綠（檔案） → 青（潮汐）',
       tablets: [
         {
@@ -654,6 +639,8 @@
     2: {
       name: '第二關：鏡像深層',
       code: '1368',
+      timeLimit: 270,
+      stalkerSpeed: 1.85,
       orderClue: '密碼順序：藍（裂鏡） → 琥珀（血鐘） → 翠綠（封條） → 青（深井）',
       tablets: [
         {
@@ -691,97 +678,86 @@
       ]
     }
   };
+
   let currentStage = 1;
   let TABLETS = STAGE_DATA[1].tablets;
-  const _UNUSED_OLD = [
-    {
-      id: 't1', index: 0, digit: '7', name: '星辰石碑', zoneName: '星辰室（左上）',
-      x: 2.5, y: 2.0, color: '#7cc4fa',
-      story: '牆上的星盤指針靜止在「00:07:00」。銘牌寫著：這裡每天刻意慢了七秒。',
-      question: '第一位密碼是星盤停下來的秒數，請問是多少？',
-      choices: ['3', '7', '9'], answer: '7'
-    },
-    {
-      id: 't2', index: 1, digit: '4', name: '鐘擺石碑', zoneName: '鐘擺室（右上）',
-      x: 10.5, y: 2.0, color: '#f6ad55',
-      story: '古老的鐘擺每隔 4 次擺動就敲響一次銅鈴，代表這裡的節拍基準是 4。',
-      question: '第二位密碼是鐘擺敲響銅鈴的節拍，請問是多少？',
-      choices: ['4', '6', '8'], answer: '4'
-    },
-    {
-      id: 't3', index: 2, digit: '2', name: '檔案石碑', zoneName: '檔案室（左下）',
-      x: 2.5, y: 10.8, color: '#68d391',
-      story: '桌上只有一個打開的鐵盒，裡面整齊放著 2 卷發黃的原始藍圖。',
-      question: '第三位密碼是鐵盒裡藍圖的數量，請問是多少？',
-      choices: ['1', '2', '5'], answer: '2'
-    },
-    {
-      id: 't4', index: 3, digit: '9', name: '潮汐石碑', zoneName: '潮汐室（右下）',
-      x: 10.5, y: 10.8, color: '#4fd1c5',
-      story: '石壁上的水漬刻痕清楚標示著最高滿潮線：第 9 格刻度。',
-      question: '第四位密碼是石壁最高水漬刻度，請問是多少？',
-      choices: ['3', '5', '9'], answer: '9'
-    }
-  ];
-
   const DOOR = { x: 6.5, y: 11.4, name: '第七扇門' };
 
-  // Horror NPCs (atmospheric watchers & slow patroller — never softlock the player)
   const NPCS = [
     {
-      id: 'n_hub', name: '守門黑影', x: 6.5, y: 9.6, baseX: 6.5, baseY: 9.6,
-      mode: 'watch', speed: 0, phase: 0, radius: 0,
+      id: 'n_hub', name: '守門黑影', x: 6.5, y: 9.6, phase: 0,
       whisper: '「別再靠近了……門另一邊的東西已經認得你的腳步聲。」', cooldown: 0
     },
     {
-      id: 'n_corridor', name: '徘徊者', x: 6.5, y: 6.0, baseX: 6.5, baseY: 6.0,
-      mode: 'patrolX', speed: 0.92, phase: 0, radius: 4.2, isStalker: true,
+      id: 'n_corridor', name: '徘徊者', x: 2.5, y: 6.5, phase: 0, isStalker: true,
       whisper: '「手電筒快沒電了……你聽，牠就在你身後。」', cooldown: 0
     },
     {
-      id: 'n_obs', name: '星象幽影', x: 1.5, y: 3.1, baseX: 1.5, baseY: 3.1,
-      mode: 'watch', speed: 0, phase: 1.7, radius: 0,
+      id: 'n_obs', name: '星象幽影', x: 1.5, y: 3.1, phase: 1.7,
       whisper: '「七秒……多出來的那七秒，是誰留下的？」', cooldown: 0
     },
     {
-      id: 'n_tid', name: '濕冷殘影', x: 11.4, y: 9.5, baseX: 11.4, baseY: 9.5,
-      mode: 'watch', speed: 0, phase: 3.1, radius: 0,
+      id: 'n_tid', name: '濕冷殘影', x: 11.4, y: 9.5, phase: 3.1,
       whisper: '「水位一直沒有退……只是你沒看見。」', cooldown: 0
     }
   ];
 
+  // Runtime state
+  const defaultState = () => ({
+    x: 6.5, y: 6.5, angle: -Math.PI / 2,
+    stage: 1,
+    lives: 5,
+    solved: [],
+    unlocked: false
+  });
+  let state = defaultState();
+  let started = false;
+  let activeTarget = null;
   let whisperTimer = null;
+  let toastTimer = null;
   let lastHeartTime = 0;
-  let fearLevel = 0; // 0..1
-  let stamina = 1.0; // 0..1
+  let fearLevel = 0;
+  let stamina = 1.0;
   let compassRevealTimer = 0;
+  let stalkerCountdown = 30.0;
+  let stalkerReleased = false;
+  let stageTimeLeft = 300.0;
+  let repelCooldown = 0;
+  let stalkerStunTimer = 0;
+  let bfsTimer = 0;
+  let stalkerNextCell = { x: 6.5, y: 6.5 };
   const wrongTries = {};
 
+  const $ = (id) => document.getElementById(id);
+  const canvas = $('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const minimap = $('minimap');
+  const mctx = minimap.getContext('2d');
+  const promptBox = $('promptBox');
+  const reticle = $('reticle');
+  const toastEl = $('toast');
+
+  function formatMMSS(sec) {
+    const s = Math.max(0, Math.ceil(sec));
+    return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  }
+
+  function showToast(msg, dur = 3000) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), dur);
+  }
+
   function showWhisper(text) {
-    const el = document.getElementById('npcWhisper');
+    const el = $('npcWhisper');
     el.textContent = text;
     el.classList.add('show');
     clearTimeout(whisperTimer);
     whisperTimer = setTimeout(() => el.classList.remove('show'), 3600);
   }
 
-  function playHeartbeat(intensity) {
-    if (!audioOn) return;
-    playTone(58 + intensity * 12, 0.14, 'sine', 0.08 + intensity * 0.08);
-    setTimeout(() => playTone(46, 0.18, 'sine', 0.06 + intensity * 0.07), 160);
-  }
-
-
-  const defaultState = () => ({
-    x: 6.5, y: 6.5, angle: -Math.PI / 2,
-    stage: 1,
-    lives: 3,
-    solved: [], // tablet ids
-    unlocked: false
-  });
-  let state = defaultState();
-
-  // Save / Load
+  // Safe localStorage wrappers
   function saveGame(silent = true) {
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify(state));
@@ -793,89 +769,114 @@
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return false;
       state = Object.assign(defaultState(), JSON.parse(raw));
-      currentStage = state.stage || 1;
+      currentStage = STAGE_DATA[state.stage] ? state.stage : 1;
       TABLETS = STAGE_DATA[currentStage].tablets;
       return true;
-    } catch (e) { return false; }
+    } catch (e) {
+      return false;
+    }
   }
   try {
     if (window.localStorage && localStorage.getItem(SAVE_KEY)) {
-      document.getElementById('btnContinue').style.display = 'inline-block';
-      document.getElementById('btnReset').style.display = 'inline-block';
+      $('btnContinue').style.display = 'inline-block';
+      $('btnReset').style.display = 'inline-block';
     }
   } catch (e) {}
 
-  // Horror Audio Engine (low sub-bass drone + random creaks + jumpscare sting)
-  let audioCtx = null, audioOn = true, droneNodes = null;
-  function startAmbience() {
-    if (!audioOn || droneNodes) return;
-    if (!audioCtx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      audioCtx = new AC();
+  // Safe Web Audio API wrappers
+  let audioCtx = null;
+  let audioOn = true;
+  let droneNodes = null;
+
+  function ensureAudio() {
+    if (!audioOn) return null;
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    } catch (e) {
+      return null;
     }
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    const o1 = audioCtx.createOscillator();
-    const o2 = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
-    const filt = audioCtx.createBiquadFilter();
-    o1.type = 'sawtooth'; o1.frequency.value = 38;
-    o2.type = 'sine'; o2.frequency.value = 56.5;
-    filt.type = 'lowpass'; filt.frequency.value = 110;
-    g.gain.value = 0.045;
-    o1.connect(filt); o2.connect(filt); filt.connect(g); g.connect(audioCtx.destination);
-    o1.start(); o2.start();
-    droneNodes = { o1, o2, g };
   }
+
+  function startAmbience() {
+    if (droneNodes) return;
+    try {
+      const ac = ensureAudio();
+      if (!ac) return;
+      const o1 = ac.createOscillator();
+      const o2 = ac.createOscillator();
+      const g = ac.createGain();
+      const filt = ac.createBiquadFilter();
+      o1.type = 'sawtooth'; o1.frequency.value = 38;
+      o2.type = 'sine'; o2.frequency.value = 56.5;
+      filt.type = 'lowpass'; filt.frequency.value = 110;
+      g.gain.value = 0.035;
+      o1.connect(filt); o2.connect(filt); filt.connect(g); g.connect(ac.destination);
+      o1.start(); o2.start();
+      droneNodes = { o1, o2, g };
+    } catch (e) {}
+  }
+
   function stopAmbience() {
     if (!droneNodes) return;
     try { droneNodes.o1.stop(); droneNodes.o2.stop(); } catch (e) {}
     droneNodes = null;
   }
-  function playJumpscare() {
-    if (!audioOn) return;
-    if (!audioCtx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      audioCtx = new AC();
-    }
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    const now = audioCtx.currentTime;
-    [95, 134, 211, 418].forEach((f, idx) => {
-      const o = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      o.type = idx % 2 === 0 ? 'sawtooth' : 'square';
-      o.frequency.setValueAtTime(f, now);
-      o.frequency.exponentialRampToValueAtTime(f * 0.62, now + 0.55);
-      g.gain.setValueAtTime(0.08, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.62);
-      o.connect(g); g.connect(audioCtx.destination);
-      o.start(now); o.stop(now + 0.64);
-    });
+
+  function playTone(freq, dur = 0.16, type = 'sine', vol = 0.07) {
+    try {
+      const ac = ensureAudio();
+      if (!ac) return;
+      const o = ac.createOscillator();
+      const g = ac.createGain();
+      o.type = type; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur);
+      o.connect(g); g.connect(ac.destination);
+      o.start(); o.stop(ac.currentTime + dur);
+    } catch (e) {}
   }
-  function triggerJumpscareOverlay(duration = 460) {
-    const js = document.getElementById('jumpscareOverlay');
+
+  function playHeartbeat(intensity) {
+    try {
+      if (!audioOn) return;
+      playTone(58 + intensity * 12, 0.14, 'sine', 0.07 + intensity * 0.07);
+      setTimeout(() => playTone(46, 0.18, 'sine', 0.05 + intensity * 0.06), 160);
+    } catch (e) {}
+  }
+
+  function playJumpscare() {
+    try {
+      const ac = ensureAudio();
+      if (!ac) return;
+      const now = ac.currentTime;
+      [95, 134, 211, 418].forEach((f, idx) => {
+        const o = ac.createOscillator();
+        const g = ac.createGain();
+        o.type = idx % 2 === 0 ? 'sawtooth' : 'square';
+        o.frequency.setValueAtTime(f, now);
+        o.frequency.exponentialRampToValueAtTime(f * 0.62, now + 0.55);
+        g.gain.setValueAtTime(0.075, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.62);
+        o.connect(g); g.connect(ac.destination);
+        o.start(now); o.stop(now + 0.64);
+      });
+    } catch (e) {}
+  }
+
+  function triggerJumpscareOverlay(duration = 360) {
+    const js = $('jumpscareOverlay');
     js.classList.add('show');
     playJumpscare();
     setTimeout(() => js.classList.remove('show'), duration);
   }
-  function playTone(freq, dur = 0.16, type = 'sine', vol = 0.07) {
-    if (!audioOn) return;
-    if (!audioCtx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      audioCtx = new AC();
-    }
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-    o.type = type; o.frequency.value = freq;
-    g.gain.setValueAtTime(vol, audioCtx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-    o.connect(g); g.connect(audioCtx.destination);
-    o.start(); o.stop(audioCtx.currentTime + dur);
-  }
 
-  // Textures (brighter & clearer)
+  // Procedural wall textures (bright & clearly color-coded per room)
   const textures = {};
   function makeTex(base, line, trim) {
     const c = document.createElement('canvas'); c.width = 64; c.height = 64;
@@ -891,193 +892,218 @@
     }
     g.fillStyle = trim;
     g.fillRect(0, 0, 64, 4); g.fillRect(0, 60, 64, 4);
-    // Grime & eerie dark stains
-    g.fillStyle = 'rgba(0,0,0,0.28)';
+    g.fillStyle = 'rgba(0,0,0,0.24)';
     for (let i = 0; i < 6; i++) {
-      const gx = (i * 19 + 7) % 58;
-      const gy = (i * 23 + 11) % 52;
-      g.fillRect(gx, gy, 6 + (i % 5), 14 + (i % 9));
+      g.fillRect((i * 19 + 7) % 58, (i * 23 + 11) % 52, 6 + (i % 5), 14 + (i % 9));
     }
-    g.fillStyle = 'rgba(95, 8, 12, 0.34)';
+    g.fillStyle = 'rgba(95, 8, 12, 0.28)';
     g.fillRect(14, 18, 2, 22);
     g.fillRect(46, 26, 3, 18);
     return c;
   }
-  textures[1] = makeTex('#3b5575', '#213247', '#7cc4fa');
-  textures[2] = makeTex('#6e5134', '#3d2b1a', '#f6ad55');
-  textures[3] = makeTex('#3a5e4b', '#1f362a', '#68d391');
-  textures[4] = makeTex('#2d5a63', '#163136', '#4fd1c5');
-  textures[5] = makeTex('#4c4559', '#282330', '#e8c782');
-
-  // DOM
-  const canvas = document.getElementById('gameCanvas');
-  const ctx = canvas.getContext('2d');
-  const minimap = document.getElementById('minimap');
-  const mctx = minimap.getContext('2d');
-  const promptBox = document.getElementById('promptBox');
-  const reticle = document.getElementById('reticle');
-  const toastEl = document.getElementById('toast');
+  textures[1] = makeTex('#4a6e96', '#2a405c', '#7cc4fa');
+  textures[2] = makeTex('#8c663e', '#4f3820', '#f6ad55');
+  textures[3] = makeTex('#45755c', '#254434', '#68d391');
+  textures[4] = makeTex('#387480', '#1d3f46', '#4fd1c5');
+  textures[5] = makeTex('#5e566e', '#352f40', '#e8c782');
 
   function resize() {
     canvas.width = Math.max(320, Math.floor(window.innerWidth * 0.72));
     canvas.height = Math.max(200, Math.floor(window.innerHeight * 0.72));
   }
-  window.addEventListener('resize', resize); resize();
+  window.addEventListener('resize', resize);
+  resize();
 
-  let toastTimer = null;
-  function showToast(msg, dur = 3000) {
-    toastEl.textContent = msg; toastEl.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('show'), dur);
+  // Player collision
+  function isBlocked(nx, ny) {
+    const r = 0.24;
+    for (const [px, py] of [[nx - r, ny - r], [nx + r, ny - r], [nx - r, ny + r], [nx + r, ny + r]]) {
+      const mx = Math.floor(px), my = Math.floor(py);
+      if (mx < 0 || my < 0 || mx >= MAP_W || my >= MAP_H || worldMap[my][mx] > 0) return true;
+    }
+    return false;
   }
 
-  // Input
-  const keys = {};
-  let dragging = false, lastX = 0, started = false, activeTarget = null;
-  const isModalOpen = () => ['titleScreen','riddleModal','helpModal','doorModal','victoryModal','horrorEndingOverlay','finalCurtain','gameOverOverlay']
-    .some(id => document.getElementById(id).classList.contains('show'));
+  // BFS grid-center pathfinder: allows Stalker to smoothly pass 1-tile doorways into all 4 rooms
+  function findNextCell(sx, sy, tx, ty) {
+    const startX = Math.max(0, Math.min(MAP_W - 1, Math.floor(sx)));
+    const startY = Math.max(0, Math.min(MAP_H - 1, Math.floor(sy)));
+    const targetX = Math.max(0, Math.min(MAP_W - 1, Math.floor(tx)));
+    const targetY = Math.max(0, Math.min(MAP_H - 1, Math.floor(ty)));
 
-  window.addEventListener('keydown', e => {
-    const k = e.key.toLowerCase();
-    if (started && ['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) e.preventDefault();
-    keys[k] = true;
-    if (k === 'escape') {
-      ['riddleModal','helpModal','doorModal'].forEach(id => document.getElementById(id).classList.remove('show'));
-      return;
+    if (startX === targetX && startY === targetY) {
+      return { x: targetX + 0.5, y: targetY + 0.5 };
     }
-    if (!started) return;
-    if (k === 'h') openHelp();
-    if ((k === ' ' || k === 'enter') && !isModalOpen()) interact();
-  });
-  window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
-  canvas.addEventListener('mousedown', e => { if (started && !isModalOpen()) { dragging = true; lastX = e.clientX; } });
-  window.addEventListener('mouseup', () => { dragging = false; });
-  window.addEventListener('mousemove', e => {
-    if (dragging && started && !isModalOpen()) {
-      state.angle += (e.clientX - lastX) * 0.005;
-      lastX = e.clientX;
-    }
-  });
-  canvas.addEventListener('click', () => { if (started && !isModalOpen() && activeTarget) interact(); });
 
-  // Buttons
-  document.getElementById('btnStart').addEventListener('click', () => {
-    state = defaultState();
-    saveGame(true);
-    document.getElementById('titleScreen').classList.remove('show');
-    started = true;
-    try { startAmbience(); playTone(110, 0.35, 'sawtooth', 0.05); } catch (e) {}
-    showToast('依牆壁顏色自行探索四座石碑！按 H 可短暫感應方向', 3800);
-  });
-  document.getElementById('btnContinue').addEventListener('click', () => {
-    loadGame();
-    document.getElementById('titleScreen').classList.remove('show');
-    started = true;
-    try { startAmbience(); } catch (e) {}
-    showToast('已讀取進度！');
-  });
-  document.getElementById('btnReset').addEventListener('click', () => {
-    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
-    document.getElementById('btnContinue').style.display = 'none';
-    document.getElementById('btnReset').style.display = 'none';
-    showToast('存檔已清除');
-  });
-  document.getElementById('btnAudio').addEventListener('click', () => {
-    audioOn = !audioOn;
-    document.getElementById('btnAudio').textContent = `音效: ${audioOn ? '開' : '關'}`;
-    if (audioOn && started) startAmbience(); else stopAmbience();
-  });
-  document.getElementById('btnSave').addEventListener('click', () => saveGame(false));
-  document.getElementById('btnHelp').addEventListener('click', openHelp);
-  document.getElementById('btnCloseHelp').addEventListener('click', () => document.getElementById('helpModal').classList.remove('show'));
-  document.getElementById('btnCloseRiddle').addEventListener('click', () => document.getElementById('riddleModal').classList.remove('show'));
-  document.getElementById('btnCloseDoor').addEventListener('click', () => document.getElementById('doorModal').classList.remove('show'));
-  
-  function showHorrorEnding() {
-    const ov = document.getElementById('horrorEndingOverlay');
-    const title = document.getElementById('horrorEndTitle');
-    const text = document.getElementById('horrorEndText');
-    const nextBtn = document.getElementById('btnNextStage');
-    if (currentStage === 1) {
-      title.textContent = '門，終於開了。';
-      text.innerHTML = '你以為自己輸入了密碼 <strong>7 - 4 - 2 - 9</strong>。<br/>但門後沒有出口，只有一雙從未眨過的眼睛在黑暗中低語：<br/><span style="color:#ff8a8a;font-style:italic;">「謝謝你……替我把第一道鎖打開了。」</span>';
-      nextBtn.style.display = 'inline-block';
+    const visited = Array.from({ length: MAP_H }, () => new Uint8Array(MAP_W));
+    const queue = [{ x: startX, y: startY, first: null }];
+    visited[startY][startX] = 1;
+    const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+    let head = 0;
+    while (head < queue.length) {
+      const cur = queue[head++];
+      for (const [dx, dy] of dirs) {
+        const nx = cur.x + dx;
+        const ny = cur.y + dy;
+        if (nx < 0 || ny < 0 || nx >= MAP_W || ny >= MAP_H) continue;
+        if (visited[ny][nx] || worldMap[ny][nx] !== 0) continue;
+
+        const firstStep = cur.first || { x: nx, y: ny };
+        if (nx === targetX && ny === targetY) {
+          return { x: firstStep.x + 0.5, y: firstStep.y + 0.5 };
+        }
+        visited[ny][nx] = 1;
+        queue.push({ x: nx, y: ny, first: firstStep });
+      }
+    }
+    return { x: startX + 0.5, y: startY + 0.5 };
+  }
+
+  // UI updaters
+  function updateStageTimerUI() {
+    const el = $('stageTimer');
+    if (!el) return;
+    el.textContent = `通關倒數：${formatMMSS(stageTimeLeft)}`;
+    if (stageTimeLeft <= 20) {
+      el.style.color = '#ff5555';
+      el.classList.add('timer-urgent');
+    } else if (stageTimeLeft <= 60) {
+      el.style.color = '#f6ad55';
+      el.classList.remove('timer-urgent');
     } else {
-      title.textContent = '你永遠出不去了。';
-      text.innerHTML = '密碼 <strong>1 - 3 - 6 - 8</strong> 已解除最後一道封印。<br/>鏡像深層的門徹底閉合，燈光一盞接著一盞熄滅。<br/><span style="color:#ff8a8a;font-style:italic;">「現在……換你當下一位徘徊者了。」</span>';
-      nextBtn.style.display = 'none';
+      el.style.color = '#7fd4e6';
+      el.classList.remove('timer-urgent');
     }
-    ov.classList.add('show');
-    // Eerie dissonant ending chord
-    playTone(110, 1.4, 'sawtooth', 0.08);
-    setTimeout(() => playTone(116.5, 1.6, 'sawtooth', 0.06), 120);
-    setTimeout(() => playTone(55, 2.0, 'sine', 0.12), 250);
   }
 
-  function startStage(stageNum) {
-    currentStage = stageNum;
-    TABLETS = STAGE_DATA[stageNum].tablets;
-    state = defaultState();
-    state.stage = stageNum;
-    saveGame(true);
-    stamina = 1.0;
-    compassRevealTimer = 0;
-    Object.keys(wrongTries).forEach(k => delete wrongTries[k]);
-    // Speed up patroller slightly in Stage 2
-    const stalker = NPCS.find(n => n.isStalker);
-    if (stalker) stalker.speed = stageNum === 2 ? 1.25 : 0.92;
-    document.getElementById('horrorEndingOverlay').classList.remove('show');
-    document.getElementById('finalCurtain').classList.remove('show');
-    document.getElementById('titleScreen').classList.remove('show');
-    started = true;
-    showToast(stageNum === 2 ? '第二關：鏡像深層 — 徘徊者變得更快了，小心！' : '跟著上方的金色箭頭，前往第一座石碑！', 3800);
+  function updateRepelUI() {
+    const btn = $('btnRepel');
+    if (!btn) return;
+    if (repelCooldown > 0) {
+      btn.textContent = `強光 (F) ${Math.ceil(repelCooldown)}s`;
+      btn.classList.add('cooldown');
+    } else {
+      btn.textContent = '強光驅離 (F)';
+      btn.classList.remove('cooldown');
+    }
   }
-
-  document.getElementById('btnNextStage').addEventListener('click', () => startStage(2));
-  document.getElementById('btnHorrorReplay').addEventListener('click', () => startStage(1));
-  document.getElementById('btnEndGame').addEventListener('click', () => {
-    document.getElementById('horrorEndingOverlay').classList.remove('show');
-    document.getElementById('finalCurtain').classList.add('show');
-    started = false;
-  });
-  document.getElementById('btnRetryStage').addEventListener('click', () => {
-    document.getElementById('gameOverOverlay').classList.remove('show');
-    startStage(currentStage);
-  });
-  document.getElementById('btnGameOverTitle').addEventListener('click', () => {
-    document.getElementById('gameOverOverlay').classList.remove('show');
-    document.getElementById('titleScreen').classList.add('show');
-    currentStage = 1;
-    TABLETS = STAGE_DATA[1].tablets;
-  });
-  document.getElementById('btnBackToTitle').addEventListener('click', () => {
-    document.getElementById('finalCurtain').classList.remove('show');
-    document.getElementById('titleScreen').classList.add('show');
-    currentStage = 1;
-    TABLETS = STAGE_DATA[1].tablets;
-  });
-
-  document.getElementById('btnPlayAgain').addEventListener('click', () => {
-    state = defaultState(); saveGame(true);
-    document.getElementById('victoryModal').classList.remove('show');
-  });
-
 
   function updateLivesUI() {
-    const eyes = document.getElementById('livesBar').children;
+    const eyes = $('livesBar').children;
     for (let i = 0; i < eyes.length; i++) {
-      eyes[i].classList.toggle('lost', i >= (state.lives ?? 3));
+      eyes[i].classList.toggle('lost', i >= (state.lives ?? 5));
     }
   }
 
   function updateCodeBar() {
-    const slots = document.getElementById('codeBar').children;
+    const slots = $('codeBar').children;
     TABLETS.forEach(t => {
       const ok = state.solved.includes(t.id);
       slots[t.index].textContent = ok ? t.digit : '?';
       slots[t.index].classList.toggle('found', ok);
     });
   }
+
+  function spawnStalkerOppositePlayer() {
+    const stalker = NPCS.find(n => n.isStalker);
+    if (!stalker) return;
+    stalker.x = (state.x > 6.5 ? 2 : 11) + 0.5;
+    stalker.y = 6.5;
+    stalker.cooldown = 0;
+    stalkerNextCell = findNextCell(stalker.x, stalker.y, state.x, state.y);
+    bfsTimer = 0.25;
+  }
+
+  function resetStalkerTimer() {
+    stalkerCountdown = 30.0;
+    stalkerReleased = false;
+    stalkerStunTimer = 0;
+    bfsTimer = 0;
+    spawnStalkerOppositePlayer();
+    const el = $('stalkerTimer');
+    if (el) {
+      el.style.color = '#68d391';
+      el.textContent = '安全期倒數：30 秒（徘徊者尚未出現）';
+    }
+  }
+
+  function resetStageTimers(stageNum) {
+    stageTimeLeft = STAGE_DATA[stageNum].timeLimit;
+    repelCooldown = 0;
+    stalkerStunTimer = 0;
+    updateStageTimerUI();
+    updateRepelUI();
+  }
+
+  function hideTitleScreen() {
+    const ts = $('titleScreen');
+    if (ts) {
+      ts.classList.remove('show');
+      ts.style.display = 'none';
+    }
+  }
+
+  function showTitleScreen() {
+    const ts = $('titleScreen');
+    if (ts) {
+      ts.style.display = '';
+      ts.classList.add('show');
+    }
+  }
+
+  // Self-defense skill: Strong Light Repel [F]
+  function useRepelSkill() {
+    if (!started || isModalOpen()) return;
+    if (repelCooldown > 0) {
+      showToast(`強光驅離冷卻中（還需 ${Math.ceil(repelCooldown)} 秒）`, 1800);
+      return;
+    }
+    repelCooldown = 15.0;
+    updateRepelUI();
+
+    const burst = $('flashBurstOverlay');
+    if (burst) {
+      burst.style.transition = 'none';
+      burst.style.opacity = '0.92';
+      requestAnimationFrame(() => {
+        burst.style.transition = 'opacity 0.55s ease-out';
+        burst.style.opacity = '0';
+      });
+    }
+    playTone(880, 0.22, 'sine', 0.09);
+    setTimeout(() => playTone(1320, 0.35, 'triangle', 0.07), 55);
+    setTimeout(() => playTone(660, 0.45, 'sine', 0.05), 110);
+
+    const stalker = NPCS.find(n => n.isStalker);
+    if (stalker && stalkerReleased) {
+      const dist = Math.hypot(stalker.x - state.x, stalker.y - state.y);
+      if (dist <= 6.5) {
+        stalkerStunTimer = 5.0;
+        const ux = (stalker.x - state.x) / (dist || 1);
+        const uy = (stalker.y - state.y) / (dist || 1);
+        const candX = stalker.x + ux * 1.1;
+        const candY = stalker.y + uy * 1.1;
+        const mx = Math.floor(candX), my = Math.floor(candY);
+        if (mx >= 0 && my >= 0 && mx < MAP_W && my < MAP_H && worldMap[my][mx] === 0) {
+          stalker.x = mx + 0.5;
+          stalker.y = my + 0.5;
+        }
+        bfsTimer = 0;
+        showWhisper('徘徊者：「……嗚啊！那道光……！」');
+        showToast('強光命中！徘徊者已被定身 5 秒！', 3000);
+        return;
+      }
+    }
+    showToast('強光已施放，但徘徊者不在 6.5 格範圍內', 2200);
+  }
+
+  // Modal & Overlay helpers
+  const MODAL_IDS = ['titleScreen', 'riddleModal', 'helpModal', 'doorModal', 'horrorEndingOverlay', 'finalCurtain', 'gameOverOverlay'];
+  const isModalOpen = () => MODAL_IDS.some(id => {
+    const el = $(id);
+    return el && el.classList.contains('show');
+  });
 
   function getNextTarget() {
     for (const t of TABLETS) {
@@ -1087,26 +1113,27 @@
   }
 
   function openHelp() {
+    if (!started) return;
     compassRevealTimer = 6.0;
     const next = getNextTarget();
     const digits = TABLETS.map(t => state.solved.includes(t.id) ? t.digit : '?').join(' - ');
-    document.getElementById('helpBody').innerHTML = next.isDoor
+    $('helpBody').innerHTML = next.isDoor
       ? `<p>四座石碑都解開了！</p><p style="color:var(--gold);">${STAGE_DATA[currentStage].orderClue}</p><p>目前收集到的數字：<b>${digits}</b></p><p>已為你啟動 <b>6 秒感應導航</b>，請前往「<b>第七扇門</b>」。</p>`
       : `<p>已啟動 <b>6 秒感應導航</b>（上方箭頭會短暫亮起）。</p><p>下一個未解開的石碑位於：<b>${next.zoneName}</b></p><p style="color:var(--muted);">已收集：<b>${state.solved.length} / 4</b>（${digits}）</p><p style="color:var(--cyan);">注意：感應會微弱吸引注意，關閉視窗後請迅速移動。</p>`;
-    document.getElementById('helpModal').classList.add('show');
+    $('helpModal').classList.add('show');
   }
 
   function openRiddle(t) {
-    document.getElementById('riddleTitle').textContent = t.name;
-    document.getElementById('riddleStory').innerHTML = t.story.replace(/\n/g, '<br/>');
-    document.getElementById('riddleFeedback').textContent = '';
-    const choicesEl = document.getElementById('riddleChoices');
+    $('riddleTitle').textContent = t.name;
+    $('riddleStory').innerHTML = t.story.replace(/\n/g, '<br/>');
+    $('riddleFeedback').textContent = '';
+    const choicesEl = $('riddleChoices');
     choicesEl.innerHTML = '';
 
     if (state.solved.includes(t.id)) {
-      document.getElementById('riddleQuestion').textContent = `這座石碑已解開！記下的數字是：${t.digit}`;
+      $('riddleQuestion').textContent = `這座石碑已解開！記下的數字是：${t.digit}`;
     } else {
-      document.getElementById('riddleQuestion').textContent = t.question;
+      $('riddleQuestion').textContent = t.question;
       const row = document.createElement('div');
       row.className = 'riddle-input-row';
       const inp = document.createElement('input');
@@ -1117,10 +1144,11 @@
       inp.className = 'riddle-input';
       const btn = document.createElement('button');
       btn.className = 'primary';
+      btn.type = 'button';
       btn.textContent = '確認答案';
       const submit = () => {
         const val = inp.value.trim();
-        const fb = document.getElementById('riddleFeedback');
+        const fb = $('riddleFeedback');
         if (!/^\d$/.test(val)) {
           fb.style.color = 'var(--muted)';
           fb.textContent = '請輸入 0 到 9 之間的單一數字。';
@@ -1128,9 +1156,11 @@
         }
         if (val === t.answer) {
           state.solved.push(t.id);
-          saveGame(true); updateCodeBar();
-          playTone(523.25, 0.14); setTimeout(() => playTone(659.25, 0.24), 120);
-          document.getElementById('riddleModal').classList.remove('show');
+          saveGame(true);
+          updateCodeBar();
+          playTone(523.25, 0.14);
+          setTimeout(() => playTone(659.25, 0.24), 120);
+          $('riddleModal').classList.remove('show');
           showToast(state.solved.length === 4
             ? '四座石碑已全部解開！前往最下方「第七扇門」依房色順序輸入密碼。'
             : `答對了！已記下數字「${t.digit}」。`, 4000);
@@ -1140,11 +1170,9 @@
           fb.style.color = 'var(--danger)';
           inp.value = '';
           inp.focus();
-          if (wrongTries[t.id] >= 2) {
-            fb.textContent = `答案不對。微弱提示：${t.hint}`;
-          } else {
-            fb.textContent = '答案不對，再仔細讀一次石碑上的敘述（再錯一次會出現提示）。';
-          }
+          fb.textContent = wrongTries[t.id] >= 2
+            ? `答案不對。提示：${t.hint}`
+            : '答案不對，再仔細讀一次石碑上的敘述（再錯一次會出現提示）。';
         }
       };
       btn.addEventListener('click', submit);
@@ -1157,45 +1185,51 @@
       choicesEl.appendChild(row);
       setTimeout(() => inp.focus(), 50);
     }
-    document.getElementById('riddleModal').classList.add('show');
+    $('riddleModal').classList.add('show');
   }
 
-  // Keypad
+  // Keypad setup
   let kpInput = '';
-  const kpGrid = document.getElementById('keypadGrid');
-  ['1','2','3','4','5','6','7','8','9','C','0','確認'].forEach(lbl => {
-    const b = document.createElement('button'); b.textContent = lbl;
+  const kpGrid = $('keypadGrid');
+  ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '確認'].forEach(lbl => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = lbl;
     b.addEventListener('click', () => {
-      if (lbl === 'C') { kpInput = ''; playTone(260, 0.08); }
-      else if (lbl === '確認') {
+      if (lbl === 'C') {
+        kpInput = '';
+        playTone(260, 0.08);
+      } else if (lbl === '確認') {
         const targetCode = STAGE_DATA[currentStage].code;
         if (kpInput === targetCode) {
-          state.unlocked = true; saveGame(true);
-          document.getElementById('doorModal').classList.remove('show');
+          state.unlocked = true;
+          saveGame(true);
+          $('doorModal').classList.remove('show');
           showHorrorEnding();
         } else {
           playTone(160, 0.2, 'sawtooth', 0.06);
           kpInput = '';
           const hints = TABLETS.map(t => state.solved.includes(t.id) ? t.digit : '?').join('');
-          document.getElementById('doorStatus').textContent = state.solved.length === 4
+          $('doorStatus').textContent = state.solved.length === 4
             ? '密碼不對喔，請核對右上角已解開的 4 位數字順序！'
-            : `還沒收齊全部石碑（目前進度：${hints}），可以先跟著箭頭找石碑。`;
+            : `還沒收齊全部石碑（目前進度：${hints}）。`;
         }
       } else if (kpInput.length < 4) {
-        kpInput += lbl; playTone(440 + Number(lbl) * 30, 0.07);
+        kpInput += lbl;
+        playTone(440 + Number(lbl) * 30, 0.07);
       }
-      document.getElementById('keypadDisplay').textContent = kpInput.padEnd(4, '-');
+      $('keypadDisplay').textContent = kpInput.padEnd(4, '-');
     });
     kpGrid.appendChild(b);
   });
 
   function openDoor() {
     kpInput = '';
-    document.getElementById('keypadDisplay').textContent = '----';
-    document.getElementById('doorStatus').textContent = state.solved.length === 4
-      ? `${STAGE_DATA[currentStage].orderClue}`
+    $('keypadDisplay').textContent = '----';
+    $('doorStatus').textContent = state.solved.length === 4
+      ? STAGE_DATA[currentStage].orderClue
       : `已收集 ${state.solved.length}/4 位密碼，你也可以先去解完剩餘石碑。`;
-    document.getElementById('doorModal').classList.add('show');
+    $('doorModal').classList.add('show');
   }
 
   function interact() {
@@ -1204,30 +1238,185 @@
     else openDoor();
   }
 
-  function isBlocked(nx, ny) {
-    const r = 0.24;
-    for (const [px, py] of [[nx-r,ny-r],[nx+r,ny-r],[nx-r,ny+r],[nx+r,ny+r]]) {
-      const mx = Math.floor(px), my = Math.floor(py);
-      if (mx < 0 || my < 0 || mx >= MAP_W || my >= MAP_H || worldMap[my][mx] > 0) return true;
+  function showHorrorEnding() {
+    started = false;
+    const title = $('horrorEndTitle');
+    const text = $('horrorEndText');
+    const nextBtn = $('btnNextStage');
+    if (currentStage === 1) {
+      title.textContent = '門，終於開了。';
+      text.innerHTML = '你以為自己輸入了密碼 <strong>7 - 4 - 2 - 9</strong>。<br/>但門後沒有出口，只有一雙從未眨過的眼睛在黑暗中低語：<br/><span style="color:#ff8a8a;font-style:italic;">「謝謝你……替我把第一道鎖打開了。」</span>';
+      nextBtn.style.display = 'inline-block';
+    } else {
+      title.textContent = '你永遠出不去了。';
+      text.innerHTML = '密碼 <strong>1 - 3 - 6 - 8</strong> 已解除最後一道封印。<br/>鏡像深層的門徹底閉合，燈光一盞接著一盞熄滅。<br/><span style="color:#ff8a8a;font-style:italic;">「現在……換你當下一位徘徊者了。」</span>';
+      nextBtn.style.display = 'none';
     }
-    return false;
+    $('horrorEndingOverlay').classList.add('show');
+    playTone(110, 1.4, 'sawtooth', 0.08);
+    setTimeout(() => playTone(116.5, 1.6, 'sawtooth', 0.06), 120);
+    setTimeout(() => playTone(55, 2.0, 'sine', 0.12), 250);
   }
 
+  function triggerGameOver(isTimeout = false) {
+    started = false;
+    if (isTimeout) {
+      $('gameOverTitle').textContent = '時間歸零，你被困住了';
+      $('gameOverSub').innerHTML = '通關倒數已歸零，第七扇門的封印徹底鎖死。<br/>深淵吞沒了走廊裡最後一道手電筒的光芒。<br/><span style="color:#ff8a8a;font-style:italic;">「……太慢了，你沒有逃出去的機會了。」</span>';
+    } else {
+      $('gameOverTitle').textContent = '你被永遠留下了。';
+      $('gameOverSub').innerHTML = '五顆理智之眼全數閉合。<br/>徘徊者的低語吞沒了走廊最後一絲光線。<br/><span style="color:#ff8a8a;font-style:italic;">「……別急著走，下一位訪客很快就會來了。」</span>';
+    }
+    playTone(62, 1.2, 'sawtooth', 0.12);
+    setTimeout(() => playTone(49, 1.4, 'sine', 0.14), 180);
+    $('gameOverOverlay').classList.add('show');
+  }
+
+  function startStage(stageNum) {
+    hideTitleScreen();
+    currentStage = STAGE_DATA[stageNum] ? stageNum : 1;
+    TABLETS = STAGE_DATA[currentStage].tablets;
+    state = defaultState();
+    state.stage = currentStage;
+    saveGame(true);
+    stamina = 1.0;
+    compassRevealTimer = 0;
+    Object.keys(wrongTries).forEach(k => delete wrongTries[k]);
+    resetStalkerTimer();
+    resetStageTimers(currentStage);
+    updateCodeBar();
+    updateLivesUI();
+
+    ['horrorEndingOverlay', 'finalCurtain', 'gameOverOverlay'].forEach(id => {
+      $(id).classList.remove('show');
+    });
+    started = true;
+    try { startAmbience(); playTone(110, 0.35, 'sawtooth', 0.05); } catch (e) {}
+    showToast(currentStage === 2
+      ? '第二關：鏡像深層 — 限時 04:30！30 秒後徘徊者將以更快速度進房追蹤'
+      : '前 30 秒為安全時間！限時 05:00，按 F 可施放強光驅離', 4200);
+  }
+
+  // Input listeners
+  const keys = {};
+  let dragging = false;
+  let lastX = 0;
+
+  window.addEventListener('keydown', e => {
+    const k = e.key.toLowerCase();
+    if (started && ['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
+    keys[k] = true;
+    if (k === 'escape') {
+      ['riddleModal', 'helpModal', 'doorModal'].forEach(id => $(id).classList.remove('show'));
+      return;
+    }
+    if (!started) return;
+    if (k === 'h') openHelp();
+    if (k === 'f') useRepelSkill();
+    if ((k === ' ' || k === 'enter') && !isModalOpen()) interact();
+  });
+  window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+  canvas.addEventListener('mousedown', e => {
+    if (started && !isModalOpen()) {
+      dragging = true;
+      lastX = e.clientX;
+    }
+  });
+  window.addEventListener('mouseup', () => { dragging = false; });
+  window.addEventListener('mousemove', e => {
+    if (dragging && started && !isModalOpen()) {
+      state.angle += (e.clientX - lastX) * 0.005;
+      lastX = e.clientX;
+    }
+  });
+  canvas.addEventListener('click', () => {
+    if (started && !isModalOpen() && activeTarget) interact();
+  });
+
+  // Button bindings with safe fallbacks
+  const btnStart = $('btnStart');
+  if (btnStart) {
+    btnStart.addEventListener('click', () => {
+      hideTitleScreen();
+      startStage(1);
+    });
+  }
+  const btnContinue = $('btnContinue');
+  if (btnContinue) {
+    btnContinue.addEventListener('click', () => {
+      hideTitleScreen();
+      if (loadGame()) {
+        resetStalkerTimer();
+        resetStageTimers(currentStage);
+        updateCodeBar();
+        updateLivesUI();
+        started = true;
+        try { startAmbience(); } catch (e) {}
+        showToast('已讀取進度！已重新給予 30 秒安全時間', 3500);
+      } else {
+        startStage(1);
+      }
+    });
+  }
+  const btnReset = $('btnReset');
+  if (btnReset) {
+    btnReset.addEventListener('click', () => {
+      try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+      if (btnContinue) btnContinue.style.display = 'none';
+      btnReset.style.display = 'none';
+      showToast('存檔已清除');
+    });
+  }
+
+  $('btnAudio').addEventListener('click', () => {
+    audioOn = !audioOn;
+    $('btnAudio').textContent = `音效: ${audioOn ? '開' : '關'}`;
+    if (audioOn && started) startAmbience(); else stopAmbience();
+  });
+  $('btnSave').addEventListener('click', () => saveGame(false));
+  $('btnRepel').addEventListener('click', useRepelSkill);
+  $('btnHelp').addEventListener('click', openHelp);
+  $('btnCloseHelp').addEventListener('click', () => $('helpModal').classList.remove('show'));
+  $('btnCloseRiddle').addEventListener('click', () => $('riddleModal').classList.remove('show'));
+  $('btnCloseDoor').addEventListener('click', () => $('doorModal').classList.remove('show'));
+  $('btnNextStage').addEventListener('click', () => startStage(2));
+  $('btnHorrorReplay').addEventListener('click', () => startStage(1));
+  $('btnEndGame').addEventListener('click', () => {
+    $('horrorEndingOverlay').classList.remove('show');
+    $('finalCurtain').classList.add('show');
+    started = false;
+  });
+  $('btnRetryStage').addEventListener('click', () => {
+    $('gameOverOverlay').classList.remove('show');
+    startStage(currentStage);
+  });
+  $('btnGameOverTitle').addEventListener('click', () => {
+    $('gameOverOverlay').classList.remove('show');
+    showTitleScreen();
+    started = false;
+  });
+  $('btnBackToTitle').addEventListener('click', () => {
+    $('finalCurtain').classList.remove('show');
+    showTitleScreen();
+    started = false;
+  });
+
+  // Main update loop
   function update(dt) {
     if (!started || isModalOpen()) return;
+
     const isMovingKey = keys['w'] || keys['s'] || keys['a'] || keys['d'] || keys['arrowup'] || keys['arrowdown'];
     const sprinting = keys['shift'] && isMovingKey && stamina > 0.08;
-    if (sprinting) {
-      stamina = Math.max(0, stamina - 0.34 * dt);
-    } else {
-      stamina = Math.min(1, stamina + 0.16 * dt);
-    }
-    const stamEl = document.getElementById('staminaFill');
+    stamina = sprinting ? Math.max(0, stamina - 0.18 * dt) : Math.min(1, stamina + 0.35 * dt);
+    const stamEl = $('staminaFill');
     if (stamEl) {
       stamEl.style.width = `${Math.round(stamina * 100)}%`;
       stamEl.classList.toggle('low', stamina < 0.28);
     }
-    const spd = (sprinting ? 4.85 : 3.05) * dt, turn = 2.4 * dt;
+
+    const spd = (sprinting ? 4.85 : 3.05) * dt;
+    const turn = 2.4 * dt;
     if (keys['arrowleft'] || keys['q']) state.angle -= turn;
     if (keys['arrowright'] || keys['e']) state.angle += turn;
 
@@ -1240,19 +1429,37 @@
     if (keys['a']) { dx -= rx; dy -= ry; }
     if (dx !== 0 || dy !== 0) {
       const len = Math.hypot(dx, dy);
-      dx = dx / len * spd; dy = dy / len * spd;
+      dx = dx / len * spd;
+      dy = dy / len * spd;
       if (!isBlocked(state.x + dx, state.y)) state.x += dx;
       if (!isBlocked(state.x, state.y + dy)) state.y += dy;
     }
 
     const z = ZONES[getZoneAt(state.x, state.y)];
-    document.getElementById('zoneTitle').textContent = z.name;
-    document.getElementById('zoneSub').textContent = z.sub;
+    $('zoneTitle').textContent = z.name;
+    $('zoneSub').textContent = z.sub;
     updateCodeBar();
     updateLivesUI();
 
-    // Compass only reveals direction for 6 seconds after pressing H
-    const cPill = document.getElementById('compassPill');
+    // Stage clear countdown timer
+    stageTimeLeft = Math.max(0, stageTimeLeft - dt);
+    updateStageTimerUI();
+    if (stageTimeLeft <= 0) {
+      triggerGameOver(true);
+      return;
+    }
+
+    // Skill cooldown & stun timer
+    if (repelCooldown > 0) {
+      repelCooldown = Math.max(0, repelCooldown - dt);
+      updateRepelUI();
+    }
+    if (stalkerStunTimer > 0) {
+      stalkerStunTimer = Math.max(0, stalkerStunTimer - dt);
+    }
+
+    // Compass pulse
+    const cPill = $('compassPill');
     if (compassRevealTimer > 0) {
       compassRevealTimer = Math.max(0, compassRevealTimer - dt);
       const next = getNextTarget();
@@ -1262,128 +1469,36 @@
       while (relAngle > Math.PI) relAngle -= Math.PI * 2;
       while (relAngle < -Math.PI) relAngle += Math.PI * 2;
       cPill.classList.remove('compass-dim');
-      document.getElementById('compassArrow').textContent = '↑';
-      document.getElementById('compassArrow').style.transform = `rotate(${(relAngle * 180 / Math.PI)}deg)`;
-      document.getElementById('compassText').textContent = `感應：${next.name}`;
-      document.getElementById('compassDist').textContent = `距離約 ${dist.toFixed(1)} 公尺（剩餘 ${compassRevealTimer.toFixed(0)} 秒）`;
+      $('compassArrow').textContent = '↑';
+      $('compassArrow').style.transform = `rotate(${(relAngle * 180 / Math.PI)}deg)`;
+      $('compassText').textContent = `感應：${next.name}`;
+      $('compassDist').textContent = `距離約 ${dist.toFixed(1)} 公尺（剩餘 ${Math.ceil(compassRevealTimer)} 秒）`;
     } else {
       cPill.classList.add('compass-dim');
-      document.getElementById('compassArrow').textContent = '◎';
-      document.getElementById('compassArrow').style.transform = 'rotate(0deg)';
-      document.getElementById('compassText').textContent = state.solved.length === 4 ? '已集齊線索：前往第七扇門' : `已解開 ${state.solved.length} / 4 座石碑`;
-      document.getElementById('compassDist').textContent = '依牆色自行探索｜按 H 感應方向';
+      $('compassArrow').textContent = '◎';
+      $('compassArrow').style.transform = 'rotate(0deg)';
+      $('compassText').textContent = state.solved.length === 4 ? '已集齊線索：前往第七扇門' : `已解開 ${state.solved.length} / 4 座石碑`;
+      $('compassDist').textContent = '依牆色自行探索｜按 H 感應方向';
     }
 
-    // Find nearby interactable
+    // Interactable detection
     activeTarget = null;
-    let bestD = 1.8;
+    let bestD = 1.85;
     for (const t of TABLETS) {
       const d = Math.hypot(t.x - state.x, t.y - state.y);
       if (d < bestD) {
         bestD = d;
-        activeTarget = { kind: 'tablet', data: t, label: state.solved.includes(t.id) ? `[空白鍵] 查看${t.name}（密碼 ${t.digit}）` : `[空白鍵] 檢視 ${t.name}` };
+        activeTarget = {
+          kind: 'tablet',
+          data: t,
+          label: state.solved.includes(t.id)
+            ? `[空白鍵] 查看${t.name}（密碼 ${t.digit}）`
+            : `[空白鍵] 檢視 ${t.name}`
+        };
       }
     }
-    const dd = Math.hypot(DOOR.x - state.x, DOOR.y - state.y);
-    if (dd < 1.9) {
+    if (Math.hypot(DOOR.x - state.x, DOOR.y - state.y) < 1.9) {
       activeTarget = { kind: 'door', data: DOOR, label: '[空白鍵] 開啟「第七扇門」輸入密碼' };
-    }
-
-    // Update NPCs & horror proximity effects
-    let nearestNpcDist = 99;
-    const nowSec = performance.now() / 1000;
-    for (const n of NPCS) {
-      if (n.mode === 'patrolX') {
-        const distToPlayer = Math.hypot(state.x - n.x, state.y - n.y);
-        if (n.isStalker && distToPlayer < 4.6) {
-          // Active chase! Moves toward player (slower than sprint, faster than walk)
-          const chaseSpd = (currentStage === 2 ? 2.55 : 2.15) * dt;
-          const dxN = (state.x - n.x) / (distToPlayer || 1);
-          const dyN = (state.y - n.y) / (distToPlayer || 1);
-          const nx = n.x + dxN * chaseSpd;
-          const ny = n.y + dyN * chaseSpd;
-          if (!isBlocked(nx, n.y)) n.x = nx;
-          if (!isBlocked(n.x, ny)) n.y = ny;
-        } else {
-          // Patrol back to corridor center then sweep
-          const targetX = n.baseX + Math.sin(nowSec * n.speed + n.phase) * n.radius;
-          const targetY = n.baseY;
-          n.x += (targetX - n.x) * Math.min(1, dt * 1.4);
-          n.y += (targetY - n.y) * Math.min(1, dt * 1.4);
-        }
-      }
-      const d = Math.hypot(n.x - state.x, n.y - state.y);
-      if (d < nearestNpcDist) nearestNpcDist = d;
-      if (n.cooldown > 0) n.cooldown -= dt;
-      if (n.isStalker && d < 0.78) {
-        state.lives = Math.max(0, (state.lives ?? 3) - 1);
-        updateLivesUI();
-        saveGame(true);
-        triggerJumpscareOverlay(480);
-        const glEl = document.getElementById('glitchFlash');
-        glEl.style.opacity = '1';
-        setTimeout(() => { glEl.style.opacity = '0'; }, 520);
-        if (state.lives <= 0) {
-          started = false;
-          document.getElementById('gameOverOverlay').classList.add('show');
-          return;
-        }
-        state.x = 6.5;
-        state.y = 6.5;
-        state.angle = -Math.PI / 2;
-        n.x = 2.0; n.y = 6.0;
-        n.cooldown = 4.5;
-        stamina = 1.0;
-        showWhisper('徘徊者：「抓到你了……你的理智又少了一分。」');
-        showToast(`被徘徊者抓到了！剩餘理智之眼：${state.lives} 顆。`, 3400);
-      } else if (d < 2.9 && n.cooldown <= 0) {
-        n.cooldown = 10.5;
-        showWhisper(`${n.name}：${n.whisper}`);
-        playTone(132, 0.35, 'sawtooth', 0.05);
-      }
-    }
-    fearLevel = Math.max(0, Math.min(1, (3.8 - nearestNpcDist) / 2.6));
-    const vig = document.getElementById('horrorVignette');
-    const gl = document.getElementById('glitchFlash');
-    const edgeFlash = document.getElementById('edgeFlash');
-    // Ambient pulsing dark edges (stronger & faster when near NPCs)
-    const darkPulse = 0.5 + 0.5 * Math.sin(nowSec * (2.4 + fearLevel * 4.5));
-    edgeFlash.style.opacity = (0.18 + darkPulse * (0.28 + fearLevel * 0.52)).toFixed(2);
-    if (fearLevel > 0.05) {
-      vig.style.background = `radial-gradient(circle at 50% 50%, rgba(0,0,0,${(0.18 + fearLevel * 0.22).toFixed(2)}) ${Math.round(32 - fearLevel * 12)}%, rgba(0,0,0,0.92) 74%, rgba(0,0,0,0.99) 100%)`;
-      gl.style.opacity = (Math.random() < fearLevel * 0.14) ? (fearLevel * 0.35).toFixed(2) : '0';
-      const beatInterval = Math.max(0.58, 1.35 - fearLevel * 0.65);
-      if (nowSec - lastHeartTime > beatInterval) {
-        lastHeartTime = nowSec;
-        playHeartbeat(fearLevel);
-      }
-    } else {
-      vig.style.background = 'radial-gradient(circle at 50% 50%, rgba(0,0,0,0.14) 30%, rgba(0,0,0,0.88) 78%, rgba(0,0,0,0.98) 100%)';
-      gl.style.opacity = '0';
-    }
-
-    // Flashlight flicker & rare brief blackout when tense (NO camera shake!)
-    const fl = document.getElementById('flashlightMask');
-    const bo = document.getElementById('blackoutFlash');
-    const flicker = (Math.random() < (0.012 + fearLevel * 0.08)) ? (0.45 + Math.random() * 0.4) : 1;
-    fl.style.opacity = (0.9 + (1 - flicker) * 0.1).toFixed(2);
-    if (fearLevel > 0.25 && Math.random() < fearLevel * 0.018) {
-      bo.style.opacity = '0.92';
-      setTimeout(() => { bo.style.opacity = '0'; }, 90 + Math.random() * 110);
-    }
-    // Dynamic drone volume intensifies with fearLevel
-    if (droneNodes && audioOn) {
-      droneNodes.g.gain.value = 0.04 + fearLevel * 0.065;
-    }
-    // Random distant knock/creak for paranoia
-    if (Math.random() < 0.0022) {
-      playTone(64 + Math.random() * 28, 0.14, 'triangle', 0.045);
-      setTimeout(() => playTone(52, 0.22, 'triangle', 0.035), 240);
-    }
-    // Rare eerie paranoia whisper
-    if (Math.random() < 0.00055 && fearLevel < 0.2) {
-      const lines = ['「……剛剛走廊那頭是不是有什麼動了一下？」', '「別一直盯著小地圖看。」', '「你確定剛剛回頭的時候，後面是空的嗎？」'];
-      showWhisper(lines[Math.floor(Math.random() * lines.length)]);
     }
 
     if (activeTarget) {
@@ -1394,17 +1509,148 @@
       promptBox.classList.remove('show');
       reticle.classList.remove('active');
     }
+
+    // 30s Safe Period Countdown
+    if (!stalkerReleased) {
+      stalkerCountdown = Math.max(0, stalkerCountdown - dt);
+      const timerEl = $('stalkerTimer');
+      const secLeft = Math.ceil(stalkerCountdown);
+      if (timerEl) {
+        timerEl.style.color = secLeft <= 5 ? '#ff6b6b' : secLeft <= 10 ? '#f6ad55' : '#68d391';
+        timerEl.textContent = `安全期倒數：${secLeft} 秒（徘徊者尚未出現）`;
+      }
+      if (stalkerCountdown <= 0) {
+        stalkerReleased = true;
+        spawnStalkerOppositePlayer();
+        if (timerEl) {
+          timerEl.style.color = '#ff6b6b';
+          timerEl.textContent = '⚠ 徘徊者已出現！（看小地圖紅點）';
+        }
+        playTone(110, 0.45, 'sawtooth', 0.08);
+        setTimeout(() => playTone(82, 0.55, 'sawtooth', 0.07), 180);
+        showWhisper('「……三十秒到了。我出來找你了。」');
+        showToast('警告：徘徊者已出現！牠會進入房間追蹤你，按 F 可強光驅離', 4200);
+      }
+    }
+
+    // NPCs & BFS-guided Stalker AI
+    const nowSec = performance.now() / 1000;
+    for (const n of NPCS) {
+      if (n.isStalker && !stalkerReleased) continue;
+      if (n.cooldown > 0) n.cooldown -= dt;
+
+      if (n.isStalker) {
+        if (stalkerStunTimer <= 0 && n.cooldown <= 0) {
+          bfsTimer -= dt;
+          if (bfsTimer <= 0) {
+            stalkerNextCell = findNextCell(n.x, n.y, state.x, state.y);
+            bfsTimer = 0.25;
+          }
+          const toX = stalkerNextCell.x - n.x;
+          const toY = stalkerNextCell.y - n.y;
+          const distToCell = Math.hypot(toX, toY);
+          const chaseSpd = STAGE_DATA[currentStage].stalkerSpeed * dt;
+          if (distToCell <= chaseSpd) {
+            n.x = stalkerNextCell.x;
+            n.y = stalkerNextCell.y;
+            stalkerNextCell = findNextCell(n.x, n.y, state.x, state.y);
+            bfsTimer = 0.25;
+          } else {
+            n.x += (toX / distToCell) * chaseSpd;
+            n.y += (toY / distToCell) * chaseSpd;
+          }
+        }
+        const d = Math.hypot(n.x - state.x, n.y - state.y);
+        if (stalkerStunTimer <= 0 && n.cooldown <= 0 && d < 0.58) {
+          state.lives = Math.max(0, (state.lives ?? 5) - 1);
+          updateLivesUI();
+          saveGame(true);
+          triggerJumpscareOverlay(360);
+          const glEl = $('glitchFlash');
+          glEl.style.opacity = '0.85';
+          setTimeout(() => { glEl.style.opacity = '0'; }, 420);
+          if (state.lives <= 0) {
+            triggerGameOver(false);
+            return;
+          }
+          spawnStalkerOppositePlayer();
+          n.cooldown = 8.0;
+          stamina = 1.0;
+          showWhisper('徘徊者：「……下次別靠這麼近。」');
+          showToast(`被碰到了！獲得 8 秒保護時間｜剩餘理智之眼：${state.lives} 顆`, 3400);
+        }
+      } else {
+        const d = Math.hypot(n.x - state.x, n.y - state.y);
+        if (d < 2.6 && n.cooldown <= 0) {
+          n.cooldown = 12.0;
+          showWhisper(`${n.name}：${n.whisper}`);
+          playTone(132, 0.35, 'sawtooth', 0.045);
+        }
+      }
+    }
+
+    // Dynamic lighting: bright & stable normally; flickers/darkens ONLY when Stalker is near (< 5.5 tiles) and not stunned
+    const stalker = NPCS.find(n => n.isStalker);
+    const stalkerDist = (stalker && stalkerReleased && stalkerStunTimer <= 0)
+      ? Math.hypot(stalker.x - state.x, stalker.y - state.y)
+      : 99;
+    const targetFear = stalkerDist < 5.5
+      ? (stalkerDist < 3.0
+          ? 0.55 + 0.45 * ((3.0 - stalkerDist) / 3.0)
+          : 0.55 * ((5.5 - stalkerDist) / 2.5))
+      : 0;
+    fearLevel += (targetFear - fearLevel) * Math.min(1, dt * 4.5);
+
+    const fl = $('flashlightMask');
+    const bo = $('blackoutFlash');
+    const vig = $('horrorVignette');
+    const gl = $('glitchFlash');
+    const edgeFlash = $('edgeFlash');
+    const stNoise = $('staticNoise');
+
+    if (fearLevel > 0.04) {
+      const erratic = (Math.random() < (0.04 + fearLevel * 0.22)) ? (0.45 + Math.random() * 0.55) : 0;
+      fl.style.opacity = Math.min(0.95, 0.08 + fearLevel * 0.78 + erratic * fearLevel * 0.35).toFixed(2);
+      const darkPulse = 0.5 + 0.5 * Math.sin(nowSec * (3.2 + fearLevel * 6.5));
+      edgeFlash.style.opacity = (fearLevel * (0.22 + darkPulse * 0.48)).toFixed(2);
+      vig.style.opacity = (0.15 + fearLevel * 0.85).toFixed(2);
+      vig.style.background = `radial-gradient(circle at 50% 50%, rgba(0,0,0,${(fearLevel * 0.14).toFixed(2)}) ${Math.round(50 - fearLevel * 22)}%, rgba(0,0,0,${(0.28 + fearLevel * 0.58).toFixed(2)}) 78%, rgba(0,0,0,${(0.45 + fearLevel * 0.52).toFixed(2)}) 100%)`;
+      stNoise.style.opacity = (0.03 + fearLevel * 0.28).toFixed(2);
+      gl.style.opacity = (Math.random() < fearLevel * 0.16) ? (fearLevel * 0.32).toFixed(2) : '0';
+
+      if (stalkerDist < 3.0 && Math.random() < fearLevel * 0.035) {
+        bo.style.opacity = (0.65 + fearLevel * 0.3).toFixed(2);
+        setTimeout(() => { bo.style.opacity = '0'; }, 80 + Math.random() * 80);
+      }
+
+      const beatInterval = Math.max(0.42, 1.25 - fearLevel * 0.78);
+      if (nowSec - lastHeartTime > beatInterval) {
+        lastHeartTime = nowSec;
+        playHeartbeat(fearLevel);
+      }
+    } else {
+      fl.style.opacity = '0.04';
+      edgeFlash.style.opacity = '0';
+      vig.style.opacity = '0.12';
+      vig.style.background = 'radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 52%, rgba(0,0,0,0.22) 86%, rgba(0,0,0,0.42) 100%)';
+      stNoise.style.opacity = '0.02';
+      gl.style.opacity = '0';
+      bo.style.opacity = '0';
+    }
+    if (droneNodes && audioOn) {
+      droneNodes.g.gain.value = 0.035 + fearLevel * 0.065;
+    }
   }
 
+  // Raycast 3D renderer + sprites + minimap
   function render() {
     const w = canvas.width, h = canvas.height;
-    // Bright, clean atmosphere
     const ceil = ctx.createLinearGradient(0, 0, 0, h / 2);
-    ceil.addColorStop(0, '#07090f'); ceil.addColorStop(1, '#121824');
+    ceil.addColorStop(0, '#1e2738'); ceil.addColorStop(1, '#2c3950');
     ctx.fillStyle = ceil; ctx.fillRect(0, 0, w, h / 2);
 
     const floor = ctx.createLinearGradient(0, h / 2, 0, h);
-    floor.addColorStop(0, '#0c0f16'); floor.addColorStop(1, '#19202b');
+    floor.addColorStop(0, '#1b222e'); floor.addColorStop(1, '#2a3444');
     ctx.fillStyle = floor; ctx.fillRect(0, h / 2, w, h / 2);
 
     const dirX = Math.cos(state.angle), dirY = Math.sin(state.angle);
@@ -1434,16 +1680,15 @@
       let wx = side === 0 ? state.y + dist * rdy : state.x + dist * rdx;
       wx -= Math.floor(wx);
       ctx.drawImage(textures[hit] || textures[5], Math.floor(wx * 64), 0, 1, 64, x, start, 1, lineH);
-      const shade = Math.min(0.92, dist / 8.8 + (side === 1 ? 0.22 : 0));
+      const shade = Math.min(0.48, dist / 15.0 + (side === 1 ? 0.12 : 0));
       ctx.fillStyle = `rgba(12,16,24,${shade})`;
       ctx.fillRect(x, start, 1, lineH);
     }
 
-    // Draw glowing tablets & Seventh Door
     const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.005);
     const sprites = [
       ...TABLETS.map(t => ({ x: t.x, y: t.y, color: state.solved.includes(t.id) ? '#68d391' : t.color, kind: 'tablet', s: 0.55 })),
-      ...NPCS.map(n => ({ x: n.x, y: n.y, color: '#140c14', kind: 'npc', isStalker: !!n.isStalker, s: n.isStalker ? 1.08 : 0.88, phase: n.phase })),
+      ...NPCS.filter(n => !n.isStalker || stalkerReleased).map(n => ({ x: n.x, y: n.y, kind: 'npc', isStalker: !!n.isStalker, s: n.isStalker ? 1.08 : 0.88, phase: n.phase })),
       { x: DOOR.x, y: DOOR.y, color: state.solved.length === 4 ? '#68d391' : '#e8c782', kind: 'door', s: 0.9 }
     ];
     sprites.sort((a, b) => Math.hypot(b.x - state.x, b.y - state.y) - Math.hypot(a.x - state.x, a.y - state.y));
@@ -1461,7 +1706,7 @@
       if (ty >= zBuf[Math.max(0, Math.min(w - 1, scX))]) continue;
 
       ctx.save();
-      ctx.globalAlpha = 0.8 + pulse * 0.2;
+      ctx.globalAlpha = 0.85 + pulse * 0.15;
       if (sp.kind === 'tablet') {
         ctx.fillStyle = sp.color;
         ctx.beginPath();
@@ -1474,18 +1719,22 @@
         const t = performance.now() * 0.001;
         const floatY = cy + Math.sin(t * 2.5 + (sp.phase || 0)) * (size * 0.04);
         if (sp.isStalker) {
-          // Creepy elongated Stalker (徘徊者): tilted head, jagged maw, long clawed arms, trailing shadow
-          const twitch = Math.sin(t * 17) > 0.92 ? (Math.random() - 0.5) * size * 0.08 : 0;
+          const isStunned = stalkerStunTimer > 0;
+          const twitch = !isStunned && Math.sin(t * 17) > 0.92 ? (Math.random() - 0.5) * size * 0.07 : 0;
           const sx = scX + twitch;
-          // Bleeding red-black mist behind it
-          ctx.globalAlpha = 0.34;
-          const aura = ctx.createRadialGradient(sx, floatY - size * 0.1, size * 0.05, sx, floatY, size * 0.55);
-          aura.addColorStop(0, 'rgba(130, 0, 0, 0.7)');
+          ctx.globalAlpha = isStunned ? 0.55 : 0.35;
+          const aura = ctx.createRadialGradient(sx, floatY - size * 0.1, size * 0.05, sx, floatY, size * 0.58);
+          aura.addColorStop(0, isStunned ? 'rgba(127, 212, 230, 0.88)' : 'rgba(130, 0, 0, 0.72)');
           aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
           ctx.fillStyle = aura;
-          ctx.beginPath(); ctx.arc(sx, floatY, size * 0.55, 0, Math.PI * 2); ctx.fill();
-
-          // Gaunt elongated body + ragged hem
+          ctx.beginPath(); ctx.arc(sx, floatY, size * 0.58, 0, Math.PI * 2); ctx.fill();
+          if (isStunned) {
+            ctx.strokeStyle = 'rgba(127, 212, 230, 0.92)';
+            ctx.lineWidth = Math.max(2, size * 0.03);
+            ctx.beginPath();
+            ctx.ellipse(sx, floatY - size * 0.05, size * 0.38, size * 0.48, t * 2.5, 0, Math.PI * 2);
+            ctx.stroke();
+          }
           ctx.globalAlpha = 0.96;
           ctx.fillStyle = '#040204';
           ctx.beginPath();
@@ -1497,8 +1746,6 @@
           ctx.lineTo(sx - size * 0.1, floatY + size * 0.41);
           ctx.lineTo(sx - size * 0.24, floatY + size * 0.53);
           ctx.closePath(); ctx.fill();
-
-          // Long hanging skeletal arms & claws
           ctx.strokeStyle = '#060306';
           ctx.lineWidth = Math.max(2, size * 0.045);
           ctx.beginPath();
@@ -1509,29 +1756,21 @@
           ctx.lineTo(sx + size * 0.3, floatY + size * 0.22);
           ctx.lineTo(sx + size * 0.36, floatY + size * 0.42);
           ctx.stroke();
-
-          // Unnaturally tilted pale/black head
           ctx.save();
           ctx.translate(sx, floatY - size * 0.31);
           ctx.rotate(-0.22 + Math.sin(t * 1.9) * 0.08);
           ctx.fillStyle = '#120d10';
-          ctx.beginPath();
-          ctx.ellipse(0, 0, size * 0.13, size * 0.19, 0, 0, Math.PI * 2);
-          ctx.fill();
-          // Hollow dark eye sockets
+          ctx.beginPath(); ctx.ellipse(0, 0, size * 0.13, size * 0.19, 0, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#000';
           ctx.beginPath();
           ctx.ellipse(-size * 0.05, -size * 0.04, size * 0.04, size * 0.05, 0, 0, Math.PI * 2);
           ctx.ellipse(size * 0.05, -size * 0.04, size * 0.04, size * 0.05, 0, 0, Math.PI * 2);
           ctx.fill();
-          // Tiny piercing crimson pupils
-          ctx.fillStyle = '#ff2929';
-          ctx.globalAlpha = 0.8 + pulse * 0.2;
+          ctx.fillStyle = isStunned ? '#7fd4e6' : '#ff2929';
           ctx.beginPath();
-          ctx.arc(-size * 0.05, -size * 0.04, Math.max(1.2, size * 0.015), 0, Math.PI * 2);
-          ctx.arc(size * 0.05, -size * 0.04, Math.max(1.2, size * 0.015), 0, Math.PI * 2);
+          ctx.arc(-size * 0.05, -size * 0.04, Math.max(1.5, size * 0.018), 0, Math.PI * 2);
+          ctx.arc(size * 0.05, -size * 0.04, Math.max(1.5, size * 0.018), 0, Math.PI * 2);
           ctx.fill();
-          // Wide jagged gaping mouth
           ctx.fillStyle = '#000';
           ctx.beginPath();
           ctx.ellipse(0, size * 0.08, size * 0.07, size * 0.055, 0, 0, Math.PI * 2);
@@ -1546,21 +1785,15 @@
           ctx.stroke();
           ctx.restore();
         } else {
-          // Watcher silhouette
-          ctx.globalAlpha = 0.88;
           ctx.fillStyle = '#050408';
-          ctx.beginPath();
-          ctx.ellipse(scX, floatY - size * 0.28, size * 0.16, size * 0.2, 0, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.ellipse(scX, floatY - size * 0.28, size * 0.16, size * 0.2, 0, 0, Math.PI * 2); ctx.fill();
           ctx.beginPath();
           ctx.moveTo(scX - size * 0.26, floatY + size * 0.55);
           ctx.lineTo(scX - size * 0.15, floatY - size * 0.12);
           ctx.lineTo(scX + size * 0.15, floatY - size * 0.12);
           ctx.lineTo(scX + size * 0.26, floatY + size * 0.55);
-          ctx.closePath();
-          ctx.fill();
+          ctx.closePath(); ctx.fill();
           ctx.fillStyle = '#ff5252';
-          ctx.globalAlpha = 0.72 + pulse * 0.28;
           ctx.beginPath();
           ctx.arc(scX - size * 0.055, floatY - size * 0.3, Math.max(1.4, size * 0.024), 0, Math.PI * 2);
           ctx.arc(scX + size * 0.055, floatY - size * 0.3, Math.max(1.4, size * 0.024), 0, Math.PI * 2);
@@ -1569,27 +1802,18 @@
       } else {
         ctx.fillStyle = '#1d1824';
         ctx.fillRect(scX - size * 0.42, cy - size * 0.65, size * 0.84, size * 1.3);
-        ctx.strokeStyle = sp.color; ctx.lineWidth = Math.max(2, size * 0.07);
+        ctx.strokeStyle = sp.color;
+        ctx.lineWidth = Math.max(2, size * 0.07);
         ctx.strokeRect(scX - size * 0.42, cy - size * 0.65, size * 0.84, size * 1.3);
         ctx.beginPath(); ctx.arc(scX, cy, size * 0.16, 0, Math.PI * 2); ctx.stroke();
       }
       ctx.restore();
     }
 
-    // Eerie tiny blinking eyes peering briefly from the dark edges (hallucination)
-    const nowMs = performance.now();
-    if (Math.sin(nowMs * 0.00085) > 0.72) {
-      const ex = w * 0.14, ey = h * 0.42;
-      ctx.save();
-      ctx.globalAlpha = 0.55;
-      ctx.fillStyle = '#ff2a2a';
-      ctx.beginPath(); ctx.arc(ex, ey, 2.2, 0, Math.PI * 2); ctx.arc(ex + 9, ey, 2.2, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-    }
-
     // Minimap
     const s = minimap.width / MAP_W;
-    mctx.fillStyle = '#0d131d'; mctx.fillRect(0, 0, minimap.width, minimap.height);
+    mctx.fillStyle = '#0d131d';
+    mctx.fillRect(0, 0, minimap.width, minimap.height);
     for (let y = 0; y < MAP_H; y++) {
       for (let x = 0; x < MAP_W; x++) {
         const v = worldMap[y][x];
@@ -1599,21 +1823,32 @@
         }
       }
     }
-    const next = getNextTarget();
-    // Only show already-solved tablets on minimap; hide NPCs unless compass pulse is active!
     TABLETS.forEach(t => {
       if (state.solved.includes(t.id) || compassRevealTimer > 0) {
         mctx.fillStyle = state.solved.includes(t.id) ? '#68d391' : t.color;
         mctx.beginPath(); mctx.arc(t.x * s, t.y * s, 3.8, 0, Math.PI * 2); mctx.fill();
       }
     });
-    if (fearLevel > 0.35 && Math.random() < 0.35) {
-      mctx.fillStyle = 'rgba(180, 20, 20, 0.25)';
-      mctx.fillRect(0, Math.random() * minimap.height, minimap.width, 6);
-    }
     mctx.fillStyle = '#e8c782';
     mctx.fillRect(DOOR.x * s - 4, DOOR.y * s - 4, 8, 8);
-    // Player
+
+    // Stalker on minimap
+    if (stalkerReleased) {
+      const stalker = NPCS.find(n => n.isStalker);
+      if (stalker) {
+        const isStunned = stalkerStunTimer > 0;
+        const p = 0.5 + 0.5 * Math.sin(performance.now() * 0.01);
+        mctx.fillStyle = isStunned
+          ? `rgba(127, 212, 230, ${(0.3 + p * 0.35).toFixed(2)})`
+          : `rgba(255, 50, 50, ${(0.25 + p * 0.35).toFixed(2)})`;
+        mctx.beginPath(); mctx.arc(stalker.x * s, stalker.y * s, 6.5 + p * 3.2, 0, Math.PI * 2); mctx.fill();
+        mctx.fillStyle = isStunned ? '#7fd4e6' : '#ff3333';
+        mctx.beginPath(); mctx.arc(stalker.x * s, stalker.y * s, 4.2, 0, Math.PI * 2); mctx.fill();
+        mctx.strokeStyle = '#fff'; mctx.lineWidth = 1; mctx.stroke();
+      }
+    }
+
+    // Player on minimap
     mctx.fillStyle = '#fff';
     mctx.beginPath(); mctx.arc(state.x * s, state.y * s, 3.5, 0, Math.PI * 2); mctx.fill();
     mctx.strokeStyle = '#e8c782'; mctx.lineWidth = 2;
@@ -1624,10 +1859,15 @@
 
   let last = performance.now();
   function loop(now) {
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    update(dt); render(); requestAnimationFrame(loop);
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    update(dt);
+    render();
+    requestAnimationFrame(loop);
   }
-  requestAnimationFrame(loop);
+  window.addEventListener('load', () => {
+    requestAnimationFrame(loop);
+  });
 })();
 </script>
 </body>
